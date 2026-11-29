@@ -10,7 +10,7 @@ treat the model as adjustable: swipe up or down to turn it 30°.
 The model is baked in Blender, then drawn live on the phone with three.js.
 
 **Baking** — `tools/model-orbit/bake_model.py` processes
-[cascade-springs-boiler.blend](../../data/rtab-map/boiler/README.md) in five
+`data/rtab-map/boiler/cascade-springs-boiler.blend` (kept locally with the RTAB-Map captures; not committed) in five
 groups (steel jacket and brick plinth, firebox, building services, adjacent
 equipment and the boilerhouse cutaway). For each group it:
 
