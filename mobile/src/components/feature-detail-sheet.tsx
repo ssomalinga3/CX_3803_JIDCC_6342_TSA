@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ModelViewer } from '@/components/model-viewer';
 import type { FeatureDetails } from '@/data/feature-details';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -13,6 +15,7 @@ export function FeatureDetailSheet({
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const [orbiting, setOrbiting] = useState(false);
   return (
     <Modal
       testID="feature-detail-sheet"
@@ -43,7 +46,17 @@ export function FeatureDetailSheet({
             <Text style={styles.closeText}>Done</Text>
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
+        <ScrollView
+          scrollEnabled={!orbiting}
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+        >
+          {details.model ? (
+            <View
+              style={[styles.card, styles.modelCard, { backgroundColor: theme.backgroundElement }]}
+            >
+              <ModelViewer model={details.model} onDraggingChange={setOrbiting} />
+            </View>
+          ) : null}
           <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
             <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
               {details.title}
@@ -80,6 +93,7 @@ const styles = StyleSheet.create({
   closeText: { color: '#007aff', fontSize: 17, fontWeight: '600' },
   content: { padding: 20, gap: 16 },
   card: { padding: 20, borderRadius: 16, gap: 16 },
+  modelCard: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 12 },
   title: { fontSize: 24, fontWeight: '700' },
   description: { fontSize: 16, lineHeight: 24 },
   field: { gap: 4 },

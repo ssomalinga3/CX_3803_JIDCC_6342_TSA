@@ -1,3 +1,4 @@
+import { featureModel, type FeatureModel } from '@/data/feature-models';
 import type { GisSnapshot } from '@/data/gis';
 
 type GisFeature = GisSnapshot['collection']['features'][number];
@@ -5,6 +6,7 @@ export type FeatureDetails = {
   title: string;
   description: string;
   fields: { label: string; value: string }[];
+  model?: FeatureModel;
 };
 
 // Text extraction only: this result is rendered in native Text, never HTML/WebView.
@@ -147,5 +149,6 @@ export function featureDetails(snapshot: GisSnapshot, id: string): FeatureDetail
       featureText(properties.description_html) ||
       'No description available.',
     fields,
+    model: featureModel(feature.id),
   };
 }
