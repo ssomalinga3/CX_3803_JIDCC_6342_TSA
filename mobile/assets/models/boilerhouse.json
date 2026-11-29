@@ -1,8 +1,8 @@
 {
   "source": "cascade-springs-boiler.blend",
-  "samples": 64,
+  "samples": 256,
   "denoised": true,
-  "roughnessAtlas": 256,
+  "roughnessAtlas": 1024,
   "viewDirection": [
     0.48111,
     0.27858,
@@ -15,24 +15,24 @@
   "groups": {
     "cutaway": {
       "objects": 244,
-      "atlas": 512
+      "atlas": 2048
     },
     "equipment": {
       "objects": 64,
-      "atlas": 256
+      "atlas": 1024
     },
     "firebox": {
       "objects": 100,
-      "atlas": 512
+      "atlas": 2048
     },
     "jacket": {
       "objects": 291,
-      "atlas": 1024
+      "atlas": 4096
     },
     "services": {
       "objects": 66,
-      "atlas": 512
+      "atlas": 2048
     }
   },
-  "bytes": 1652916
+  "bytes": 3238004
 }
