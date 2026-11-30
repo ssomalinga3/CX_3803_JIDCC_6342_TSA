@@ -10,7 +10,12 @@ import {
   type FeatureModel,
 } from '@/data/feature-models';
 import { assembleGisSnapshot } from '@/data/gis';
-import { modelDocument, parseModelViewerMessage } from '@/data/model-viewer-html';
+import {
+  MODEL_CHUNK_CHARS,
+  modelChunkScripts,
+  modelDocument,
+  parseModelViewerMessage,
+} from '@/data/model-viewer-html';
 import { layer } from './fixtures/gis';
 
 const { mockInjectJavaScript } = jest.requireMock('react-native-webview');
@@ -54,7 +59,9 @@ test('shows the poster until the baked model draws, then hands over to the 3D vi
   expect(screen.getByTestId('model-viewer-poster')).toBeOnTheScreen();
   expect(screen.getByText('Loading 3D model…')).toBeOnTheScreen();
   const webview = await screen.findByTestId('model-viewer-webview');
-  expect(webview.props.source.html).toContain('const glbBase64="Z2xURg=="');
+  // The GLB is injected after the page is ready, never inlined: Android's
+  // WebView loads multi-megabyte inline HTML as an empty page.
+  expect(webview.props.source.html).not.toContain('Z2xURg==');
   expect(webview.props.allowFileAccess).toBe(false);
   expect(webview.props.onShouldStartLoadWithRequest({ url: 'https://example.com' })).toBe(false);
 
@@ -64,6 +71,10 @@ test('shows the poster until the baked model draws, then hands over to the 3D vi
   });
   expect(screen.getByTestId('model-viewer-poster')).toBeOnTheScreen();
 
+  await message({ type: 'ready' });
+  expect(mockInjectJavaScript.mock.calls).toEqual([
+    ['window.modelChunk&&window.modelChunk("model","Z2xURg==",true);true;'],
+  ]);
   await message({ type: 'loaded' });
   expect(screen.queryByTestId('model-viewer-poster')).toBeNull();
   expect(screen.queryByText('Loading 3D model…')).toBeNull();
@@ -108,11 +119,11 @@ test('touching or dragging the model locks the sheet scroll; screen readers can 
   ]);
 });
 
-test('the page renders at most once per screen refresh while orbiting', () => {
+test('the page renders at most once per screen refresh while orbiting', async () => {
   // Run the real viewer script against minimal three.js fakes and a manual
   // requestAnimationFrame queue. A scheduling bug once queued two frames per
   // frame, so renders multiplied every refresh and the view stuttered.
-  const html = modelDocument({ glbBase64: 'AAAA', session: 's', viewDirection: [0, 0, 1] });
+  const html = modelDocument({ session: 's', viewDirection: [0, 0, 1] });
   const viewer = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
   let renders = 0;
   let queue: (() => void)[] = [];
@@ -168,12 +179,15 @@ test('the page renders at most once per screen refresh while orbiting', () => {
         setDRACOLoader() {
           return this;
         }
-        parse() {}
+        parse(buffer: ArrayBuffer) {
+          parsed.push(new Uint8Array(buffer));
+        }
       },
     },
     addEventListener: () => {},
     devicePixelRatio: 3,
-  };
+  } as Record<string, unknown>;
+  const parsed: Uint8Array[] = [];
   new Function(
     'window',
     'document',
@@ -192,8 +206,18 @@ test('the page renders at most once per screen refresh while orbiting', () => {
     () => {},
     (fn: () => void) => queue.push(fn),
     () => {},
-    () => '', // atob: the fake GLTFLoader never reads the bytes
+    atob,
   );
+
+  // GLB chunks injected after 'ready' reassemble into the original bytes.
+  const bytes = Uint8Array.from({ length: 1000 }, (_, i) => (i * 7) % 256);
+  const base64 = btoa(String.fromCharCode(...bytes));
+  const chunk = win.modelChunk as (name: string, part: string, done: boolean) => void;
+  chunk('model', base64.slice(0, 400), false);
+  chunk('model', base64.slice(400), true);
+  chunk('model', 'AAAA', true); // late or repeated data is ignored
+  await Promise.resolve();
+  expect(parsed).toEqual([bytes]);
 
   for (const fn of listeners.start ?? []) fn(); // a finger lands and starts orbiting
   for (let refresh = 0; refresh < 10; refresh++) {
@@ -213,18 +237,29 @@ test('the page renders at most once per screen refresh while orbiting', () => {
   expect(queue).toHaveLength(0);
 });
 
+test('injected chunks are whole base64 quanta and only the last one finishes', () => {
+  const base64 = 'A'.repeat(MODEL_CHUNK_CHARS * 2 + 8);
+  const scripts = modelChunkScripts('model', base64);
+  expect(scripts).toHaveLength(3);
+  expect(MODEL_CHUNK_CHARS % 4).toBe(0);
+  expect(scripts.map((js) => js.endsWith('true);true;'))).toEqual([false, false, true]);
+  expect(scripts.join('').match(/A/g)).toHaveLength(base64.length);
+  expect(modelChunkScripts('model', '')).toEqual([
+    'window.modelChunk&&window.modelChunk("model","",true);true;',
+  ]);
+});
+
 test('the page is offline-only and validates its messages', () => {
-  const html = modelDocument({ glbBase64: 'AAAA', session: 's1', viewDirection: [0, 0, 1] });
+  const html = modelDocument({ session: 's1', viewDirection: [0, 0, 1] });
   expect(html).toContain("default-src 'none'");
   // No real network origins: only XML namespaces and the inert, never-fetched
   // placeholder base for three's unused Draco decoder paths.
   expect(html).not.toMatch(/https?:\/\/(?!www\.w3\.org|model\.cascade\.invalid\/renderer\/)/);
-  // Embedded data cannot close the script element.
-  expect(
-    modelDocument({ glbBase64: '</script>', session: 's', viewDirection: [0, 0, 1] }),
-  ).not.toContain('glbBase64="</script>');
   expect(parseModelViewerMessage('{"version":1,"session":"s1","type":"loaded"}', 's1')).toEqual({
     type: 'loaded',
+  });
+  expect(parseModelViewerMessage('{"version":1,"session":"s1","type":"ready"}', 's1')).toEqual({
+    type: 'ready',
   });
   expect(
     parseModelViewerMessage('{"version":1,"session":"s1","type":"drag","active":1}', 's1'),
@@ -249,9 +284,9 @@ test('reflections come from the baked scene lights when the bake provides them',
     ],
     sky: [0.01, 0.01, 0.01],
   };
-  const lit = modelDocument({ glbBase64: '', session: 's', viewDirection: [0, 0, 1], environment });
+  const lit = modelDocument({ session: 's', viewDirection: [0, 0, 1], environment });
   expect(lit).toContain(`const environment=${JSON.stringify(environment)}`);
-  const studio = modelDocument({ glbBase64: '', session: 's', viewDirection: [0, 0, 1] });
+  const studio = modelDocument({ session: 's', viewDirection: [0, 0, 1] });
   expect(studio).toContain('const environment=null');
   expect(studio).toContain('const framing=null');
   // The opening view is framed like the poster, measured when it was rendered.

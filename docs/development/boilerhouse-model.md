@@ -67,8 +67,11 @@ much of whose area is enclosed. Decoded textures take roughly 290 MB of GPU
 memory including mipmaps; mid-range Android phones are not yet verified.
 
 **Viewing** — `ModelViewer` shows the poster at once, then reads the bundled
-GLB with `expo-asset` and `expo-file-system` and passes it to a WebView page
-(`model-viewer-html.ts`). The page runs three.js 0.187.0, packaged with its glTF
+GLB with `expo-asset` and `expo-file-system`. The WebView page
+(`model-viewer-html.ts`) holds only the renderer; once it posts `ready`, the app
+injects the GLB as 512 KB base64 chunks, which the page reassembles. Android's
+WebView loads multi-megabyte inline HTML as an empty page, so model data is never
+inlined. The page runs three.js 0.187.0, packaged with its glTF
 and Draco loaders, orbit controls and a studio environment map into
 `mobile/assets/model-viewer/renderer.json` by
 `mobile/scripts/package-model-renderer.mjs`. The baked light is drawn unlit and

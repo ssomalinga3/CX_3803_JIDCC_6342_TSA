@@ -1,4 +1,5 @@
 export type ModelViewerMessage =
+  | { type: 'ready' }
   | { type: 'loaded' }
   | { type: 'drag'; active: boolean }
   | { type: 'error'; code: 'webgl' | 'model' | 'render' };
@@ -40,6 +41,22 @@ function scriptJson(value: unknown) {
     .replace(/\u2029/g, '\\u2029');
 }
 
+/** Base64 characters per injected chunk; a multiple of 4 so each chunk decodes alone. */
+export const MODEL_CHUNK_CHARS = 512 * 1024;
+
+/**
+ * Scripts that hand a base64 asset to the page in chunks, once it reports
+ * 'ready'. Model data is never inlined in the document: Android's WebView
+ * loads inline HTML of several megabytes as an empty page.
+ */
+export function modelChunkScripts(name: string, base64: string) {
+  const count = Math.max(1, Math.ceil(base64.length / MODEL_CHUNK_CHARS));
+  return Array.from({ length: count }, (_, i) => {
+    const chunk = base64.slice(i * MODEL_CHUNK_CHARS, (i + 1) * MODEL_CHUNK_CHARS);
+    return `window.modelChunk&&window.modelChunk(${scriptJson(name)},${scriptJson(chunk)},${i === count - 1});true;`;
+  });
+}
+
 /** Parses a WebView message, accepting only this session's known shapes. */
 export function parseModelViewerMessage(
   data: string,
@@ -54,6 +71,7 @@ export function parseModelViewerMessage(
   if (!value || typeof value !== 'object') return;
   const m = value as Record<string, unknown>;
   if (m.version !== 1 || m.session !== session) return;
+  if (m.type === 'ready') return { type: 'ready' };
   if (m.type === 'loaded') return { type: 'loaded' };
   if (m.type === 'drag' && typeof m.active === 'boolean') return { type: 'drag', active: m.active };
   if (m.type === 'error' && (m.code === 'webgl' || m.code === 'model' || m.code === 'render'))
@@ -69,13 +87,11 @@ export function parseModelViewerMessage(
  * Rendering is on demand: frames are drawn only while the view is moving.
  */
 export function modelDocument({
-  glbBase64,
   session,
   viewDirection,
   environment,
   framing,
 }: {
-  glbBase64: string;
   session: string;
   /** Unit vector from the model toward the opening camera, glTF Y-up. */
   viewDirection: readonly [number, number, number];
@@ -98,7 +114,6 @@ export function modelDocument({
   const environment=${scriptJson(environment ?? null)}, reflection=${REFLECTION_STRENGTH};
   const framing=${scriptJson(framing ?? null)};
   const dracoSource=${scriptJson(renderer.draco)};
-  const glbBase64=${scriptJson(glbBase64)};
   const {THREE,OrbitControls,RoomEnvironment,DRACOLoader,GLTFLoader}=window.ModelRenderer;
   let disposed=false, renderer, frame=0, idleFrames=0;
   const send=(type,extra)=>{if(!disposed&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({version:1,session,type,...extra}));};
@@ -195,9 +210,24 @@ export function modelDocument({
   // Serve the bundled decoder instead of fetching it; the page has no network access.
   draco._loadLibrary=(url)=>url.endsWith('draco_decoder.js')?Promise.resolve(dracoSource):Promise.reject(new Error('Unbundled Draco library'));
   const loader=new GLTFLoader().setDRACOLoader(draco);
-  const raw=atob(glbBase64), bytes=new Uint8Array(raw.length);
-  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-  loader.parse(bytes.buffer,'',(gltf)=>{
+  // The app injects each GLB as base64 chunks after 'ready' (see modelChunkScripts).
+  const incoming={};
+  function receive(name){return new Promise((resolve)=>{incoming[name]={parts:[],resolve};});}
+  window.modelChunk=(name,chunk,done)=>{
+    const asset=incoming[name];
+    if(!asset||disposed)return;
+    const raw=atob(chunk), bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    asset.parts.push(bytes);
+    if(!done)return;
+    delete incoming[name];
+    const all=new Uint8Array(asset.parts.reduce((n,p)=>n+p.length,0));
+    asset.parts.reduce((at,p)=>{all.set(p,at);return at+p.length;},0);
+    asset.resolve(all.buffer);
+  };
+  const modelData=receive('model');
+  send('ready');
+  modelData.then((buffer)=>loader.parse(buffer,'',(gltf)=>{
     if(disposed)return;
     draco.dispose();
     const model=gltf.scene;
@@ -221,7 +251,7 @@ export function modelDocument({
     // Not deferred to requestAnimationFrame: WebKit can pause frames for a page
     // that isn't visible yet, and the app reveals the view only after this message.
     send('loaded');
-  },()=>fail('model'));
+  },()=>fail('model')));
 }());
 </script></body></html>`;
 }

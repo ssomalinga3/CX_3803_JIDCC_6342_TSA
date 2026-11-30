@@ -6,7 +6,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import type { FeatureModel } from '@/data/feature-models';
-import { modelDocument, parseModelViewerMessage } from '@/data/model-viewer-html';
+import {
+  modelChunkScripts,
+  modelDocument,
+  parseModelViewerMessage,
+} from '@/data/model-viewer-html';
 import { useTheme } from '@/hooks/use-theme';
 
 const LOAD_TIMEOUT_MS = 20_000;
@@ -31,6 +35,8 @@ export function ModelViewer({
   const [attempt, setAttempt] = useState(0);
   const [session] = useState(() => Math.random().toString(36).slice(2));
   const [html, setHtml] = useState<string>();
+  // Base64 GLB, injected once the page reports 'ready' (not inlined in the HTML).
+  const glbBase64 = useRef<string>(undefined);
   const [status, setStatus] = useState<Status>('loading');
 
   useEffect(() => {
@@ -38,17 +44,17 @@ export function ModelViewer({
     (async () => {
       const asset = await Asset.fromModule(model.glb).downloadAsync();
       if (!asset.localUri) throw new Error('Model asset unavailable');
-      const glbBase64 = await new File(asset.localUri).base64();
-      if (!cancelled)
-        setHtml(
-          modelDocument({
-            glbBase64,
-            session,
-            viewDirection: model.viewDirection,
-            environment: model.environment,
-            framing: model.posterFraming,
-          }),
-        );
+      const data = await new File(asset.localUri).base64();
+      if (cancelled) return;
+      glbBase64.current = data;
+      setHtml(
+        modelDocument({
+          session,
+          viewDirection: model.viewDirection,
+          environment: model.environment,
+          framing: model.posterFraming,
+        }),
+      );
     })().catch(() => {
       if (!cancelled) setStatus('error');
     });
@@ -120,7 +126,10 @@ export function ModelViewer({
             style={styles.webview}
             onMessage={(event) => {
               const message = parseModelViewerMessage(event.nativeEvent.data, session);
-              if (message?.type === 'loaded') setStatus('ready');
+              if (message?.type === 'ready' && glbBase64.current) {
+                for (const script of modelChunkScripts('model', glbBase64.current))
+                  webview.current?.injectJavaScript(script);
+              } else if (message?.type === 'loaded') setStatus('ready');
               else if (message?.type === 'error') setStatus('error');
               else if (message?.type === 'drag') onDraggingChange?.(message.active);
             }}
