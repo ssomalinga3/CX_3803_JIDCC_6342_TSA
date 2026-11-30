@@ -46,7 +46,7 @@ texture, so the water is replayed live over the baked model:
   24 seconds, starting at the poster's moment so the handover matches. Water is
   glossy, reflects the scene's lights and scrolls a generated ripple normal
   map. The pool and basin fade by their live depth above the ground (clear
-  below 2 mm, full from 3 cm), so thin sheets show the ground through them as
+  below 3 mm, darkest from 12 cm), so thin sheets show the ground through them as
   Cycles renders them, and deeper water reads dark.
 - The view keeps drawing while water flows, pauses while the app is in the
   background, and holds the poster's moment when Reduce Motion is on.

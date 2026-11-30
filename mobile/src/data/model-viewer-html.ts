@@ -213,7 +213,7 @@ export function modelDocument({
       shader.vertexShader='attribute float _ground;\\nvarying float vDepth;\\n'+shader.vertexShader
         .replace('#include <morphtarget_vertex>','#include <morphtarget_vertex>\\nvDepth=transformed.y-_ground;');
       shader.fragmentShader='varying float vDepth;\\n'+shader.fragmentShader
-        .replace('#include <color_fragment>','#include <color_fragment>\\ndiffuseColor.a*=smoothstep(0.002,0.03,vDepth);');
+        .replace('#include <color_fragment>','#include <color_fragment>\\ndiffuseColor.a*=smoothstep(0.003,0.12,vDepth);');
     };
   }
   function addWater(gltf){
@@ -226,7 +226,7 @@ export function modelDocument({
       const beads=/bead|droplet|spray/i.test(o.name), stream=/outlet|stream/i.test(o.name);
       o.material=new THREE.MeshStandardMaterial({
         color:beads?0xf4f8fa:stream?0xc9d6dc:0x26323a, roughness:beads?0.3:0.06, metalness:0,
-        transparent:true, opacity:beads?0.7:stream?0.75:0.85, depthWrite:false,
+        transparent:true, opacity:beads?0.7:stream?0.75:0.7, depthWrite:false,
         // The source water's faces point down in places; Cycles draws both sides.
         side:THREE.DoubleSide,
         normalMap:beads?null:ripple, normalScale:new THREE.Vector2(0.35,0.35),
