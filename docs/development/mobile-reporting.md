@@ -29,6 +29,23 @@ retains category, photos, recipients, notes and submission state while tabs chan
 Opening the tab requests no camera or location permission. Those actions remain
 explicit buttons in the form. My Reports remains separate work under J6-42.
 
+Because Report is a tab, its header shows no “‹ Map” link (removed November 30,
+2026): the tab bar leaves the tab. Only in-flow steps show a back link (“‹ Categories”,
+“‹ Details”, “‹ Recipients”, “‹ Review”), and an empty 44 pt row keeps the large title
+in the same place on every step. The accepted and error screens keep their explicit
+**Back to Map** buttons, which also finish or keep the draft.
+
+Verified November 30, 2026 with the hosted API's development categories (nothing
+submitted). On the iOS 26.3 simulator (EAS development build `3e079f0e`), see the
+[Report tab root](../images/ios-j6-72-report-tab-root.png) and
+[details step](../images/ios-j6-72-report-details.png). On the Android 16 / API 36
+emulator (`Cascade_API_36`, a local `expo run:android` debug build of this branch),
+see the [Report tab root](../images/android-j6-72-report-tab-root.png) and
+[details step](../images/android-j6-72-report-details.png). Both show no Map link on
+the tab root and “‹ Categories” on the details step. Development clients built
+before `expo-network` was added crash on current `main` with
+`Cannot find native module 'ExpoNetwork'`.
+
 The owner confirmed route-first Figma and **actual tap measurement**, counting
 permission/camera interactions separately. Start at the **Report** tab or the map shortcut;
 end at **Submit report**. The one-photo/custom-recipient path has eight app taps:

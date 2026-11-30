@@ -253,6 +253,29 @@ test('preserves the draft through picker cancellation and camera permission deni
   expect(createGuestReportIdentity).not.toHaveBeenCalled();
   expect(submitReport).not.toHaveBeenCalled();
 });
+test('shows no header link back to Map inside the Report tab, only in-flow back links', async () => {
+  const mapLink = () => screen.queryByRole('button', { name: 'Back to Map' });
+  await render(
+    <ReportDraftProvider>
+      <ReportScreen />
+    </ReportDraftProvider>,
+  );
+  expect(await screen.findByRole('header', { name: 'Report an Issue' })).toBeOnTheScreen();
+  expect(mapLink()).not.toBeOnTheScreen();
+  await press(`Choose ${category.name}`);
+  expect(screen.getByRole('button', { name: 'Back to Categories' })).toBeOnTheScreen();
+  await press('Back to Categories');
+  expect(screen.getByRole('header', { name: 'Report an Issue' })).toBeOnTheScreen();
+  expect(mapLink()).not.toBeOnTheScreen();
+});
+
+test("keeps the accepted screen's explicit Back to Map action without a header link", async () => {
+  await toReview();
+  await press('Submit report');
+  expect(await screen.findByText('Your report was accepted')).toBeOnTheScreen();
+  expect(screen.getAllByRole('button', { name: 'Back to Map' })).toHaveLength(1);
+});
+
 test('deduplicates rapid submit taps and waits for a valid acceptance', async () => {
   let finish!: (receipt: typeof accepted) => void;
   jest.mocked(submitReport).mockImplementation(
