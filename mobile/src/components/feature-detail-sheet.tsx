@@ -51,11 +51,8 @@ export function FeatureDetailSheet({
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         >
           {details.model ? (
-            <View
-              style={[styles.card, styles.modelCard, { backgroundColor: theme.backgroundElement }]}
-            >
-              <ModelViewer model={details.model} onDraggingChange={setOrbiting} />
-            </View>
+            // No card: the model stands on the sheet itself, above the details.
+            <ModelViewer model={details.model} onDraggingChange={setOrbiting} />
           ) : null}
           <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
             <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
@@ -93,7 +90,6 @@ const styles = StyleSheet.create({
   closeText: { color: '#007aff', fontSize: 17, fontWeight: '600' },
   content: { padding: 20, gap: 16 },
   card: { padding: 20, borderRadius: 16, gap: 16 },
-  modelCard: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 12 },
   title: { fontSize: 24, fontWeight: '700' },
   description: { fontSize: 16, lineHeight: 24 },
   field: { gap: 4 },

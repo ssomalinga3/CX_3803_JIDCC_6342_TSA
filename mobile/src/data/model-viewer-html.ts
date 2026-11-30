@@ -17,6 +17,12 @@ export type ModelEnvironment = {
   sky: readonly number[];
 };
 
+/**
+ * How much closer than the presentation camera's framing the view opens. The
+ * app scales the poster by the same amount, so the handover stays seamless.
+ */
+export const MODEL_ZOOM = 1.2;
+
 /** Scales the scene lights' reflections on the baked specular colour. */
 const REFLECTION_STRENGTH = 1;
 
@@ -79,7 +85,7 @@ export function modelDocument({
 (function(){
   'use strict';
   const session=${scriptJson(session)}, direction=${scriptJson(viewDirection)};
-  const environment=${scriptJson(environment ?? null)}, reflection=${REFLECTION_STRENGTH};
+  const environment=${scriptJson(environment ?? null)}, reflection=${REFLECTION_STRENGTH}, zoom=${MODEL_ZOOM};
   const dracoSource=${scriptJson(renderer.draco)};
   const glbBase64=${scriptJson(glbBase64)};
   const {THREE,OrbitControls,RoomEnvironment,DRACOLoader,GLTFLoader}=window.ModelRenderer;
@@ -167,7 +173,7 @@ export function modelDocument({
       :pmrem.fromScene(new RoomEnvironment(),0.04)).texture;
     pmrem.dispose();
     model.traverse((o)=>{if(o.isMesh){o.material.envMapIntensity=environment?reflection:0.25;o.material.needsUpdate=true;}});
-    const fit=sphere.radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1.25/camera.aspect)*0.92;
+    const fit=sphere.radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1.25/camera.aspect)*0.92/zoom;
     controls.target.copy(sphere.center);
     camera.position.copy(sphere.center).addScaledVector(new THREE.Vector3(...direction).normalize(),fit);
     controls.minDistance=fit*0.45;

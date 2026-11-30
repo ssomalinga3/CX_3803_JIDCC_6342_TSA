@@ -76,8 +76,10 @@ untone-mapped. Live reflections come from an environment map of the scene's own
 area lights, exported to the model's JSON when the poster renders and drawn
 around the model as emissive panels. They are tinted by the baked specular
 colour, blurred by the baked roughness and kept out of crevices by the baked
-occlusion, so highlights move across the metal as the model turns. The camera opens along the presentation camera's direction, so the swap
-from poster to 3D is seamless. Frames are drawn only while the view moves,
+occlusion, so highlights move across the metal as the model turns. The camera opens along the presentation camera's direction, 1.2× closer
+(`MODEL_ZOOM`), and the poster is scaled to match, so the swap from poster to
+3D is seamless. The model has no card or caption: it stands on the sheet above
+the details card, and the orbit instructions are its accessibility hint. Frames are drawn only while the view moves,
 including while damping settles, and at most one frame is ever queued. A
 regression test checks that orbiting renders at most once per screen refresh.
 

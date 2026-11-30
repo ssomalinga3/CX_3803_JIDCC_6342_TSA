@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import type { FeatureModel } from '@/data/feature-models';
-import { modelDocument, parseModelViewerMessage } from '@/data/model-viewer-html';
+import { MODEL_ZOOM, modelDocument, parseModelViewerMessage } from '@/data/model-viewer-html';
 import { useTheme } from '@/hooks/use-theme';
 
 const LOAD_TIMEOUT_MS = 20_000;
@@ -134,9 +134,12 @@ export function ModelViewer({
             source={model.poster}
             contentFit="contain"
             transition={0}
-            style={StyleSheet.absoluteFill}
+            style={styles.poster}
             accessible={false}
           />
+        ) : null}
+        {status === 'loading' ? (
+          <Text style={[styles.loading, { color: theme.textSecondary }]}>Loading 3D model…</Text>
         ) : null}
       </View>
       {status === 'error' ? (
@@ -151,18 +154,31 @@ export function ModelViewer({
             <Text style={styles.retryText}>Retry</Text>
           </Pressable>
         </View>
-      ) : (
-        <Text style={[styles.hint, { color: theme.textSecondary }]}>
-          {status === 'ready' ? 'Drag to orbit · pinch to zoom' : 'Loading 3D model…'}
-        </Text>
-      )}
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: 8 },
-  stage: { width: '100%' },
+  stage: { width: '100%', overflow: 'hidden' },
+  // Matches the 3D view's opening framing, which is MODEL_ZOOM closer than the render.
+  poster: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    transform: [{ scale: MODEL_ZOOM }],
+  },
+  loading: {
+    position: 'absolute',
+    bottom: 8,
+    left: 0,
+    right: 0,
+    fontSize: 13,
+    textAlign: 'center',
+  },
   webview: { flex: 1, backgroundColor: 'transparent' },
   hint: { fontSize: 13, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },

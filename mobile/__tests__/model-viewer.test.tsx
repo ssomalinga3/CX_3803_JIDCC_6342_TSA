@@ -66,7 +66,9 @@ test('shows the poster until the baked model draws, then hands over to the 3D vi
 
   await message({ type: 'loaded' });
   expect(screen.queryByTestId('model-viewer-poster')).toBeNull();
-  expect(screen.getByText('Drag to orbit · pinch to zoom')).toBeOnTheScreen();
+  expect(screen.queryByText('Loading 3D model…')).toBeNull();
+  // No instructions over the model; screen readers get them as the hint.
+  expect(screen.queryByText(/Drag to orbit/)).toBeNull();
 });
 
 test('falls back to the poster with Retry when WebGL or the model fails', async () => {
