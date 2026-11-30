@@ -25,7 +25,12 @@ case "$model" in
     all_groups=(jacket firebox services equipment cutaway) ;;
   springhouse)
     source_blend="$data/rtab-map/springhouse/cascade-springs-springhouse-water-loop.blend"
-    hide="Matte ground • presentation only"
+    # Every light enabled for rendering is baked, as in an F12 render (the
+    # viewport may hide some). For a moodier look without the three large
+    # presentation lights:
+    #   LIGHTS_OFF="Soft afternoon key,Open sky fill,Soft canopy rim"
+    lights_off="${LIGHTS_OFF-}"
+    hide="Matte ground • presentation only${lights_off:+,$lights_off}"
     # The animated water is exported separately as morph targets; the light
     # bake leaves it out. Keys per second for each water mesh (by name):
     water="Spring water · animated"

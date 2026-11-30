@@ -103,7 +103,7 @@ def parse_args():
     p.add_argument("--poster-aspect", type=float, default=None,
                    help="Poster width / height (default: the scene's render size)")
     p.add_argument("--hide-collections", default="",
-                   help="Comma-separated collections whose objects are left out, if present")
+                   help="Comma-separated collections whose objects (except lights) are left out, if present")
     p.add_argument("--camera", default=None,
                    help="Camera for the poster and opening view (default: the scene camera)")
     p.add_argument("--poster-frame", type=int, default=None,
@@ -810,8 +810,11 @@ def main():
     if args.merge:
         return merge(args)
     scene = bpy.context.scene
+    # Lights inside a hidden collection keep shining (the water's own lights
+    # light the stone around it); name them in --hide to turn them off.
     hidden = [o.name for c in filter(None, args.hide_collections.split(","))
-              if c in bpy.data.collections for o in bpy.data.collections[c].all_objects]
+              if c in bpy.data.collections for o in bpy.data.collections[c].all_objects
+              if o.type != "LIGHT"]
     for name in [*filter(None, args.hide.split(",")), *hidden]:
         if name not in scene.objects:
             continue
