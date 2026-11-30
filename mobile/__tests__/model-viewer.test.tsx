@@ -82,6 +82,17 @@ test('shows the poster until the baked model draws, then hands over to the 3D vi
   expect(screen.queryByText(/Drag to orbit/)).toBeNull();
 });
 
+test('a model with water gets its water GLB after the model, never inlined', async () => {
+  await render(<ModelViewer model={{ ...model, water: { glb: 2, duration: 44, startTime: 6 } }} />);
+  const webview = await screen.findByTestId('model-viewer-webview');
+  expect(webview.props.source.html).toContain('const water={"duration":44,"startTime":6}');
+  await message({ type: 'ready' });
+  expect(mockInjectJavaScript.mock.calls.map(([js]: [string]) => js)).toEqual([
+    'window.modelChunk&&window.modelChunk("model","Z2xURg==",true);true;',
+    'window.modelChunk&&window.modelChunk("water","Z2xURg==",true);true;',
+  ]);
+});
+
 test('falls back to the poster with Retry when WebGL or the model fails', async () => {
   await render(<ModelViewer model={model} />);
   await message({ type: 'error', code: 'webgl' });
@@ -197,16 +208,18 @@ test('the page renders at most once per screen refresh while orbiting', async ()
     'requestAnimationFrame',
     'cancelAnimationFrame',
     'atob',
+    'matchMedia',
     viewer,
   )(
     win,
-    { body: { appendChild: () => {} } },
+    { body: { appendChild: () => {} }, addEventListener: () => {}, hidden: false },
     400,
     300,
     () => {},
     (fn: () => void) => queue.push(fn),
     () => {},
     atob,
+    () => ({ matches: false }),
   );
 
   // GLB chunks injected after 'ready' reassemble into the original bytes.

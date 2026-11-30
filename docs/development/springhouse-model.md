@@ -22,15 +22,42 @@ python3 tools/model-orbit/make_marker.py mobile/assets/models/springhouse-poster
 
 ## Source
 
-`data/rtab-map/springhouse/cascade-springs-springhouse-recovered-sides.blend`,
-the current reconstruction described in that folder's README (kept locally with
-the RTAB-Map captures; not committed). The bake uses the scene's three area
-lights and its presentation camera. The `Matte ground • presentation only`
-plane is left out of both the poster and the model.
+`data/rtab-map/springhouse/cascade-springs-springhouse-water-loop.blend`, the
+current reconstruction with the 24-second spring flow loop described in that
+folder's README (kept locally with the RTAB-Map captures; not committed). The
+poster and opening view use the `Springhouse · three-quarter preview` camera
+at a 1.25 aspect; the file's own scene camera is a square close-up of the water.
+The `Matte ground • presentation only` plane is left out of the poster and model.
+
+## Animated water
+
+Transmissive, view-dependent water that changes shape can't be baked into a
+texture, so the water is replayed live over the baked model:
+
+- **Baked:** everything except the `Spring water · animated` collection, which
+  the light bake hides. The poster is rendered at frame 145 (6 s), when the
+  pool is full and the outlet is running.
+- **Exported separately** to `springhouse-water.glb` (about 2.7 MB): each water
+  mesh resampled into glTF morph targets at a few keys per second (pool 1,
+  basin 2, outlet and throat 4, air beads 6), from the file's shape-key
+  animation. Each vertex also stores the ground height beneath it
+  (`_GROUND`), found by casting down from just above its lowest point.
+- **Drawn live:** the viewer cross-fades neighbouring morph targets to loop the
+  24 seconds, starting at the poster's moment so the handover matches. Water is
+  glossy, reflects the scene's lights and scrolls a generated ripple normal
+  map. The pool and basin fade by their live depth above the ground (clear
+  below 2 mm, full from 3 cm), so thin sheets show the ground through them as
+  Cycles renders them, and deeper water reads dark.
+- The view keeps drawing while water flows, pauses while the app is in the
+  background, and holds the poster's moment when Reduce Motion is on.
+
+The pool and basin must move only vertically for the depth fade to hold, and
+each water mesh must keep its vertex count through the loop.
 
 ## Baking
 
-Run from the repository root:
+Run from the repository root (`DATA_ROOT=` points at another checkout's
+`data/` folder):
 
 ```bash
 tools/model-orbit/bake-model.sh springhouse

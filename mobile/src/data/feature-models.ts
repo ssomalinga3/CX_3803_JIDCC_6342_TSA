@@ -5,6 +5,7 @@ import boilerhouseGlb from '../../assets/models/boilerhouse.glb';
 import boilerhouseBake from '../../assets/models/boilerhouse.json';
 import springhouseGlb from '../../assets/models/springhouse.glb';
 import springhouseBake from '../../assets/models/springhouse.json';
+import springhouseWaterGlb from '../../assets/models/springhouse-water.glb';
 import type { ModelEnvironment, PosterFraming } from './model-viewer-html';
 
 /**
@@ -20,6 +21,8 @@ export type FeatureModel = {
   posterAspectRatio: number;
   /** Where the model sits in the poster; the 3D view opens framed the same way. */
   posterFraming?: PosterFraming;
+  /** Looping water animation (morph targets), drawn live over the baked model. */
+  water?: { glb: number; duration: number; startTime?: number };
   /** Unit vector from the model toward the opening camera, glTF Y-up. */
   viewDirection: readonly [number, number, number];
   /** The baked scene's lights, reflected live by the model's metal. */
@@ -57,6 +60,12 @@ const models = new Map<string, FeatureModel>([
       poster: require('../../assets/models/springhouse-poster.webp'),
       posterAspectRatio: springhouseBake.poster.aspect,
       posterFraming: springhouseBake.poster,
+      water: {
+        glb: springhouseWaterGlb,
+        duration: springhouseBake.water.duration,
+        // The poster's moment in the loop, so the handover matches.
+        startTime: springhouseBake.poster.time,
+      },
       viewDirection: springhouseBake.viewDirection as [number, number, number],
       environment: springhouseBake.environment,
       marker: require('../../assets/models/springhouse-marker.png'),

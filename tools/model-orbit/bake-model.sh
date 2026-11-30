@@ -13,18 +13,27 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+data="${DATA_ROOT:-$root/data}" # override to bake from another checkout's captures
 blender="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
 model="${1:-}"
 # The source .blend files are kept locally with the RTAB-Map captures (not committed).
 # Group keys come from the collection names in bake_model.py's GROUPS.
 case "$model" in
   boilerhouse)
-    source_blend="$root/data/rtab-map/boiler/cascade-springs-boiler.blend"
+    source_blend="$data/rtab-map/boiler/cascade-springs-boiler.blend"
     hide="Backdrop"
     all_groups=(jacket firebox services equipment cutaway) ;;
   springhouse)
-    source_blend="$root/data/rtab-map/springhouse/cascade-springs-springhouse-recovered-sides.blend"
+    source_blend="$data/rtab-map/springhouse/cascade-springs-springhouse-water-loop.blend"
     hide="Matte ground • presentation only"
+    # The animated water is exported separately as morph targets; the light
+    # bake leaves it out. Keys per second for each water mesh (by name):
+    water="Spring water · animated"
+    water_rates="pool=1,basin=2,outlet=4,throat=4,beads=6"
+    poster_frame=145 # 6 s in: the pool is full and the outlet is running
+    # The file's scene camera is a close-up of the water; use the full view.
+    camera="Springhouse · three-quarter preview"
+    poster_aspect=1.25 # the file renders square for the water close-up
     all_groups=(building roof walls steps terrain) ;;
   *)
     echo "Usage: $0 boilerhouse|springhouse" >&2
@@ -37,12 +46,13 @@ parts="$root/.work/$model-bake" # ignored by git; kept for partial rebakes
 read -r -a groups <<<"${BAKE_GROUPS:-${all_groups[*]}}"
 settings=(--samples "${SAMPLES:-256}" --size-scale "${SCALE:-1}" --device "${DEVICE:-GPU}"
   --ao-strength "${AO_STRENGTH:-0.5}" --gloss-strength "${GLOSS_STRENGTH:-0.2}"
-  --copy-inset "${COPY_INSET:-0}" --hide "$hide")
+  --copy-inset "${COPY_INSET:-0}" --hide "$hide" --hide-collections "${water:-}")
 mkdir -p "$parts"
 
 started=$SECONDS
 step=0
 total=$((${#groups[@]} + 2))
+if [[ -n ${water:-} ]]; then total=$((total + 1)); fi
 clock() { printf '%d:%02d:%02d' $(($1 / 3600)) $(($1 % 3600 / 60)) $(($1 % 60)); }
 # Blender prints nothing while a bake runs, so after HEARTBEAT seconds of
 # silence (default 30) a status line says which phase is still working. This
@@ -76,7 +86,7 @@ run() {
       local done_phases phase
       done_phases=$(grep -c '^BAKE [0-9]' "$log" || true)
       phase=${phases[$done_phases]:-working}
-      [[ $name == poster || $name == merge ]] && phase=$name
+      [[ $name == poster || $name == merge || $name == water ]] && phase=$name
       echo "   … $name: $phase still running · step $(clock $((SECONDS - step_start))) · total $(clock $((SECONDS - started)))"
       quiet_since=$SECONDS
     fi
@@ -93,8 +103,15 @@ run() {
 
 echo "Baking $model (${groups[*]}) on ${DEVICE:-GPU} with ${SAMPLES:-256} samples."
 echo "A first GPU run compiles Cycles kernels for a few minutes before progress appears."
+# The poster shows the water at the frame the 3D animation starts from.
 run "poster" "$source_blend" --python "$script" -- --poster-only \
-  --poster "$out/$model-poster.webp" --meta "$parts/meta.json" "${settings[@]}"
+  --poster "$out/$model-poster.webp" --meta "$parts/meta.json" "${settings[@]}" \
+  --hide-collections "" ${poster_frame:+--poster-frame "$poster_frame"} ${camera:+--camera "$camera"} ${poster_aspect:+--poster-aspect "$poster_aspect"}
+if [[ -n ${water:-} ]]; then
+  run "water" "$source_blend" --python "$script" -- --water "$water" \
+    --water-rates "$water_rates" --out "$out/$model-water.glb" --meta "$parts/meta.json" \
+    --hide "$hide"
+fi
 for group in "${groups[@]}"; do
   run "$group" "$source_blend" --python "$script" -- --groups "$group" \
     --out "$parts/$group.glb" "${settings[@]}"
