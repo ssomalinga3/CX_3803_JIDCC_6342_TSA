@@ -15,12 +15,12 @@
     "orthoScale": null,
     "aspect": 1.25,
     "fill": [
-      0.8725,
-      0.749
+      0.7642,
+      0.7052
     ],
     "center": [
-      0.4796,
-      0.5266
+      0.5454,
+      0.5047
     ]
   },
   "environment": {
@@ -122,7 +122,7 @@
       {
         "name": "water: Exterior pool \u00b7 follows the stone channel",
         "keys": 44,
-        "vertices": 13605
+        "vertices": 17129
       },
       {
         "name": "water: Outlet \u00b7 gravity stream from the round bore",
@@ -156,32 +156,32 @@
       "objects": 16,
       "atlas": 4096,
       "unbaked": 0.0,
-      "unlit": 0.4703
+      "unlit": 0.4729
     },
     "roof": {
       "objects": 5,
       "atlas": 2048,
       "unbaked": 0.0,
-      "unlit": 0.2667
+      "unlit": 0.274
     },
     "steps": {
-      "objects": 11,
+      "objects": 1,
       "atlas": 2048,
       "unbaked": 0.0,
-      "unlit": 0.473
+      "unlit": 0.5619
     },
     "terrain": {
       "objects": 6,
       "atlas": 2048,
       "unbaked": 0.0,
-      "unlit": 0.1489
+      "unlit": 0.2946
     },
     "walls": {
-      "objects": 4,
+      "objects": 2,
       "atlas": 2048,
       "unbaked": 0.0,
-      "unlit": 0.474
+      "unlit": 0.6337
     }
   },
-  "bytes": 2981348
+  "bytes": 3100668
 }

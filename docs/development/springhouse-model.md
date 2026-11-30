@@ -17,7 +17,7 @@ On the map, the Spring annotation shows a round badge with a miniature of the
 springhouse instead of the plain dot. Regenerate it after a camera change with:
 
 ```bash
-python3 tools/model-orbit/make_marker.py mobile/assets/models/springhouse-poster.webp mobile/assets/models/springhouse-marker 0.5 0.72 0.45
+python3 tools/model-orbit/make_marker.py mobile/assets/models/springhouse-poster.webp mobile/assets/models/springhouse-marker 0.55 0.70 0.36
 ```
 
 ## Source
