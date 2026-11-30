@@ -225,7 +225,7 @@ export function modelDocument({
       g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
       const beads=/bead|droplet|spray/i.test(o.name), stream=/outlet|stream/i.test(o.name);
       o.material=new THREE.MeshStandardMaterial({
-        color:beads?0xf4f8fa:stream?0xc9d6dc:0x2f3a42, roughness:beads?0.3:0.06, metalness:0,
+        color:beads?0xf4f8fa:stream?0xc9dce6:0x86bcd8, emissive:beads||stream?0x000000:0x2a5068, roughness:beads?0.3:0.06, metalness:0,
         transparent:true, opacity:beads?0.7:stream?0.75:0.9, depthWrite:false,
         // The source water's faces point down in places; Cycles draws both sides.
         side:THREE.DoubleSide,
