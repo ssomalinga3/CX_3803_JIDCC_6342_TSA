@@ -23,11 +23,17 @@ python3 tools/model-orbit/make_marker.py mobile/assets/models/springhouse-poster
 ## Source
 
 `data/rtab-map/springhouse/cascade-springs-springhouse-water-loop.blend`, the
-current reconstruction with the 24-second spring flow loop described in that
+current reconstruction with the 44-second spring flow loop described in that
 folder's README (kept locally with the RTAB-Map captures; not committed). The
 poster and opening view use the `Springhouse · three-quarter preview` camera
 at a 1.25 aspect; the file's own scene camera is a square close-up of the water.
 The `Matte ground • presentation only` plane is left out of the poster and model.
+
+Every light enabled for rendering is baked, as in an F12 render, including the
+water collection's own lights. Blender's rendered viewport can look darker
+because the three large presentation lights are hidden there. For that moodier
+look, bake with
+`LIGHTS_OFF="Soft afternoon key,Open sky fill,Soft canopy rim"`.
 
 ## Animated water
 
