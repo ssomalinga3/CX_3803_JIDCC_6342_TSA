@@ -3,7 +3,7 @@ import type { ImageRequireSource, ImageSourcePropType } from 'react-native';
 
 import boilerhouseGlb from '../../assets/models/boilerhouse.glb';
 import boilerhouseBake from '../../assets/models/boilerhouse.json';
-import type { ModelEnvironment } from './model-viewer-html';
+import type { ModelEnvironment, PosterFraming } from './model-viewer-html';
 
 /**
  * A baked 3D model shown in a feature's detail sheet. The `.glb` (geometry and
@@ -16,6 +16,8 @@ export type FeatureModel = {
   /** Transparent still from the same camera, shown while the model loads. */
   poster: ImageSourcePropType;
   posterAspectRatio: number;
+  /** Where the model sits in the poster; the 3D view opens framed the same way. */
+  posterFraming?: PosterFraming;
   /** Unit vector from the model toward the opening camera, glTF Y-up. */
   viewDirection: readonly [number, number, number];
   /** The baked scene's lights, reflected live by the model's metal. */
@@ -36,6 +38,7 @@ const models = new Map<string, FeatureModel>([
       glb: boilerhouseGlb,
       poster: require('../../assets/models/boilerhouse-poster.webp'),
       posterAspectRatio: boilerhouseBake.poster.aspect,
+      posterFraming: boilerhouseBake.poster,
       viewDirection: boilerhouseBake.viewDirection as [number, number, number],
       environment: boilerhouseBake.environment,
       marker: require('../../assets/models/boilerhouse-marker.png'),

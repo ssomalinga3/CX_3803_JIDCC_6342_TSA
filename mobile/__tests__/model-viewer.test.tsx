@@ -253,6 +253,11 @@ test('reflections come from the baked scene lights when the bake provides them',
   expect(lit).toContain(`const environment=${JSON.stringify(environment)}`);
   const studio = modelDocument({ glbBase64: '', session: 's', viewDirection: [0, 0, 1] });
   expect(studio).toContain('const environment=null');
+  expect(studio).toContain('const framing=null');
+  // The opening view is framed like the poster, measured when it was rendered.
+  const boiler = featureModel('layer/csnp-pdf-poi-boilerhouse')!;
+  expect(boiler.posterFraming!.fill).toHaveLength(2);
+  expect(boiler.posterFraming!.center).toHaveLength(2);
   expect(
     featureModel('layer/csnp-pdf-poi-boilerhouse')!.environment!.lights.length,
   ).toBeGreaterThan(0);

@@ -18,10 +18,17 @@ export type ModelEnvironment = {
 };
 
 /**
- * How much closer than the presentation camera's framing the view opens. The
- * app scales the poster by the same amount, so the handover stays seamless.
+ * Where the model sits in its poster, as shares of the poster's width and
+ * height: the size of its visible outline and that outline's centre (from the
+ * top left). The 3D view opens framed the same way, so the handover from the
+ * poster is seamless.
  */
-export const MODEL_ZOOM = 1.2;
+export type PosterFraming = {
+  fill: readonly number[];
+  center: readonly number[];
+  /** Set when the poster camera is orthographic; the view then uses a narrow lens. */
+  orthoScale?: number | null;
+};
 
 /** Scales the scene lights' reflections on the baked specular colour. */
 const REFLECTION_STRENGTH = 1;
@@ -66,6 +73,7 @@ export function modelDocument({
   session,
   viewDirection,
   environment,
+  framing,
 }: {
   glbBase64: string;
   session: string;
@@ -73,6 +81,8 @@ export function modelDocument({
   viewDirection: readonly [number, number, number];
   /** Lights to reflect; a neutral studio environment when absent. */
   environment?: ModelEnvironment;
+  /** Opening framing to match the poster; a fitted bounding sphere when absent. */
+  framing?: PosterFraming;
 }) {
   // Loaded only when a model is shown, never during ordinary map use.
   const renderer = require('../../assets/model-viewer/renderer.json');
@@ -85,7 +95,8 @@ export function modelDocument({
 (function(){
   'use strict';
   const session=${scriptJson(session)}, direction=${scriptJson(viewDirection)};
-  const environment=${scriptJson(environment ?? null)}, reflection=${REFLECTION_STRENGTH}, zoom=${MODEL_ZOOM};
+  const environment=${scriptJson(environment ?? null)}, reflection=${REFLECTION_STRENGTH};
+  const framing=${scriptJson(framing ?? null)};
   const dracoSource=${scriptJson(renderer.draco)};
   const glbBase64=${scriptJson(glbBase64)};
   const {THREE,OrbitControls,RoomEnvironment,DRACOLoader,GLTFLoader}=window.ModelRenderer;
@@ -124,7 +135,8 @@ export function modelDocument({
     }
     return room;
   }
-  const camera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,0.05,200);
+  // A long lens stands in for an orthographic poster camera, so their shapes match.
+  const camera=new THREE.PerspectiveCamera(framing&&framing.orthoScale?10:30,innerWidth/innerHeight,0.05,200);
   const controls=new OrbitControls(camera,renderer.domElement);
   Object.assign(controls,{enableDamping:true,dampingFactor:0.12,enablePan:false,rotateSpeed:0.9,zoomSpeed:0.8,minPolarAngle:0.12,maxPolarAngle:Math.PI/2-0.03});
 
@@ -153,6 +165,30 @@ export function modelDocument({
   };
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);wake();});
 
+  // Moves and distances the camera (along the same direction) until the model's
+  // on-screen outline has the poster's size and centre. Perspective makes size
+  // depend on distance, so a few passes converge.
+  function frameLikePoster(model){
+    const points=[], v=new THREE.Vector3();
+    model.updateMatrixWorld(true);
+    model.traverse((o)=>{
+      if(!o.isMesh)return;
+      const p=o.geometry.attributes.position, step=Math.max(1,Math.floor(p.count/5000));
+      for(let i=0;i<p.count;i+=step)points.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld));
+    });
+    const want=[framing.center[0]*2-1,1-framing.center[1]*2];
+    for(let pass=0;pass<4;pass++){
+      camera.lookAt(controls.target);camera.updateMatrixWorld();
+      let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0;
+      for(const p of points){v.copy(p).project(camera);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
+      const depth=controls.target.clone().project(camera).z;
+      const shift=new THREE.Vector3((x0+x1)/2,(y0+y1)/2,depth).unproject(camera).sub(new THREE.Vector3(want[0],want[1],depth).unproject(camera));
+      controls.target.add(shift);camera.position.add(shift);
+      const scale=Math.max((x1-x0)/2/framing.fill[0],(y1-y0)/2/framing.fill[1]);
+      camera.position.sub(controls.target).multiplyScalar(scale).add(controls.target);
+    }
+  }
+
   const draco=new DRACOLoader();
   draco.decoderConfig={type:'js'};
   draco.setDecoderPath('inline/');
@@ -173,9 +209,10 @@ export function modelDocument({
       :pmrem.fromScene(new RoomEnvironment(),0.04)).texture;
     pmrem.dispose();
     model.traverse((o)=>{if(o.isMesh){o.material.envMapIntensity=environment?reflection:0.25;o.material.needsUpdate=true;}});
-    const fit=sphere.radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1.25/camera.aspect)*0.92/zoom;
+    let fit=sphere.radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1.25/camera.aspect)*0.92;
     controls.target.copy(sphere.center);
     camera.position.copy(sphere.center).addScaledVector(new THREE.Vector3(...direction).normalize(),fit);
+    if(framing){frameLikePoster(model);fit=camera.position.distanceTo(controls.target);}
     controls.minDistance=fit*0.45;
     controls.maxDistance=fit*1.6;
     camera.near=fit/50;camera.far=fit*4;camera.updateProjectionMatrix();

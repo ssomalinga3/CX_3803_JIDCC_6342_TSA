@@ -590,7 +590,13 @@ export default function PreserveMap() {
                 'text-field': ['get', 'name'],
                 'text-font': ['Noto Sans Regular'],
                 'text-size': 12,
-                'text-offset': [0, 1.2],
+                // Model badges are larger than the dots, so their names sit lower.
+                'text-offset': [
+                  'case',
+                  markers.filter,
+                  ['literal', [0, 2.2]],
+                  ['literal', [0, 1.2]],
+                ],
                 'text-anchor': 'top',
                 'text-allow-overlap': false,
                 'text-max-width': 12,

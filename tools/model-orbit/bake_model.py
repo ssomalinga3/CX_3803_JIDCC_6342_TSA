@@ -208,6 +208,29 @@ def render_poster(scene, args):
     return [round(-forward.x, 5), round(-forward.z, 5), round(forward.y, 5)], {
         "orthoScale": camera.data.ortho_scale if camera.data.type == "ORTHO" else None,
         "aspect": scene.render.resolution_x / scene.render.resolution_y,
+        **(poster_framing(args.poster) if args.poster else {}),
+    }
+
+
+def poster_framing(path):
+    """The model's outline in the poster: size and centre as shares of width and height.
+
+    The viewer opens its camera framed the same way, so the poster hands over
+    to the 3D view without a jump. Rows are measured from the top.
+    """
+    import numpy as np
+
+    image = bpy.data.images.load(os.path.abspath(path))
+    w, h = image.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    image.pixels.foreach_get(px)
+    bpy.data.images.remove(image)
+    alpha = px.reshape(h, w, 4)[::-1, :, 3] > 8 / 255  # Blender stores rows bottom-up
+    rows, cols = np.flatnonzero(alpha.any(axis=1)), np.flatnonzero(alpha.any(axis=0))
+    x0, x1, y0, y1 = cols[0], cols[-1] + 1, rows[0], rows[-1] + 1
+    return {
+        "fill": [round(float(x1 - x0) / w, 4), round(float(y1 - y0) / h, 4)],
+        "center": [round(float(x0 + x1) / 2 / w, 4), round(float(y0 + y1) / 2 / h, 4)],
     }
 
 

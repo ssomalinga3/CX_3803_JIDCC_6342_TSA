@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import type { FeatureModel } from '@/data/feature-models';
-import { MODEL_ZOOM, modelDocument, parseModelViewerMessage } from '@/data/model-viewer-html';
+import { modelDocument, parseModelViewerMessage } from '@/data/model-viewer-html';
 import { useTheme } from '@/hooks/use-theme';
 
 const LOAD_TIMEOUT_MS = 20_000;
@@ -46,6 +46,7 @@ export function ModelViewer({
             session,
             viewDirection: model.viewDirection,
             environment: model.environment,
+            framing: model.posterFraming,
           }),
         );
     })().catch(() => {
@@ -134,7 +135,7 @@ export function ModelViewer({
             source={model.poster}
             contentFit="contain"
             transition={0}
-            style={styles.poster}
+            style={StyleSheet.absoluteFill}
             accessible={false}
           />
         ) : null}
@@ -162,23 +163,8 @@ export function ModelViewer({
 const styles = StyleSheet.create({
   container: { gap: 8 },
   stage: { width: '100%', overflow: 'hidden' },
-  // Matches the 3D view's opening framing, which is MODEL_ZOOM closer than the render.
-  poster: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    transform: [{ scale: MODEL_ZOOM }],
-  },
-  loading: {
-    position: 'absolute',
-    bottom: 8,
-    left: 0,
-    right: 0,
-    fontSize: 13,
-    textAlign: 'center',
-  },
+  // In the poster's empty margin above the model, so it doesn't cover it.
+  loading: { position: 'absolute', top: 4, left: 0, right: 0, fontSize: 13, textAlign: 'center' },
   webview: { flex: 1, backgroundColor: 'transparent' },
   hint: { fontSize: 13, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
