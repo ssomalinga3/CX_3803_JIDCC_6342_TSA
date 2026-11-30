@@ -18,6 +18,7 @@ export const gisLayerOrder = [
   'gis-trails',
   'gis-unnamed-connections',
   'gis-landmarks',
+  'gis-model-markers',
   'gis-elevation-labels',
   'gis-trail-names',
   'gis-landmark-names',

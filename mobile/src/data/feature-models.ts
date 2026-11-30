@@ -1,4 +1,5 @@
-import type { ImageSourcePropType } from 'react-native';
+import type { SymbolLayerProps } from '@maplibre/maplibre-react-native';
+import type { ImageRequireSource, ImageSourcePropType } from 'react-native';
 
 import boilerhouseGlb from '../../assets/models/boilerhouse.glb';
 import boilerhouseBake from '../../assets/models/boilerhouse.json';
@@ -19,6 +20,11 @@ export type FeatureModel = {
   viewDirection: readonly [number, number, number];
   /** The baked scene's lights, reflected live by the model's metal. */
   environment?: ModelEnvironment;
+  /**
+   * Round map badge with a miniature of the model, drawn in place of the
+   * feature's plain landmark dot so features with a 3D view stand out.
+   */
+  marker: ImageRequireSource;
 };
 
 // Keyed by the stable source feature ID from data/cascade-springs-gis.
@@ -32,6 +38,7 @@ const models = new Map<string, FeatureModel>([
       posterAspectRatio: boilerhouseBake.poster.aspect,
       viewDirection: boilerhouseBake.viewDirection as [number, number, number],
       environment: boilerhouseBake.environment,
+      marker: require('../../assets/models/boilerhouse-marker.png'),
     },
   ],
 ]);
@@ -39,4 +46,34 @@ const models = new Map<string, FeatureModel>([
 /** `id` is a snapshot feature ID (`${layerId}/${sourceFeatureId}`, see gis.ts). */
 export function featureModel(id: string): FeatureModel | undefined {
   for (const [sourceId, model] of models) if (id.endsWith(`/${sourceId}`)) return model;
+}
+
+/** A MapLibre style expression. */
+type Expression = Extract<NonNullable<SymbolLayerProps['layout']>['icon-image'], unknown[]>;
+
+/** Map style image name for a model's marker badge. */
+const markerImage = (sourceId: string) => `model-marker:${sourceId}`;
+
+/** Every model's marker badge, keyed by style image name, for MapLibre's `Images`. */
+export const modelMarkerImages: Record<string, ImageRequireSource> = Object.fromEntries(
+  [...models].map(([sourceId, model]) => [markerImage(sourceId), model.marker]),
+);
+
+/**
+ * Map style pieces for the badges of the features in `featureIds` (snapshot
+ * IDs) that have a model: a filter selecting them and the image each one uses.
+ */
+export function modelMarkerStyle(featureIds: readonly string[]) {
+  const pairs = featureIds.flatMap((id) => {
+    for (const sourceId of models.keys())
+      if (id.endsWith(`/${sourceId}`)) return [id, markerImage(sourceId)];
+    return [];
+  });
+  const ids = pairs.filter((_, i) => i % 2 === 0);
+  return {
+    /** Selects the features with a badge; negate it to leave them out. */
+    filter: ['in', ['id'], ['literal', ids]] as Expression,
+    image: (pairs.length ? ['match', ['id'], ...pairs, ''] : '') as Expression | string,
+    ids,
+  };
 }

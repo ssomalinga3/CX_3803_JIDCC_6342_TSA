@@ -3,7 +3,12 @@ import { fireEvent, render, screen, userEvent } from '@testing-library/react-nat
 import { FeatureDetailSheet } from '@/components/feature-detail-sheet';
 import { ModelViewer } from '@/components/model-viewer';
 import { featureDetails } from '@/data/feature-details';
-import { featureModel, type FeatureModel } from '@/data/feature-models';
+import {
+  featureModel,
+  modelMarkerImages,
+  modelMarkerStyle,
+  type FeatureModel,
+} from '@/data/feature-models';
 import { assembleGisSnapshot } from '@/data/gis';
 import { modelDocument, parseModelViewerMessage } from '@/data/model-viewer-html';
 import { layer } from './fixtures/gis';
@@ -27,6 +32,7 @@ const model: FeatureModel = {
   poster: { uri: 'poster' },
   posterAspectRatio: 1.25,
   viewDirection: [0.5, 0.3, 0.8],
+  marker: 1,
 };
 
 beforeEach(() => {
@@ -270,4 +276,23 @@ test('the boilerhouse landmark from the PDF map opens with its 3D model; others 
   await render(<FeatureDetailSheet details={details} onClose={jest.fn()} />);
   expect(screen.getByTestId('model-viewer')).toBeOnTheScreen();
   expect(await screen.findByTestId('model-viewer-webview')).toBeOnTheScreen();
+});
+
+test('features with a 3D model get a badge on the map instead of a plain dot', () => {
+  const boilerId = `${layer.layerId}/csnp-pdf-poi-boilerhouse`;
+  const quarryId = `${layer.layerId}/csnp-pdf-poi-quarry`;
+  const style = modelMarkerStyle([quarryId, boilerId]);
+  expect(style.ids).toEqual([boilerId]);
+  expect(style.filter).toEqual(['in', ['id'], ['literal', [boilerId]]]);
+  expect(style.image).toEqual([
+    'match',
+    ['id'],
+    boilerId,
+    'model-marker:csnp-pdf-poi-boilerhouse',
+    '',
+  ]);
+  expect(modelMarkerImages['model-marker:csnp-pdf-poi-boilerhouse']).toBe(
+    featureModel(boilerId)!.marker,
+  );
+  expect(modelMarkerStyle([quarryId])).toMatchObject({ ids: [], image: '' });
 });

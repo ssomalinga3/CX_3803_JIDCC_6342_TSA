@@ -5,6 +5,11 @@ map opens the feature sheet with an interactive 3D model of the Kewanee boiler
 above the details. Drag to orbit it and pinch to zoom. VoiceOver and TalkBack
 treat the model as adjustable: swipe up or down to turn it 30°.
 
+On the map, the boilerhouse shows a round badge with a miniature of the model
+instead of the plain landmark dot, so features with a 3D view stand out. The
+badge is made from the poster by `tools/model-orbit/make_marker.py` (the
+command is in its docstring); rerun it if the presentation camera changes.
+
 ## How it works
 
 The model is baked in Blender, then drawn live on the phone with three.js.
