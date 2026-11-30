@@ -26,8 +26,6 @@ const sourceCredits: Record<string, string> = {
   USGSImageryOnly: 'USDA, USGS The National Map: Orthoimagery. Data refreshed June, 2024.v1.2',
   USGSTopo:
     'USGS The National Map: National Boundaries Dataset, 3DEP Elevation Program, Geographic Names Information System, National Hydrography Dataset, National Land Cover Database, National Structures Dataset, and National Transportation Dataset; USGS Global Ecosystems; U.S. Census Bureau TIGER/Line data; USFS Road data; Natural Earth Data; U.S. Department of State HIU; NOAA National Centers for Environmental Information. Data refreshed September 4, 2026-v1.2',
-  USGSImageryTopo:
-    'USGS The National Map: Orthoimagery and US Topo. Data refreshed April, 2026.v1.2.',
   USGSShadedReliefOnly:
     'USGS The National Map: 3D Elevation Program. USGS Earth Resources Observation & Science (EROS) Center: GMTED2010. Data refreshed September, 2025.v1.1.',
 };
@@ -69,6 +67,8 @@ function raster(
 
 // Only sources cleared for this build belong here. Public keys alone do not
 // establish free-plan eligibility or a provider-enforced zero-spend cap.
+// USGS retired USGSImageryTopo in 2026 and publishes no cached transparent
+// topo overlay to replace it, so there is no Aerial + Topographic choice (J6-76).
 export const basemaps: readonly Basemap[] = [
   ...[
     ['liberty', 'Standard', 'Street map with roads, buildings, parks and place names.'],
@@ -98,13 +98,6 @@ export const basemaps: readonly Basemap[] = [
     'Contour lines, streams, roads and geographic names from the USGS National Map.',
     'USGSTopo',
     'USGS The National Map · USGS partners',
-  ),
-  raster(
-    'aerial-topographic',
-    'Aerial + Topographic',
-    'Aerial photography with contours, roads and place labels layered on top.',
-    'USGSImageryTopo',
-    'USGS The National Map: Orthoimagery and US Topo',
   ),
   raster(
     'shaded-relief',
