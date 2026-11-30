@@ -1,11 +1,11 @@
 {
   "source": "cascade-springs-boiler.blend",
-  "samples": 64,
+  "samples": 128,
   "denoised": true,
   "glossStrength": 0.2,
   "aoStrength": 0.5,
   "copyInset": 0.0,
-  "roughnessAtlas": 256,
+  "roughnessAtlas": 1024,
   "viewDirection": [
     0.48111,
     0.27858,
@@ -147,34 +147,34 @@
   "groups": {
     "cutaway": {
       "objects": 244,
-      "atlas": 512,
+      "atlas": 4096,
       "unbaked": 0.0,
-      "unlit": 0.2158
+      "unlit": 0.2668
     },
     "equipment": {
       "objects": 66,
-      "atlas": 256,
+      "atlas": 1024,
       "unbaked": 0.0,
-      "unlit": 0.2709
+      "unlit": 0.326
     },
     "firebox": {
       "objects": 105,
-      "atlas": 512,
+      "atlas": 2048,
       "unbaked": 0.0,
-      "unlit": 0.681
+      "unlit": 0.6755
     },
     "jacket": {
       "objects": 295,
-      "atlas": 1024,
+      "atlas": 4096,
       "unbaked": 0.0,
-      "unlit": 0.5551
+      "unlit": 0.5597
     },
     "services": {
       "objects": 75,
-      "atlas": 512,
+      "atlas": 2048,
       "unbaked": 0.0,
-      "unlit": 0.1644
+      "unlit": 0.1641
     }
   },
-  "bytes": 1954480
+  "bytes": 5272600
 }
