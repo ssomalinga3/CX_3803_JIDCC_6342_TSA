@@ -59,6 +59,7 @@ const models = new Map<string, FeatureModel>([
       posterFraming: springhouseBake.poster,
       viewDirection: springhouseBake.viewDirection as [number, number, number],
       environment: springhouseBake.environment,
+      marker: require('../../assets/models/springhouse-marker.png'),
     },
   ],
 ]);

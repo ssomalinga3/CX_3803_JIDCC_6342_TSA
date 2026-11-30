@@ -364,3 +364,22 @@ test('the spring nearer the boilerhouse opens with the springhouse model; the ot
   await render(<FeatureDetailSheet details={details} onClose={jest.fn()} />);
   expect(await screen.findByTestId('model-viewer-webview')).toBeOnTheScreen();
 });
+
+test('the springhouse gets its own map badge', () => {
+  const springId = `${layer.layerId}/cascade-map-a5fbda05ca7ec64e`;
+  const boilerId = `${layer.layerId}/csnp-pdf-poi-boilerhouse`;
+  const style = modelMarkerStyle([boilerId, springId]);
+  expect(style.ids).toEqual([boilerId, springId]);
+  expect(style.image).toEqual([
+    'match',
+    ['id'],
+    boilerId,
+    'model-marker:csnp-pdf-poi-boilerhouse',
+    springId,
+    'model-marker:cascade-map-a5fbda05ca7ec64e',
+    '',
+  ]);
+  expect(modelMarkerImages['model-marker:cascade-map-a5fbda05ca7ec64e']).toBe(
+    featureModel(springId)!.marker,
+  );
+});
