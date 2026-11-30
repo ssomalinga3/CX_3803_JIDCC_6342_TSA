@@ -6,12 +6,12 @@ its approach steps, retaining walls and the surrounding ground. It uses the same
 viewer, interactions and offline behaviour as the
 [boilerhouse model](boilerhouse-model.md).
 
-The model sits on the Spring annotation rather than the PDF map's
-**Frog Pond / Spring** symbol, because their physical match is unresolved
-(`data/cascade-springs-gis/pdf-map-review.json`): the annotation is over
-100 m from that symbol. Move it in `featureModel()` in
-`mobile/src/data/feature-models.ts` if the springhouse is matched to another
-feature.
+The preserve has two springs. The springhouse stands over the one nearer the
+boilerhouse, which is the **Spring** annotation (about 115 m from the
+boilerhouse); the PDF map's **Frog Pond / Spring** marks the other (about
+144 m away). Both points carry some positioning uncertainty, so the model is
+keyed to the feature rather than to coordinates, in `featureModel()` in
+`mobile/src/data/feature-models.ts`.
 
 ## Source
 

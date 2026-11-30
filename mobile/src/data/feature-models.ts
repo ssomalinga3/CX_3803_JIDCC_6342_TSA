@@ -47,9 +47,9 @@ const models = new Map<string, FeatureModel>([
     },
   ],
   [
-    // The "Spring" source annotation; the springhouse stands over the spring.
-    // Its match to the PDF map's "Frog Pond / Spring" symbol is unresolved
-    // (see pdf-map-review.json), so the model stays on the annotation.
+    // The preserve has two springs. The springhouse stands over the one
+    // nearer the boilerhouse: the "Spring" annotation, about 115 m from it
+    // ("Frog Pond / Spring" is the other, about 144 m away).
     'cascade-map-a5fbda05ca7ec64e',
     {
       label: '3D model of the stone springhouse and its approach steps',

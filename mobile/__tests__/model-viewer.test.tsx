@@ -339,7 +339,7 @@ test('features with a 3D model get a badge on the map instead of a plain dot', (
   expect(modelMarkerStyle([quarryId])).toMatchObject({ ids: [], image: '' });
 });
 
-test('the Spring annotation opens with the springhouse model, not the Frog Pond symbol', async () => {
+test('the spring nearer the boilerhouse opens with the springhouse model; the other spring does not', async () => {
   const pdf = JSON.parse(readFileSync('../data/cascade-springs-gis/pdf-map.geojson', 'utf8'));
   const ids = ['cascade-map-a5fbda05ca7ec64e', 'csnp-pdf-poi-wildlife-frog-pond'];
   const snapshot = assembleGisSnapshot(
