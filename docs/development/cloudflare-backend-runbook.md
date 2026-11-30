@@ -56,6 +56,28 @@ Review pending rows before enabling: every due notification is sent on the next
 run. Each run logs one line of outcome counts (never recipients or content); view
 it with `pnpm --dir backend exec wrangler tail --env production`.
 
+Deployed November 30, 2026 from branch `feat/hosted-report-email-cron` (`3a24acd`,
+stacked on PRs #69 and #70, not yet on `main`). Continuous deployment is off,
+so a later manual deploy from `main` must include this stack or it removes the
+schedule. Steps, in order:
+
+1. Two queued notifications to mistyped addresses (`gmial.com`, `gms.com`) from
+   November 19 were marked failed at the owner's direction so they never send.
+2. `pnpm backend:hosted:migrate` applied `0004_notification-delivery`.
+3. The `UPDATE` grant above was applied; the runtime role now has
+   `INSERT, SELECT, UPDATE` on `report_notification`.
+4. `wrangler deploy --env production` uploaded version `ec86a596` with the
+   `*/5 * * * *` trigger, with delivery still off; `pnpm backend:hosted:smoke` passed
+   (health, PostGIS readiness, 10 layers, 808 features, cache headers, invalid input).
+5. Setting `REPORT_EMAIL_FROM` created version `2fbde8de`. The first cron run fired
+   about nine minutes after deploy: the 21:50 UTC run logged
+   `Report email dispatch: delivered=1 (stopped: empty)`, and the owner's queued
+   November 19 notification was stored as delivered after one attempt.
+
+Rollback: `wrangler rollback 0c7417b5-4596-49de-b1ac-af9d75d74bbd --env production`
+restores the November 19 Worker without the schedule; the additive migration and
+grant can stay.
+
 ## Hosted resources
 
 | Resource                   | Value                                                               |
