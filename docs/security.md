@@ -61,13 +61,13 @@ Persist the custom delivery mode and recipients with the report and its offline 
   the [mobile form](development/mobile-reporting.md) now supports reviewed capture
   and session retries. A live synthetic
   check verified bucket public-access blocks, guest isolation, anonymous denial,
-  signed expiry and deletion. SMTP delivery uses separate server credentials.
+  signed expiry and deletion. Email delivery reuses that server IAM user with an SES send-only grant.
 - Do not make the S3 bucket public or persist expiring presigned URLs as durable image identifiers.
 - Offline reports include photos and precise locations on the device. Their storage protection, retention, deletion, and sign-out behavior need an explicit policy (D-09).
 
 ## Transport, credentials, and untrusted input
 
-All mobile/API exchange uses HTTPS/TLS. SES notifications use authenticated SMTP; encryption settings must be included in deployment configuration. Keep database, AWS, and SMTP credentials out of source control and mobile bundles; supply them through environment variables or managed secrets.
+All mobile/API exchange uses HTTPS/TLS. SES notifications use the signed SES API v2 over HTTPS. Keep database and AWS credentials out of source control and mobile bundles; supply them through environment variables or managed secrets.
 
 Validate and sanitize text, coordinates, category references, and uploaded files on the server. Proposed implementation safeguards: parameterized SQL, server-derived identity/status, content-based image validation rather than trusting extensions, and safe encoding when displaying report notes or generating email. Automated report moderation is out of scope, but these validation requirements are not moderation.
 

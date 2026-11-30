@@ -30,41 +30,68 @@ Rendering was checked in a desktop browser in
 [light](../images/report-email-light.jpg) and [dark](../images/report-email-dark.jpg)
 mode. On November 30,
 2026 the rendered template, with a test note containing `<script>`, `<b>` and `&`,
-was sent through the configured SES Mail Manager SMTP endpoint (port 587, STARTTLS)
-to two owner-approved test addresses, and SMTP accepted both (`250 OK`). That send
-used Nodemailer directly, because `createSesSmtpAdapter` accepts only
-`email-smtp.<region>.amazonaws.com` on port 465 (see the endpoint question on
-PR #60). The owner confirmed delivery to Gmail on the web (light mode): the layout,
+was sent through an SES Mail Manager SMTP endpoint to two owner-approved test
+addresses, and SMTP accepted both (`250 OK`). That one-off check predates the
+switch to the SES API described below. The owner confirmed delivery to Gmail on the web (light mode): the layout,
 category name, Eastern Time and literal note text rendered as intended. Gmail
 mobile, Outlook, Apple Mail and dark-mode clients have not been checked.
 
-## Transport
+## Transport (SES API v2)
 
-The Node dispatcher uses the AWS SES SMTP baseline over TLS on port 465.
-[Nodemailer SMTP configuration](https://nodemailer.com/smtp) documents its transport
-and timeouts. Configure backend-only `SES_SMTP_HOST`, `SES_SMTP_USERNAME`,
-`SES_SMTP_PASSWORD` and `REPORT_EMAIL_FROM` through ignored environment files.
-Use SES SMTP credentials and a verified sending identity for that region.
-SES sandbox restrictions still apply. Do not reuse S3 credentials.
-Quote any value that contains `#` (for example `SES_SMTP_PASSWORD="..."`). Node's
-`--env-file`, which the backend scripts use, treats an unquoted `#` as the start of
-a comment and silently truncates the value, which shows up as SMTP `535`
-authentication failures.
+`pnpm --dir backend reports:deliver --send` sends each claimed notification with the
+SES API v2 `SendEmail` operation over HTTPS (`ses-email.ts`). The owner chose this
+over SMTP on November 30, 2026 (see [decisions](../decisions.md)). SES builds the
+multipart/alternative message from the text and HTML bodies, and an
+`X-Cascade-Notification-Id` header lets an operator match a provider-side message to
+its outbox row.
 
-After migration, `pnpm --dir backend reports:deliver --send` explicitly processes
-up to twenty due notifications. Without `--send`, the command prints usage and
-performs no dispatch. No scheduler or hosted deployment is configured by this PR.
+Configure in the backend-only `backend/.env`:
 
-Concurrent senders use PostgreSQL row locking. Explicit temporary SMTP rejection
-returns the job to pending with exponential backoff, up to five attempts. Permanent
-rejection becomes failed. Authentication, DNS or sender (`MAIL FROM`) refusal
-happens before submission: the job returns to pending without consuming an
-attempt, and the run stops so a configuration error cannot fail queued work. A timeout, lost acknowledgement or expired sending lease
-becomes uncertain and requires provider-side reconciliation before any resend.
-SMTP acceptance is recorded as delivered to the provider, and does not establish
-inbox delivery. Stable Message-ID helps trace attempts but does not guarantee
-provider deduplication. Raw SMTP errors, recipients, report payloads and credentials
-are excluded from logs.
+- `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (optionally
+  `AWS_SESSION_TOKEN`): the same server IAM user as private photo storage.
+- `REPORT_EMAIL_FROM`: an address on an SES identity verified in that region.
 
-Live SMTP verification requires approved sender credentials and a test recipient.
-Automated checks use a stub adapter. No real message was sent during implementation.
+Quote any value that contains `#`. Node's `--env-file`, which the backend scripts
+use, treats an unquoted `#` as the start of a comment and silently truncates the
+value. The dispatcher names missing or invalid variables but never prints values.
+
+The IAM user needs `ses:SendEmail` and `ses:SendRawEmail` on the sending identity.
+A narrow grant also conditions on `ses:FromAddress` and `"ses:ApiVersion": "2"`.
+Keep identity, DKIM, Mail Manager and account-setting changes out of this key.
+SES sandbox restrictions still apply: until production access is granted, SES
+delivers only to verified recipient addresses.
+
+The client makes exactly one attempt (`maxAttempts: 1`) because the durable outbox
+owns retries and hidden SDK retries could send a message twice. Without `--send`,
+the command prints usage and performs no dispatch. Each run processes up to twenty
+due notifications. No scheduler or hosted deployment is configured.
+
+## Delivery outcomes
+
+Concurrent senders use PostgreSQL row locking. Outcomes map as follows:
+
+| SES result                                                                                                                                                                                  | Outcome     | Effect                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| Accepted (`200`)                                                                                                                                                                            | delivered   | Recorded as delivered to the provider, not to the inbox                                              |
+| `TooManyRequestsException`, `LimitExceededException`, HTTP 429                                                                                                                              | retry       | Back to pending with exponential backoff, up to five attempts                                        |
+| Credential, permission or account errors (`AccessDeniedException`, `SendingPausedException`, `MailFromDomainNotVerifiedException`, HTTP 401/403, …), or `MessageRejected` naming the sender | unavailable | Released without consuming an attempt; the run stops so configuration errors cannot fail queued work |
+| `MessageRejected` for the recipient, other client errors with a response                                                                                                                    | failed      | Permanent for this message                                                                           |
+| Server errors, timeouts, lost responses or an expired sending lease                                                                                                                         | uncertain   | Held for provider-side reconciliation before any resend                                              |
+
+SES error messages, recipients, report payloads and credentials are excluded from
+logs.
+
+## Verification (November 30, 2026)
+
+`backend/test/ses-email.test.ts` sends through the real SDK against fake `fetch`
+responses. It checks the signed request, the text and HTML bodies, the tracing
+header, one attempt per send, each outcome above, and that configuration errors
+name variables without values.
+
+A live run used a throwaway PostGIS container seeded with one custom-recipient
+notification addressed to an owner-approved test address. With the backend IAM
+user's credentials, `reports:deliver --send` reported `delivered` then `empty`,
+and the row was stored as delivered after one attempt. SES accepting the message
+does not by itself establish inbox delivery. An invalid
+`REPORT_EMAIL_FROM` stopped the run with exit code 1 and named only that variable.
+The container and its data were deleted afterwards.

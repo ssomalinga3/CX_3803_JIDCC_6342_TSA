@@ -54,7 +54,7 @@ are outside this application handler and require separate review before deployme
 | Mobile → reporting API | Guest or signed-in HTTPS POST using `multipart/form-data`, containing report text/metadata and JPEG/PNG file(s); no account required |
 | GIS/reporting → data access | Drizzle operations and parameterized spatial SQL over the [source entities](data-model.md) |
 | Reporting → S3 | Upload validated/sanitized images into private object storage; retain stable references |
-| Reporting → email adapter → SES | Route using category/recipient configuration; authenticated SMTP notification |
+| Reporting → email adapter → SES | Route using category/recipient configuration; SES API v2 notification over HTTPS |
 | Staff UI → API | Authorized park-routed report filtering, status updates, and exports; exclude all custom-recipient reports |
 
 ## HTTP surface (public GIS reads implemented; other entries proposed)

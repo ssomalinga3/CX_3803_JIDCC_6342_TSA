@@ -1,4 +1,3 @@
-import nodemailer from 'nodemailer';
 import {
   escapeHtml,
   formatAcceptedAt,
@@ -77,17 +76,4 @@ it('loads no remote resources and carries no coordinates', () => {
   expect(html).not.toMatch(/<img|<link|<script|url\(|src=|https?:\/\//i);
   expect(html).not.toMatch(/latitude|longitude|coordinates/i);
   expect(html).toContain('max-width:600px');
-});
-
-it('is sent as multipart/alternative with text and HTML parts', async () => {
-  const transport = nodemailer.createTransport({ streamTransport: true, buffer: true });
-  const info = await transport.sendMail({
-    from: 'reports@example.test',
-    to: 'private@example.test',
-    ...renderReportEmail(work),
-  });
-  const raw = (info.message as Buffer).toString('utf8');
-  expect(raw).toMatch(/Content-Type: multipart\/alternative/i);
-  expect(raw).toMatch(/Content-Type: text\/plain; charset=utf-8/i);
-  expect(raw).toMatch(/Content-Type: text\/html; charset=utf-8/i);
 });
