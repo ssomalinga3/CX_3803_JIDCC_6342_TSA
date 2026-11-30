@@ -14,33 +14,52 @@ The model is baked in Blender, then drawn live on the phone with three.js.
 groups (steel jacket and brick plinth, firebox, building services, adjacent
 equipment and the boilerhouse cutaway). For each group it:
 
-1. applies modifiers to the originals, leaving them in place;
-2. makes a joined copy (the bake target), drops faces that can never be seen
-   (every outward ray hits geometry within 3 cm, such as where bricks touch),
-   and unwraps it into one texture atlas at a uniform texel density;
-3. bakes Cycles diffuse lighting (direct and indirect light and colour, so soft
+1. applies modifiers to the originals, leaving them in place, and converts
+   curves to meshes (the bent pipes, casing seams and door latches are
+   bevelled curves; their materials use Object coordinates, so conversion
+   doesn't change them);
+2. makes a joined copy (the bake target) and unwraps it into one texture atlas
+   at a uniform texel density;
+3. bakes Cycles diffuse light (direct and indirect light and colour, so soft
    shadows, bounce light and ambient occlusion) from the originals onto the
    copy in a single "selected to active" pass. The procedural materials
    depend on each object's own coordinates, so sampling the untouched
    originals keeps them exactly as rendered;
-4. bakes an albedo guide and denoises the light with OpenImageDenoise, which
-   removes sampling noise while keeping texture detail such as graffiti sharp;
-5. saves the light through the scene's colour management (AgX, Medium High
+4. bakes glossy light separately and adds 20% of it (`--gloss-strength`).
+   Glossy is baked as seen straight along each surface, which overstates
+   large lights: the full amount looked milky, and none left the crown black.
+   The viewer adds the view-dependent part as live reflections (below);
+5. bakes ambient occlusion (30 cm reach) and deepens contact shadows with it at
+   50% strength (`--ao-strength`);
+6. bakes an albedo pass. It guides OpenImageDenoise, which removes sampling
+   noise while keeping texture detail such as graffiti sharp. It also acts as
+   the coverage check: if more than 2% of the used texture finds no surface,
+   the run stops (`--max-unbaked`);
+7. saves the light through the scene's colour management (AgX, Medium High
    Contrast), so the texture holds the presentation render's display colours;
-6. bakes roughness and gives the copy one material.
+8. bakes roughness and a 1024² occlusion pass into one glTF
+   occlusion-roughness-metallic texture, and the specular colour (glTF F0:
+   the base colour for metal, 4% grey otherwise, mixed by the metallic input)
+   by temporarily turning every source material into an emitter of it;
+9. gives the copy one material: the light as emission, the specular colour as
+   base colour with metallic 1, roughness, and occlusion.
 
 The `Backdrop` mesh is excluded. Empty material slots bake as neutral grey, and
 objects without faces are skipped. The bake uses 4 light bounces with caustics
-off; the presentation render's long glossy paths add little to diffuse light.
+off.
 
-Atlas sizes are 4096² for the jacket (graffiti, casing and brick detail),
-2048² for the firebox, services and cutaway, and 1024² for the equipment and
-every roughness map. Decoded textures take roughly 200 MB of GPU memory
-including mipmaps.
+About half of some groups' used texture is legitimately black. These are
+enclosed surfaces, such as the inside of the steel casing, which never see
+light. The bake reports this as the "unlit" share. An optional
+`--hidden-reach` deletes enclosed faces to save texture space, but it is off:
+at 3 cm it deleted brick tops that show through the mortar joints.
 
-Early versions packed every brick into tiny islands of a shared atlas, so on the
-phone each brick face blended with black hidden faces and looked mottled. The
-uniform texel density, wider island spacing and face culling fixed this.
+Atlas sizes are 4096² for the jacket (graffiti, casing and brick detail) and
+the cutaway (146 m² of boards, concrete block and floor), 2048² for the
+firebox and services, and 1024² for the equipment and every reflection map.
+That gives about 270–480 texels per metre, except about 200 on the firebox,
+much of whose area is enclosed. Decoded textures take roughly 290 MB of GPU
+memory including mipmaps; mid-range Android phones are not yet verified.
 
 **Viewing** — `ModelViewer` shows the poster at once, then reads the bundled
 GLB with `expo-asset` and `expo-file-system` and passes it to a WebView page
@@ -48,11 +67,14 @@ GLB with `expo-asset` and `expo-file-system` and passes it to a WebView page
 and Draco loaders, orbit controls and a studio environment map into
 `mobile/assets/model-viewer/renderer.json` by
 `mobile/scripts/package-model-renderer.mjs`. The baked light is drawn unlit and
-untone-mapped. A neutral studio environment map adds the shine and reflections
-that depend on the viewing angle, scaled by the baked roughness. These can't be
-baked. The camera opens along the presentation camera's direction, so the swap
+untone-mapped. Live reflections come from an environment map of the scene's own
+area lights, exported to the model's JSON when the poster renders and drawn
+around the model as emissive panels. They are tinted by the baked specular
+colour, blurred by the baked roughness and kept out of crevices by the baked
+occlusion, so highlights move across the metal as the model turns. The camera opens along the presentation camera's direction, so the swap
 from poster to 3D is seamless. Frames are drawn only while the view moves,
-including while damping settles.
+including while damping settles, and at most one frame is ever queued. A
+regression test checks that orbiting renders at most once per screen refresh.
 
 Orbiting is limited to just above the ground so the slab's underside never
 shows. Zoom goes from 0.45× to 1.6× the fitted distance, and panning is off.
@@ -89,9 +111,13 @@ interval). Polling for it does not slow the bake. A step that fails stops the
 run with Blender's exit code.
 
 The script uses the Metal GPU by default, with 256 samples per texel before
-denoising. The first GPU run compiles Cycles' kernels for a few minutes. Set
-`SCALE=0.25 SAMPLES=64` for a quick preview at a quarter of the texture size,
-or `DEVICE=CPU` to bake on the CPU (much slower). Commit the GLB, its JSON and
+denoising. A full run takes roughly 4–5 hours on an M-series MacBook Air (not
+yet timed with the 4096² cutaway). The first GPU run compiles Cycles' kernels
+for a few minutes. Set `SCALE=0.25 SAMPLES=64` for a quick preview at a quarter
+of the texture size (about 1.5 hours, mostly fixed per-pass setup), or
+`DEVICE=CPU` to bake on the CPU (much slower).
+`GLOSS_STRENGTH=` and `AO_STRENGTH=` tune the look; try them on one group with
+`BAKE_GROUPS=jacket` first. Commit the GLB, its JSON and
 the poster together.
 
 After changing the pinned `three` version, repackage the renderer from

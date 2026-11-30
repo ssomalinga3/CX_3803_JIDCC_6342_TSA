@@ -100,6 +100,111 @@ test('touching or dragging the model locks the sheet scroll; screen readers can 
   ]);
 });
 
+test('the page renders at most once per screen refresh while orbiting', () => {
+  // Run the real viewer script against minimal three.js fakes and a manual
+  // requestAnimationFrame queue. A scheduling bug once queued two frames per
+  // frame, so renders multiplied every refresh and the view stuttered.
+  const html = modelDocument({ glbBase64: 'AAAA', session: 's', viewDirection: [0, 0, 1] });
+  const viewer = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  let renders = 0;
+  let queue: (() => void)[] = [];
+  const listeners: Record<string, (() => void)[]> = {};
+  let moving = true;
+  class Controls {
+    target = { copy: () => {} };
+    addEventListener(type: string, fn: () => void) {
+      (listeners[type] ??= []).push(fn);
+    }
+    update() {
+      if (moving) for (const fn of listeners.change ?? []) fn();
+      return moving;
+    }
+  }
+  const stub = class {
+    [key: string]: unknown;
+  };
+  const THREE = {
+    WebGLRenderer: class {
+      domElement = { addEventListener: () => {} };
+      setPixelRatio() {}
+      setSize() {}
+      setClearColor() {}
+      render() {
+        renders++;
+      }
+      dispose() {}
+      forceContextLoss() {}
+    },
+    Scene: stub,
+    PMREMGenerator: class {
+      fromScene() {
+        return { texture: {} };
+      }
+      dispose() {}
+    },
+    PerspectiveCamera: class {
+      updateProjectionMatrix() {}
+    },
+    NoToneMapping: 0,
+    SRGBColorSpace: 'srgb',
+  };
+  const win = {
+    ModelRenderer: {
+      THREE,
+      OrbitControls: Controls,
+      RoomEnvironment: stub,
+      DRACOLoader: class {
+        setDecoderPath() {}
+      },
+      GLTFLoader: class {
+        setDRACOLoader() {
+          return this;
+        }
+        parse() {}
+      },
+    },
+    addEventListener: () => {},
+    devicePixelRatio: 3,
+  };
+  new Function(
+    'window',
+    'document',
+    'innerWidth',
+    'innerHeight',
+    'addEventListener',
+    'requestAnimationFrame',
+    'cancelAnimationFrame',
+    'atob',
+    viewer,
+  )(
+    win,
+    { body: { appendChild: () => {} } },
+    400,
+    300,
+    () => {},
+    (fn: () => void) => queue.push(fn),
+    () => {},
+    () => '', // atob: the fake GLTFLoader never reads the bytes
+  );
+
+  for (const fn of listeners.start ?? []) fn(); // a finger lands and starts orbiting
+  for (let refresh = 0; refresh < 10; refresh++) {
+    const due = queue;
+    queue = [];
+    const before = renders;
+    for (const fn of due) fn();
+    expect(renders - before).toBeLessThanOrEqual(1);
+    expect(queue.length).toBeLessThanOrEqual(1);
+  }
+  moving = false; // released: damping settles, then drawing stops entirely
+  for (let refresh = 0; refresh < 10; refresh++) {
+    const due = queue;
+    queue = [];
+    for (const fn of due) fn();
+  }
+  expect(queue).toHaveLength(0);
+});
+
 test('the page is offline-only and validates its messages', () => {
   const html = modelDocument({ glbBase64: 'AAAA', session: 's1', viewDirection: [0, 0, 1] });
   expect(html).toContain("default-src 'none'");
@@ -120,6 +225,29 @@ test('the page is offline-only and validates its messages', () => {
     parseModelViewerMessage('{"version":1,"session":"s1","type":"error","code":"x"}', 's1'),
   ).toBe(undefined);
   expect(parseModelViewerMessage('not json', 's1')).toBeUndefined();
+});
+
+test('reflections come from the baked scene lights when the bake provides them', () => {
+  const environment = {
+    lights: [
+      {
+        position: [0, 4, 0],
+        direction: [0, -1, 0],
+        up: [0, 0, 1],
+        size: [2, 2],
+        disk: false,
+        radiance: [1, 0.9, 0.8],
+      },
+    ],
+    sky: [0.01, 0.01, 0.01],
+  };
+  const lit = modelDocument({ glbBase64: '', session: 's', viewDirection: [0, 0, 1], environment });
+  expect(lit).toContain(`const environment=${JSON.stringify(environment)}`);
+  const studio = modelDocument({ glbBase64: '', session: 's', viewDirection: [0, 0, 1] });
+  expect(studio).toContain('const environment=null');
+  expect(
+    featureModel('layer/csnp-pdf-poi-boilerhouse')!.environment!.lights.length,
+  ).toBeGreaterThan(0);
 });
 
 test('the boilerhouse landmark from the PDF map opens with its 3D model; others do not', async () => {

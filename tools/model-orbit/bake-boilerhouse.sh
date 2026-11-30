@@ -5,6 +5,7 @@
 #   SCALE=0.25 SAMPLES=64 tools/model-orbit/bake-boilerhouse.sh  # quick preview
 #   BAKE_GROUPS=jacket tools/model-orbit/bake-boilerhouse.sh  # rebake one group, reuse the rest
 #   DEVICE=CPU tools/model-orbit/bake-boilerhouse.sh        # CPU (much slower)
+#   AO_STRENGTH=0.7 ...                                     # deeper contact shadows (0 = none)
 #
 # Each step runs in a fresh Blender process: baking several groups in one
 # session can crash Blender. Override BLENDER if Blender 5.3 is not in
@@ -20,7 +21,9 @@ parts="$root/.work/boilerhouse-bake" # ignored by git; kept for partial rebakes
 all_groups=(jacket firebox services equipment cutaway)
 # Not GROUPS: that is a built-in shell variable.
 read -r -a groups <<<"${BAKE_GROUPS:-${all_groups[*]}}"
-settings=(--samples "${SAMPLES:-256}" --size-scale "${SCALE:-1}" --device "${DEVICE:-GPU}")
+settings=(--samples "${SAMPLES:-256}" --size-scale "${SCALE:-1}" --device "${DEVICE:-GPU}"
+  --ao-strength "${AO_STRENGTH:-0.5}" --gloss-strength "${GLOSS_STRENGTH:-0.2}"
+  --copy-inset "${COPY_INSET:-0}")
 mkdir -p "$parts"
 
 started=$SECONDS
@@ -31,7 +34,7 @@ clock() { printf '%d:%02d:%02d' $(($1 / 3600)) $(($1 % 3600 / 60)) $(($1 % 60));
 # silence (default 30) a status line says which phase is still working. This
 # only polls a small log file; it does not slow the bake.
 heartbeat="${HEARTBEAT:-30}"
-phases=(prepare light denoise roughness export)
+phases=(prepare light ao denoise roughness reflections export)
 run() {
   step=$((step + 1))
   local name=$1 log="$parts/step.log" step_start=$SECONDS quiet_since=$SECONDS shown=0 pid

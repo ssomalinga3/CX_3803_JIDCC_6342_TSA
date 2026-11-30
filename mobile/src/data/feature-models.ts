@@ -2,6 +2,7 @@ import type { ImageSourcePropType } from 'react-native';
 
 import boilerhouseGlb from '../../assets/models/boilerhouse.glb';
 import boilerhouseBake from '../../assets/models/boilerhouse.json';
+import type { ModelEnvironment } from './model-viewer-html';
 
 /**
  * A baked 3D model shown in a feature's detail sheet. The `.glb` (geometry and
@@ -16,6 +17,8 @@ export type FeatureModel = {
   posterAspectRatio: number;
   /** Unit vector from the model toward the opening camera, glTF Y-up. */
   viewDirection: readonly [number, number, number];
+  /** The baked scene's lights, reflected live by the model's metal. */
+  environment?: ModelEnvironment;
 };
 
 // Keyed by the stable source feature ID from data/cascade-springs-gis.
@@ -28,6 +31,7 @@ const models = new Map<string, FeatureModel>([
       poster: require('../../assets/models/boilerhouse-poster.webp'),
       posterAspectRatio: boilerhouseBake.poster.aspect,
       viewDirection: boilerhouseBake.viewDirection as [number, number, number],
+      environment: boilerhouseBake.environment,
     },
   ],
 ]);

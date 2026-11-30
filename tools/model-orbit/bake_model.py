@@ -19,8 +19,8 @@ For each collection group the script:
      procedural textures that depend on each object's own space stay exactly
      as rendered (baking each of ~770 objects separately is far slower);
   4. gives the copy one material: the baked light as an emissive texture, plus
-     the baked roughness so the phone can add live, view-dependent reflections
-     from an environment map.
+     baked specular colour, roughness and occlusion so the phone adds live,
+     view-dependent metal reflections of the scene's own lights.
 The groups are exported as one Draco-compressed GLB with WebP textures. Before
 baking, the presentation camera renders a transparent still that the app shows
 while the model loads, and its view direction is saved so the 3D view opens at
@@ -45,7 +45,7 @@ GROUPS = {
     "Firebox and cleanouts": ("firebox", 2048),
     "Building services and flue": ("services", 2048),
     "Adjacent equipment": ("equipment", 1024),
-    "Boilerhouse cutaway": ("cutaway", 2048),
+    "Boilerhouse cutaway": ("cutaway", 4096),  # 146 m² of boards, block and floor
 }
 
 
@@ -59,6 +59,19 @@ def parse_args():
     p.add_argument("--samples", type=int, default=256,
                    help="Cycles samples for the light bake (denoised afterwards)")
     p.add_argument("--no-denoise", action="store_true", help="Skip OpenImageDenoise")
+    p.add_argument("--gloss-strength", type=float, default=0.2,
+                   help="Share of the separately baked glossy light added to the diffuse light. "
+                        "Glossy is baked as seen along each surface normal, which overstates the "
+                        "sheen of large lights (1.0 looked milky). Live reflections in the viewer "
+                        "add the view-dependent part; 0 bakes diffuse only")
+    p.add_argument("--ao-strength", type=float, default=0.5,
+                   help="0-1: how strongly baked ambient occlusion deepens contact shadows; 0 skips it")
+    p.add_argument("--ao-distance", type=float, default=0.3, help="Metres the AO pass looks for occluders")
+    p.add_argument("--max-unbaked", type=float, default=0.02,
+                   help="Stop if more than this share of a group's used texture finds no surface "
+                        "(measured on the albedo pass; unlit interior faces are legitimately black)")
+    p.add_argument("--copy-inset", type=float, default=0.0,
+                   help="Metres to shrink the bake copy inside the originals so it cannot block their light")
     p.add_argument("--device", choices=["GPU", "CPU"], default="GPU")
     p.add_argument("--size-scale", type=float, default=1.0,
                    help="Multiply every atlas size, e.g. 0.125 for a quick test")
@@ -67,12 +80,13 @@ def parse_args():
     p.add_argument("--margin", type=int, default=16, help="Bake margin in pixels")
     p.add_argument("--island-margin", type=float, default=0.004,
                    help="UV spacing between islands, as a fraction of the atlas")
-    p.add_argument("--hidden-reach", type=float, default=0.03,
-                   help="Metres: a face whose every outward ray hits geometry this close "
-                        "is enclosed (e.g. where bricks touch) and gets no texture space; 0 keeps all")
+    p.add_argument("--hidden-reach", type=float, default=0.0,
+                   help="Metres: delete faces whose every outward ray hits geometry this close. "
+                        "Off by default: at 3 cm it deleted brick tops that show through mortar joints")
     p.add_argument("--cage-extrusion", type=float, default=0.01,
                    help="Metres the target surface is pushed out before casting bake rays")
-    p.add_argument("--hide", default="Backdrop")
+    p.add_argument("--hide", default="Backdrop",
+                   help="Comma-separated objects to leave out, if present")
     p.add_argument("--groups", default=None,
                    help="Comma-separated group keys to bake (default: all), e.g. jacket,firebox")
     p.add_argument("--debug", action="store_true", help="Log each source mesh before baking")
@@ -142,10 +156,15 @@ def select_only(objects, active=None):
     bpy.context.view_layer.objects.active = active or objects[0]
 
 
+# Object types that render as surfaces. Pipes, seams and door latches are
+# bevelled curves; `realise` converts them to meshes before baking.
+GEOMETRY = {"MESH", "CURVE"}
+
+
 def collect_groups(scene):
     groups = {}
     for o in scene.objects:
-        if o.type != "MESH" or o.hide_render or not o.visible_get():
+        if o.type not in GEOMETRY or o.hide_render or not o.visible_get():
             continue
         name = o.users_collection[0].name
         key, size = GROUPS.get(name, ("other", 1024))
@@ -193,7 +212,11 @@ def render_poster(scene, args):
 
 
 def realise(objects):
-    """Apply modifiers. Call `single_user` on every group first."""
+    """Apply modifiers and turn curves into meshes. Call `single_user` on every group first.
+
+    The curves' materials use Object texture coordinates, which conversion keeps,
+    so the converted pipes bake exactly as rendered.
+    """
     select_only(objects)
     bpy.ops.object.convert(target="MESH")
 
@@ -225,13 +248,15 @@ def scene_bvh(scene):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     verts, polys = [], []
     for o in scene.objects:
-        if o.type != "MESH" or o.hide_render or not o.visible_get():
+        if o.type not in GEOMETRY or o.hide_render or not o.visible_get():
             continue
-        mesh = o.evaluated_get(depsgraph).data
+        evaluated = o.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
         base = len(verts)
         m = o.matrix_world
         verts.extend(m @ v.co for v in mesh.vertices)
         polys.extend([base + i for i in p.vertices] for p in mesh.polygons)
+        evaluated.to_mesh_clear()
     return BVHTree.FromPolygons(verts, polys, epsilon=0.0)
 
 
@@ -276,7 +301,164 @@ def cull_hidden_faces(target, bvh, reach):
     return len(hidden)
 
 
-def make_target(key, objects, island_margin, bvh=None, reach=0.0):
+def unbaked_fraction(target, image, resolution=512):
+    """Share of the texels `target` actually uses that the bake left pure black.
+
+    A texel stays exactly zero when no light reaches its surface or its ray
+    finds no source, which shows on the phone as an untextured black face.
+    Rasterizes the `bake` UV layout at `resolution` and samples the image there.
+    """
+    import numpy as np
+
+    mesh = target.data
+    mesh.calc_loop_triangles()
+    uv = mesh.uv_layers["bake"].data
+    coords = np.empty(len(uv) * 2, dtype=np.float32)
+    uv.foreach_get("uv", coords)
+    coords = coords.reshape(-1, 2) * resolution
+    tris = np.empty(len(mesh.loop_triangles) * 3, dtype=np.int32)
+    mesh.loop_triangles.foreach_get("loops", tris)
+    covered = np.zeros((resolution, resolution), dtype=bool)
+    for a, b, c in coords[tris.reshape(-1, 3)]:
+        lo = np.floor(np.minimum(np.minimum(a, b), c)).astype(int).clip(0, resolution - 1)
+        hi = np.ceil(np.maximum(np.maximum(a, b), c)).astype(int).clip(0, resolution - 1)
+        xs, ys = np.meshgrid(np.arange(lo[0], hi[0] + 1) + 0.5, np.arange(lo[1], hi[1] + 1) + 0.5)
+        d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(d) < 1e-12:
+            continue
+        w0 = ((b[1] - c[1]) * (xs - c[0]) + (c[0] - b[0]) * (ys - c[1])) / d
+        w1 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / d
+        covered[lo[1] : hi[1] + 1, lo[0] : hi[0] + 1] |= (w0 >= 0) & (w1 >= 0) & (w0 + w1 <= 1)
+    if not covered.any():
+        return 1.0
+    w, h = image.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    image.pixels.foreach_get(px)
+    step_y, step_x = max(1, h // resolution), max(1, w // resolution)
+    sampled = px.reshape(h, w, 4)[step_y // 2 :: step_y, step_x // 2 :: step_x, :3]
+    black = sampled[:resolution, :resolution].max(axis=2) == 0.0
+    return float(black[covered[: black.shape[0], : black.shape[1]]].mean())
+
+
+def add_scaled(light, extra, strength):
+    """light += strength * extra (RGB), in place."""
+    import numpy as np
+
+    n = light.size[0] * light.size[1] * 4
+    lp, ep = np.empty(n, dtype=np.float32), np.empty(n, dtype=np.float32)
+    light.pixels.foreach_get(lp)
+    extra.pixels.foreach_get(ep)
+    lp, ep = lp.reshape(-1, 4), ep.reshape(-1, 4)
+    lp[:, :3] += strength * ep[:, :3]
+    light.pixels.foreach_set(lp.ravel())
+
+
+def apply_ao(light, ao, strength):
+    """Deepen contact shadows: multiply the light by AO blended toward 1."""
+    import numpy as np
+
+    n = light.size[0] * light.size[1] * 4
+    lp, ap = np.empty(n, dtype=np.float32), np.empty(n, dtype=np.float32)
+    light.pixels.foreach_get(lp)
+    ao.pixels.foreach_get(ap)
+    lp, ap = lp.reshape(-1, 4), ap.reshape(-1, 4)
+    lp[:, :3] *= (1.0 - strength) + strength * ap[:, :1]
+    light.pixels.foreach_set(lp.ravel())
+
+
+def specular_emission(objects):
+    """Make every source material emit its specular colour (glTF F0) instead of shading.
+
+    F0 is the base colour for metal and 4% grey for dielectrics, mixed by the
+    metallic input. Baking EMIT then records it from the untouched procedural
+    materials. Only for the end of a group's bakes: the materials stay swapped.
+    """
+    mats = {s.material for o in objects for s in o.material_slots if s.material}
+    for mat in mats:
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        for bsdf in [n for n in nodes if n.type == "BSDF_PRINCIPLED"]:
+            mix = nodes.new("ShaderNodeMix")
+            mix.data_type, mix.blend_type = "RGBA", "MIX"
+            factor, a, b = mix.inputs[0], mix.inputs[6], mix.inputs[7]
+            a.default_value = (0.04, 0.04, 0.04, 1)
+            for src, dst in ((bsdf.inputs["Metallic"], factor), (bsdf.inputs["Base Color"], b)):
+                if src.is_linked:
+                    links.new(src.links[0].from_socket, dst)
+                else:
+                    dst.default_value = src.default_value
+            emit = nodes.new("ShaderNodeEmission")
+            links.new(mix.outputs[2], emit.inputs["Color"])
+            for link in list(bsdf.outputs["BSDF"].links):
+                links.new(emit.outputs["Emission"], link.to_socket)
+
+
+def pack_orm(key, ao, roughness):
+    """glTF occlusion-roughness-metallic texture: R = AO, G = roughness, B = 1 (metal).
+
+    Every surface is shaded as metal with its own specular colour (see
+    `specular_emission`), so dielectrics reflect a correct 4% and metal its tint.
+    """
+    import numpy as np
+
+    w, h = roughness.size
+    rp, ap = np.empty(w * h * 4, dtype=np.float32), np.empty(w * h * 4, dtype=np.float32)
+    roughness.pixels.foreach_get(rp)
+    ao.pixels.foreach_get(ap)
+    rp, ap = rp.reshape(-1, 4), ap.reshape(-1, 4)
+    out = np.ones_like(rp)
+    out[:, 0], out[:, 1] = ap[:, 0], rp[:, 0]
+    orm = bpy.data.images.new(f"{key}_orm", w, h, is_data=True)
+    orm.colorspace_settings.name = "Non-Color"
+    orm.pixels.foreach_set(out.ravel())
+    return save_png(orm)
+
+
+def save_png(image):
+    image.filepath_raw = os.path.join(tempfile.gettempdir(), f"{image.name}.png")
+    image.file_format = "PNG"
+    image.save()
+    image.pack()
+    return image
+
+
+def scene_lights(scene):
+    """The scene's lights and sky for the viewer's reflections, glTF Y-up.
+
+    Radiance is relative to the brightest light. Area lights emit along their
+    local -Z axis.
+    """
+    def gltf(v):
+        return [round(v.x, 4), round(v.z, 4), round(-v.y, 4)]
+
+    lights = []
+    for o in scene.objects:
+        if o.type != "LIGHT" or o.hide_render or o.data.type != "AREA":
+            continue
+        d = o.data
+        sx, sy = d.size, d.size_y if d.shape in {"RECTANGLE", "ELLIPSE"} else d.size
+        area = sx * sy * (math.pi / 4 if d.shape in {"DISK", "ELLIPSE"} else 1)
+        m = o.matrix_world
+        lights.append({
+            "name": o.name,
+            "position": gltf(m.translation),
+            "direction": gltf((m.to_3x3() @ Vector((0, 0, -1))).normalized()),
+            "up": gltf((m.to_3x3() @ Vector((0, 1, 0))).normalized()),
+            "size": [round(sx * o.scale.x, 3), round(sy * o.scale.y, 3)],
+            "disk": d.shape in {"DISK", "ELLIPSE"},
+            "radiance": [d.energy * c / (math.pi * area) for c in d.color],
+        })
+    sky = [0.0, 0.0, 0.0]
+    world = scene.world
+    bg = next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None) if world else None
+    if bg:
+        sky = [bg.inputs["Strength"].default_value * c for c in bg.inputs["Color"].default_value[:3]]
+    peak = max([max(l["radiance"]) for l in lights] + [max(sky), 1e-6])
+    for l in lights:
+        l["radiance"] = [round(c / peak, 5) for c in l["radiance"]]
+    return {"lights": lights, "sky": [round(c / peak, 6) for c in sky]}
+
+
+def make_target(key, objects, island_margin, bvh=None, reach=0.0, inset=0.0):
     """A joined copy of the group with one uniform-density `bake` UV atlas."""
     select_only(objects)
     bpy.ops.object.duplicate()
@@ -290,6 +472,12 @@ def make_target(key, objects, island_margin, bvh=None, reach=0.0):
     for flag in RAY_VISIBILITY:
         setattr(target, flag, False)
     fill_empty_slots([target])
+    if inset > 0:
+        # Sit the copy just inside the originals so it cannot shadow them.
+        mod = target.modifiers.new("inset", "DISPLACE")
+        mod.strength, mod.mid_level, mod.direction = -inset, 0.0, "NORMAL"
+        select_only([target])
+        bpy.ops.object.modifier_apply(modifier=mod.name)
     uvs = target.data.uv_layers
     for layer in list(uvs):  # the originals keep their UVs for shading
         uvs.remove(layer)
@@ -393,31 +581,54 @@ def save_display(scene, image):
     return result
 
 
-def baked_material(key, color, roughness):
+def gltf_output_group():
+    """The node group the glTF exporter reads the occlusion texture from."""
+    group = bpy.data.node_groups.get("glTF Material Output")
+    if group is None:
+        group = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+        group.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+    return group
+
+
+def baked_material(key, color, specular, orm):
+    """Baked light as emission; specular colour, roughness and occlusion for live reflections.
+
+    The emission texture is already display-referred (see bake) and the viewer
+    shows it unlit and untone-mapped. Base colour holds the specular colour
+    with metallic 1, so the only live shading is the reflection of the scene's
+    lights, tinted for metal and a faint 4% for everything else.
+    """
     mat = bpy.data.materials.new(f"{key} · baked")
     mat.use_nodes = True
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    bsdf.inputs["Base Color"].default_value = (0, 0, 0, 1)
-    bsdf.inputs["Metallic"].default_value = 0.0
     bsdf.inputs["Emission Strength"].default_value = 1.0
     uv = nodes.new("ShaderNodeUVMap")
     uv.uv_map = "bake"
-    # The colour texture is already display-referred (see bake); the viewer
-    # shows it unlit and untone-mapped, adding only environment reflections.
-    for image, socket in ((color, "Emission Color"), (roughness, "Roughness")):
+
+    def texture(image):
         tex = nodes.new("ShaderNodeTexImage")
         tex.image = image
         links.new(uv.outputs["UV"], tex.inputs["Vector"])
-        links.new(tex.outputs["Color"], bsdf.inputs[socket])
+        return tex
+
+    links.new(texture(color).outputs["Color"], bsdf.inputs["Emission Color"])
+    links.new(texture(specular).outputs["Color"], bsdf.inputs["Base Color"])
+    split = nodes.new("ShaderNodeSeparateColor")
+    links.new(texture(orm).outputs["Color"], split.inputs["Color"])
+    links.new(split.outputs["Green"], bsdf.inputs["Roughness"])
+    links.new(split.outputs["Blue"], bsdf.inputs["Metallic"])
+    out = nodes.new("ShaderNodeGroup")
+    out.node_tree = gltf_output_group()
+    links.new(split.outputs["Red"], out.inputs["Occlusion"])
     return mat
 
 
-def finish(key, target, color, roughness):
+def finish(key, target, color, specular, orm):
     """Give the bake target its single baked material."""
     target.data.uv_layers["bake"].active_render = True
     target.data.materials.clear()
-    target.data.materials.append(baked_material(key, color, roughness))
+    target.data.materials.append(baked_material(key, color, specular, orm))
     return target
 
 
@@ -470,6 +681,8 @@ def main():
         return merge(args)
     scene = bpy.context.scene
     for name in filter(None, args.hide.split(",")):
+        if name not in scene.objects:
+            continue
         scene.objects[name].hide_render = True
         scene.objects[name].hide_set(True)
     configure_cycles(scene, args)
@@ -483,9 +696,13 @@ def main():
                 "source": os.path.basename(bpy.data.filepath),
                 "samples": args.samples,
                 "denoised": not args.no_denoise,
+                "glossStrength": args.gloss_strength,
+                "aoStrength": args.ao_strength,
+                "copyInset": args.copy_inset,
                 "roughnessAtlas": max(64, int(args.roughness_size * args.size_scale)),
                 "viewDirection": view_direction,
                 "poster": poster_view,
+                "environment": scene_lights(scene),
             }, f, indent=2)
         print("BAKE poster rendered", flush=True)
         return
@@ -502,9 +719,11 @@ def main():
     # Cost estimate: colour bakes dominate and scale with texel count.
     weights = {"prepare": 2.0}
     for k in groups:
-        weights[f"{k} light"] = sizes[k] ** 2 / 1024**2 * 4 + 1
+        weights[f"{k} light"] = (sizes[k] ** 2 / 1024**2 * 4 + 1) * (2 if args.gloss_strength > 0 else 1)
+        weights[f"{k} ao"] = 1.0 if args.ao_strength > 0 else 0.0
         weights[f"{k} denoise"] = 0.0 if args.no_denoise else 1.0
         weights[f"{k} roughness"] = 0.6
+        weights[f"{k} reflections"] = 0.6
     weights["export"] = 1.0
     progress = Progress(weights)
 
@@ -522,33 +741,65 @@ def main():
                 print(f"DEBUG {key} {o.name!r} verts={len(m.vertices)} faces={len(m.polygons)}"
                       f" scale={tuple(round(v, 3) for v in o.scale)}", flush=True)
         bvh = scene_bvh(scene) if args.hidden_reach > 0 else None
-        g["target"] = make_target(key, g["objects"], args.island_margin, bvh, args.hidden_reach)
+        g["target"] = make_target(
+            key, g["objects"], args.island_margin, bvh, args.hidden_reach, args.copy_inset
+        )
     progress.step("prepare")
 
     joined, stats = [], {}
     for key, g in groups.items():
         size, target = sizes[key], g["target"]
+        reach = args.cage_extrusion + args.copy_inset
         light = bpy.data.images.new(f"{key}_light", size, size, float_buffer=True)
-        bake(scene, g["objects"], target, light, "DIFFUSE", args.cage_extrusion, args.samples,
+        bake(scene, g["objects"], target, light, "DIFFUSE", reach, args.samples,
              pass_filter={"DIRECT", "INDIRECT", "COLOR"})
+        if args.gloss_strength > 0:
+            # Part of the metal's sheen: glossy is baked as seen along each normal.
+            gloss = bpy.data.images.new(f"{key}_gloss", size, size, float_buffer=True)
+            bake(scene, g["objects"], target, gloss, "GLOSSY", reach, args.samples,
+                 pass_filter={"DIRECT", "INDIRECT", "COLOR"})
+            add_scaled(light, gloss, args.gloss_strength)
+        # Informational: enclosed faces (e.g. the inside of the casing) never see light.
+        unlit = unbaked_fraction(target, light)
         progress.step(f"{key} light")
+        if args.ao_strength > 0:
+            scene.world.light_settings.distance = args.ao_distance
+            ao = bpy.data.images.new(f"{key}_ao", size, size, float_buffer=True)
+            bake(scene, g["objects"], target, ao, "AO", reach, 16)
+            apply_ao(light, ao, args.ao_strength)
+        progress.step(f"{key} ao")
+        # The albedo pass guides the denoiser and is the coverage check: a texel
+        # whose ray found no surface stays exactly zero even in surface colour.
+        albedo = bpy.data.images.new(f"{key}_albedo", size, size, float_buffer=True)
+        bake(scene, g["objects"], target, albedo, "DIFFUSE", reach, 4, pass_filter={"COLOR"})
+        unbaked = unbaked_fraction(target, albedo)
+        print(f"BAKE note: {key} surface found for {1 - unbaked:.1%} of used texture "
+              f"({unlit:.0%} unlit, e.g. enclosed interiors)", flush=True)
+        if unbaked > args.max_unbaked:
+            raise SystemExit(
+                f"{key}: {unbaked:.1%} of the used texture found no surface "
+                f"(limit {args.max_unbaked:.0%}); stopping before wasting the rest of the run."
+            )
         if not args.no_denoise:
-            albedo = bpy.data.images.new(f"{key}_albedo", size, size, float_buffer=True)
-            bake(scene, g["objects"], target, albedo, "DIFFUSE", args.cage_extrusion, 4,
-                 pass_filter={"COLOR"})
             light = denoise(light, albedo)
         color = save_display(scene, light)
         progress.step(f"{key} denoise")
-        rough = bpy.data.images.new(f"{key}_roughness", rough_size, rough_size, is_data=True)
-        rough.colorspace_settings.name = "Non-Color"
-        bake(scene, g["objects"], target, rough, "ROUGHNESS", args.cage_extrusion, 4)
-        rough.filepath_raw = os.path.join(tempfile.gettempdir(), f"{key}_roughness.png")
-        rough.file_format = "PNG"
-        rough.save()
-        rough.pack()
+        rough = bpy.data.images.new(f"{key}_roughness", rough_size, rough_size, float_buffer=True)
+        bake(scene, g["objects"], target, rough, "ROUGHNESS", reach, 4)
         progress.step(f"{key} roughness")
-        stats[key] = {"objects": len(g["objects"]), "atlas": sizes[key]}
-        joined.append(finish(key, g["target"], color, rough))
+        # Occlusion keeps live reflections out of crevices and enclosed interiors.
+        scene.world.light_settings.distance = args.ao_distance
+        occlusion = bpy.data.images.new(f"{key}_occlusion", rough_size, rough_size, float_buffer=True)
+        bake(scene, g["objects"], target, occlusion, "AO", reach, 16)
+        orm = pack_orm(key, occlusion, rough)
+        specular_emission(g["objects"])  # last: the source materials stay swapped
+        specular = bpy.data.images.new(f"{key}_specular", rough_size, rough_size)
+        bake(scene, g["objects"], target, specular, "EMIT", reach, 4)
+        save_png(specular)
+        progress.step(f"{key} reflections")
+        stats[key] = {"objects": len(g["objects"]), "atlas": sizes[key],
+                      "unbaked": round(unbaked, 4), "unlit": round(unlit, 4)}
+        joined.append(finish(key, g["target"], color, specular, orm))
 
     # Parts stay lossless; the merge step compresses once.
     select_only(joined)

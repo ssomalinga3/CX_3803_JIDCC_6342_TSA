@@ -40,7 +40,14 @@ export function ModelViewer({
       if (!asset.localUri) throw new Error('Model asset unavailable');
       const glbBase64 = await new File(asset.localUri).base64();
       if (!cancelled)
-        setHtml(modelDocument({ glbBase64, session, viewDirection: model.viewDirection }));
+        setHtml(
+          modelDocument({
+            glbBase64,
+            session,
+            viewDirection: model.viewDirection,
+            environment: model.environment,
+          }),
+        );
     })().catch(() => {
       if (!cancelled) setStatus('error');
     });
