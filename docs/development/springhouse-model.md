@@ -35,21 +35,22 @@ Transmissive, view-dependent water that changes shape can't be baked into a
 texture, so the water is replayed live over the baked model:
 
 - **Baked:** everything except the `Spring water · animated` collection, which
-  the light bake hides. The poster is rendered at frame 145 (6 s), when the
-  pool is full and the outlet is running.
+  the light bake and the poster leave out. The water is a surprise for people
+  who let the 3D view load: it starts from the beginning of the loop, so the
+  stream begins and the pool spreads after the model appears.
 - **Exported separately** to `springhouse-water.glb` (about 2.7 MB): each water
   mesh resampled into glTF morph targets at a few keys per second (pool 1,
   basin 2, outlet and throat 4, air beads 6), from the file's shape-key
   animation. Each vertex also stores the ground height beneath it
   (`_GROUND`), found by casting down from just above its lowest point.
 - **Drawn live:** the viewer cross-fades neighbouring morph targets to loop the
-  24 seconds, starting at the poster's moment so the handover matches. Water is
+  animation (about 44 seconds), starting from its beginning. Water is
   glossy, reflects the scene's lights and scrolls a generated ripple normal
   map. The pool and basin fade by their live depth above the ground (clear
-  below 3 mm, darkest from 12 cm), so thin sheets show the ground through them as
+  below 3 mm, darkest from 6 cm), so thin sheets show the ground through them as
   Cycles renders them, and deeper water reads dark.
 - The view keeps drawing while water flows, pauses while the app is in the
-  background, and holds the poster's moment when Reduce Motion is on.
+  background, and holds the first frame (no water) when Reduce Motion is on.
 
 The pool and basin must move only vertically for the depth fade to hold, and
 each water mesh must keep its vertex count through the loop.

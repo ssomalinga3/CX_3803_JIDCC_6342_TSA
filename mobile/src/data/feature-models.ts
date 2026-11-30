@@ -62,9 +62,9 @@ const models = new Map<string, FeatureModel>([
       posterFraming: springhouseBake.poster,
       water: {
         glb: springhouseWaterGlb,
+        // Starts from the beginning of the loop: the poster has no water, so
+        // the stream and pool appear once the 3D view has loaded.
         duration: springhouseBake.water.duration,
-        // The poster's moment in the loop, so the handover matches.
-        startTime: springhouseBake.poster.time,
       },
       viewDirection: springhouseBake.viewDirection as [number, number, number],
       environment: springhouseBake.environment,

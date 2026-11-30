@@ -30,7 +30,6 @@ case "$model" in
     # bake leaves it out. Keys per second for each water mesh (by name):
     water="Spring water · animated"
     water_rates="pool=1,basin=2,outlet=4,throat=4,beads=6"
-    poster_frame=145 # 6 s in: the pool is full and the outlet is running
     # The file's scene camera is a close-up of the water; use the full view.
     camera="Springhouse · three-quarter preview"
     poster_aspect=1.25 # the file renders square for the water close-up
@@ -103,10 +102,11 @@ run() {
 
 echo "Baking $model (${groups[*]}) on ${DEVICE:-GPU} with ${SAMPLES:-256} samples."
 echo "A first GPU run compiles Cycles kernels for a few minutes before progress appears."
-# The poster shows the water at the frame the 3D animation starts from.
+# The poster leaves the water out (like the light bake): it appears once the
+# 3D view has loaded, starting from the beginning of its loop.
 run "poster" "$source_blend" --python "$script" -- --poster-only \
   --poster "$out/$model-poster.webp" --meta "$parts/meta.json" "${settings[@]}" \
-  --hide-collections "" ${poster_frame:+--poster-frame "$poster_frame"} ${camera:+--camera "$camera"} ${poster_aspect:+--poster-aspect "$poster_aspect"}
+  ${camera:+--camera "$camera"} ${poster_aspect:+--poster-aspect "$poster_aspect"}
 if [[ -n ${water:-} ]]; then
   run "water" "$source_blend" --python "$script" -- --water "$water" \
     --water-rates "$water_rates" --out "$out/$model-water.glb" --meta "$parts/meta.json" \

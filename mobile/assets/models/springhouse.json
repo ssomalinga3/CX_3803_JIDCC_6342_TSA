@@ -1,11 +1,11 @@
 {
   "source": "cascade-springs-springhouse-water-loop.blend",
-  "samples": 64,
+  "samples": 16,
   "denoised": true,
   "glossStrength": 0.2,
   "aoStrength": 0.5,
   "copyInset": 0.0,
-  "roughnessAtlas": 256,
+  "roughnessAtlas": 128,
   "viewDirection": [
     -0.76859,
     0.52992,
@@ -16,13 +16,12 @@
     "aspect": 1.25,
     "fill": [
       0.8725,
-      0.7479
+      0.7583
     ],
     "center": [
       0.4796,
-      0.526
-    ],
-    "time": 6.0
+      0.5312
+    ]
   },
   "environment": {
     "lights": [
@@ -49,9 +48,9 @@
         ],
         "disk": true,
         "radiance": [
-          0.4944,
-          0.46943,
-          0.42948
+          1.0,
+          0.94949,
+          0.86869
         ]
       },
       {
@@ -77,9 +76,9 @@
         ],
         "disk": true,
         "radiance": [
-          0.10318,
-          0.11289,
-          0.12138
+          0.20869,
+          0.22833,
+          0.24552
         ]
       },
       {
@@ -105,133 +104,49 @@
         ],
         "disk": true,
         "radiance": [
-          0.25836,
-          0.24781,
-          0.23199
-        ]
-      },
-      {
-        "name": "Sky reflection on wet stone",
-        "position": [
-          0.3472,
-          2.5231,
-          0.1929
-        ],
-        "direction": [
-          -0.0479,
-          -0.9279,
-          0.3696
-        ],
-        "up": [
-          -0.1193,
-          0.3727,
-          0.9202
-        ],
-        "size": [
-          1.1,
-          1.1
-        ],
-        "disk": true,
-        "radiance": [
-          0.18916,
-          0.19967,
-          0.21018
-        ]
-      },
-      {
-        "name": "Open sky on the falling water",
-        "position": [
-          -0.1552,
-          1.1931,
-          1.6815
-        ],
-        "direction": [
-          0.4972,
-          -0.7573,
-          -0.4234
-        ],
-        "up": [
-          0.5765,
-          0.6531,
-          -0.4911
-        ],
-        "size": [
-          0.34,
-          0.34
-        ],
-        "disk": true,
-        "radiance": [
-          0.9,
-          0.95,
-          1.0
-        ]
-      },
-      {
-        "name": "Bounce from the arched opening",
-        "position": [
-          0.8806,
-          1.5061,
-          0.9983
-        ],
-        "direction": [
-          0.4698,
-          -0.8524,
-          0.2296
-        ],
-        "up": [
-          0.7658,
-          0.5229,
-          0.3743
-        ],
-        "size": [
-          0.34,
-          0.34
-        ],
-        "disk": true,
-        "radiance": [
-          0.63,
-          0.665,
-          0.7
+          0.52257,
+          0.50124,
+          0.46924
         ]
       }
     ],
     "sky": [
-      0.006731,
-      0.00753,
-      0.008785
+      0.013615,
+      0.015231,
+      0.017769
     ]
   },
   "water": {
-    "duration": 24.0,
+    "duration": 44.0,
     "meshes": [
       {
         "name": "water: Exterior pool \u00b7 follows the stone channel",
-        "keys": 24,
-        "vertices": 7128
+        "keys": 44,
+        "vertices": 10533
       },
       {
         "name": "water: Outlet \u00b7 gravity stream from the round bore",
-        "keys": 96,
+        "keys": 176,
         "vertices": 528
       },
       {
         "name": "water: Small air beads and splash droplets",
-        "keys": 144,
+        "keys": 264,
         "vertices": 150
       },
       {
         "name": "water: Protected collection basin \u00b7 spring rises inside",
-        "keys": 48,
+        "keys": 88,
         "vertices": 667
       },
       {
         "name": "water: Water in the outlet throat",
-        "keys": 96,
+        "keys": 176,
         "vertices": 528
       },
       {
         "name": "water: Air beads at the source inside the basin",
-        "keys": 48,
+        "keys": 88,
         "vertices": 84
       }
     ]
@@ -239,15 +154,15 @@
   "groups": {
     "building": {
       "objects": 16,
-      "atlas": 1024,
+      "atlas": 512,
       "unbaked": 0.0,
-      "unlit": 0.4647
+      "unlit": 0.5048
     },
     "roof": {
       "objects": 5,
-      "atlas": 512,
+      "atlas": 256,
       "unbaked": 0.0,
-      "unlit": 0.2562
+      "unlit": 0.289
     },
     "steps": {
       "objects": 11,
@@ -257,16 +172,16 @@
     },
     "terrain": {
       "objects": 6,
-      "atlas": 512,
-      "unbaked": 0.0,
-      "unlit": 0.1522
+      "atlas": 256,
+      "unbaked": 0.0178,
+      "unlit": 0.1789
     },
     "walls": {
       "objects": 4,
-      "atlas": 512,
-      "unbaked": 0.0,
-      "unlit": 0.4558
+      "atlas": 256,
+      "unbaked": 0.0245,
+      "unlit": 0.4614
     }
   },
-  "bytes": 990780
+  "bytes": 848204
 }
