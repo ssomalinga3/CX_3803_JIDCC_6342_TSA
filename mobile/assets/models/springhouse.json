@@ -1,0 +1,152 @@
+{
+  "source": "cascade-springs-springhouse-recovered-sides.blend",
+  "samples": 64,
+  "denoised": true,
+  "glossStrength": 0.2,
+  "aoStrength": 0.5,
+  "copyInset": 0.0,
+  "roughnessAtlas": 256,
+  "viewDirection": [
+    -0.76859,
+    0.52992,
+    0.3584
+  ],
+  "poster": {
+    "orthoScale": null,
+    "aspect": 1.25,
+    "fill": [
+      0.8725,
+      0.7479
+    ],
+    "center": [
+      0.4796,
+      0.526
+    ]
+  },
+  "environment": {
+    "lights": [
+      {
+        "name": "Soft afternoon key",
+        "position": [
+          -4.4,
+          10.085,
+          -4.23
+        ],
+        "direction": [
+          0.4242,
+          -0.7925,
+          0.4382
+        ],
+        "up": [
+          0.5512,
+          0.6099,
+          0.5694
+        ],
+        "size": [
+          5.0,
+          5.0
+        ],
+        "disk": true,
+        "radiance": [
+          1.0,
+          0.94949,
+          0.86869
+        ]
+      },
+      {
+        "name": "Open sky fill",
+        "position": [
+          -5.2,
+          6.785,
+          5.27
+        ],
+        "direction": [
+          0.6031,
+          -0.5862,
+          -0.5411
+        ],
+        "up": [
+          0.4363,
+          0.8102,
+          -0.3914
+        ],
+        "size": [
+          7.4,
+          7.4
+        ],
+        "disk": true,
+        "radiance": [
+          0.20869,
+          0.22833,
+          0.24552
+        ]
+      },
+      {
+        "name": "Soft canopy rim",
+        "position": [
+          3.8,
+          9.585,
+          -1.03
+        ],
+        "direction": [
+          -0.4092,
+          -0.8968,
+          0.1682
+        ],
+        "up": [
+          -0.8295,
+          0.4424,
+          0.3409
+        ],
+        "size": [
+          5.4,
+          5.4
+        ],
+        "disk": true,
+        "radiance": [
+          0.52257,
+          0.50124,
+          0.46924
+        ]
+      }
+    ],
+    "sky": [
+      0.013615,
+      0.015231,
+      0.017769
+    ]
+  },
+  "groups": {
+    "building": {
+      "objects": 16,
+      "atlas": 1024,
+      "unbaked": 0.0,
+      "unlit": 0.4745
+    },
+    "roof": {
+      "objects": 5,
+      "atlas": 512,
+      "unbaked": 0.0,
+      "unlit": 0.2728
+    },
+    "steps": {
+      "objects": 11,
+      "atlas": 512,
+      "unbaked": 0.0,
+      "unlit": 0.4693
+    },
+    "terrain": {
+      "objects": 6,
+      "atlas": 512,
+      "unbaked": 0.0,
+      "unlit": 0.2572
+    },
+    "walls": {
+      "objects": 4,
+      "atlas": 512,
+      "unbaked": 0.0,
+      "unlit": 0.4537
+    }
+  },
+  "bytes": 989388
+}

@@ -41,11 +41,18 @@ from mathutils import Vector
 # Collection name -> (group key, default atlas size). Sizes balance detail
 # against phone GPU memory (a 4096² RGBA texture is ~90 MB with mipmaps).
 GROUPS = {
+    # Boilerhouse (data/rtab-map/boiler)
     "Steel jacket and base": ("jacket", 4096),
     "Firebox and cleanouts": ("firebox", 2048),
     "Building services and flue": ("services", 2048),
     "Adjacent equipment": ("equipment", 1024),
     "Boilerhouse cutaway": ("cutaway", 4096),  # 146 m² of boards, block and floor
+    # Springhouse (data/rtab-map/springhouse); the façade carries a 3072 × 4096 photo texture.
+    "01 · Springhouse and interior": ("building", 4096),
+    "02 · Swept roof slabs and ridge": ("roof", 2048),
+    "03 · Retaining walls and coping": ("walls", 2048),
+    "04 · Steps, landing and boardwalk": ("steps", 2048),
+    "05 · Terrain section and drainage": ("terrain", 2048),
 }
 
 

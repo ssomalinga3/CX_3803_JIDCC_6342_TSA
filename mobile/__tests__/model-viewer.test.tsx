@@ -338,3 +338,29 @@ test('features with a 3D model get a badge on the map instead of a plain dot', (
   );
   expect(modelMarkerStyle([quarryId])).toMatchObject({ ids: [], image: '' });
 });
+
+test('the Spring annotation opens with the springhouse model, not the Frog Pond symbol', async () => {
+  const pdf = JSON.parse(readFileSync('../data/cascade-springs-gis/pdf-map.geojson', 'utf8'));
+  const ids = ['cascade-map-a5fbda05ca7ec64e', 'csnp-pdf-poi-wildlife-frog-pond'];
+  const snapshot = assembleGisSnapshot(
+    [layer],
+    [
+      {
+        type: 'FeatureCollection',
+        features: pdf.features.filter((f: { id: string }) => ids.includes(f.id)),
+      },
+    ],
+  );
+  const springId = `${layer.layerId}/cascade-map-a5fbda05ca7ec64e`;
+  const details = featureDetails(snapshot, springId)!;
+  expect(details.model).toBe(featureModel(springId));
+  expect(details.model!.label).toMatch(/springhouse/);
+  expect(details.model!.environment!.lights.length).toBeGreaterThan(0);
+  expect(details.model).not.toBe(featureModel(`${layer.layerId}/csnp-pdf-poi-boilerhouse`));
+  expect(
+    featureDetails(snapshot, `${layer.layerId}/csnp-pdf-poi-wildlife-frog-pond`)!.model,
+  ).toBeUndefined();
+
+  await render(<FeatureDetailSheet details={details} onClose={jest.fn()} />);
+  expect(await screen.findByTestId('model-viewer-webview')).toBeOnTheScreen();
+});

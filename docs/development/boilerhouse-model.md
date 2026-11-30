@@ -107,8 +107,10 @@ the existing development client works without a rebuild.
 Edit the `.blend` file, then run from the repository root:
 
 ```bash
-tools/model-orbit/bake-boilerhouse.sh
+tools/model-orbit/bake-model.sh boilerhouse
 ```
+
+(`tools/model-orbit/bake-boilerhouse.sh` is a shortcut for the same command.)
 
 Each step runs in a fresh Blender process: the poster, one process per group,
 then a merge into `mobile/assets/models/boilerhouse.glb` (Draco geometry, WebP

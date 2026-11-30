@@ -3,6 +3,8 @@ import type { ImageRequireSource, ImageSourcePropType } from 'react-native';
 
 import boilerhouseGlb from '../../assets/models/boilerhouse.glb';
 import boilerhouseBake from '../../assets/models/boilerhouse.json';
+import springhouseGlb from '../../assets/models/springhouse.glb';
+import springhouseBake from '../../assets/models/springhouse.json';
 import type { ModelEnvironment, PosterFraming } from './model-viewer-html';
 
 /**
@@ -42,6 +44,21 @@ const models = new Map<string, FeatureModel>([
       viewDirection: boilerhouseBake.viewDirection as [number, number, number],
       environment: boilerhouseBake.environment,
       marker: require('../../assets/models/boilerhouse-marker.png'),
+    },
+  ],
+  [
+    // The "Spring" source annotation; the springhouse stands over the spring.
+    // Its match to the PDF map's "Frog Pond / Spring" symbol is unresolved
+    // (see pdf-map-review.json), so the model stays on the annotation.
+    'cascade-map-a5fbda05ca7ec64e',
+    {
+      label: '3D model of the stone springhouse and its approach steps',
+      glb: springhouseGlb,
+      poster: require('../../assets/models/springhouse-poster.webp'),
+      posterAspectRatio: springhouseBake.poster.aspect,
+      posterFraming: springhouseBake.poster,
+      viewDirection: springhouseBake.viewDirection as [number, number, number],
+      environment: springhouseBake.environment,
     },
   ],
 ]);
