@@ -91,7 +91,7 @@ name variables without values.
 A live run used a throwaway PostGIS container seeded with one custom-recipient
 notification addressed to an owner-approved test address. With the backend IAM
 user's credentials, `reports:deliver --send` reported `delivered` then `empty`,
-and the row was stored as delivered after one attempt. SES accepting the message
-does not by itself establish inbox delivery. An invalid
+and the row was stored as delivered after one attempt. The owner confirmed the
+message arrived in the Gmail inbox. An invalid
 `REPORT_EMAIL_FROM` stopped the run with exit code 1 and named only that variable.
 The container and its data were deleted afterwards.
