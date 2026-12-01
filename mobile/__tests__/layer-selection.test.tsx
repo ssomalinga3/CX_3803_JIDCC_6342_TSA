@@ -18,6 +18,21 @@ const tree = (chooser = true) => (
 beforeEach(() => jest.clearAllMocks());
 afterEach(() => jest.restoreAllMocks());
 
+test('the Layers button opens the picker before map or GIS data is ready', async () => {
+  const retry = jest.fn();
+  jest.spyOn(PublicGis, 'usePublicGis').mockReturnValue({ status: 'loading', retry });
+  await render(tree(false));
+
+  const layersButton = screen.getByRole('button', { name: 'Choose GIS layers' });
+  expect(screen.queryByText('Choose GIS Layers')).not.toBeOnTheScreen();
+  await userEvent.setup().press(layersButton);
+
+  expect(router.push).toHaveBeenCalledTimes(1);
+  expect(router.push).toHaveBeenCalledWith('/layers');
+  expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+  expect(retry).not.toHaveBeenCalled();
+});
+
 test('switches apply immediately, update counts/details/legend and retain the camera', async () => {
   const snapshot = layersSnapshot();
   const retry = jest.fn();

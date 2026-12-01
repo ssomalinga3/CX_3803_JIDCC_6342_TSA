@@ -680,12 +680,29 @@ export default function PreserveMap() {
       </Animated.Text>
       <View pointerEvents="none" style={[styles.tabBackdrop, { height: dockBottom }]} />
 
-      <View pointerEvents="box-none" style={[styles.overlay, { top: insets.top + 12 }]}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Cascade Springs Preserve</Text>
-          <Text style={styles.subtitle}>
-            {is3d ? '3D terrain and trails · True scale' : 'Explore trails and boundaries'}
-          </Text>
+      <View
+        pointerEvents="box-none"
+        style={[
+          styles.overlay,
+          { top: insets.top + 12, left: insets.left + 16, right: insets.right + 16 },
+        ]}
+      >
+        <View pointerEvents="box-none" style={styles.headerRow}>
+          <View style={styles.header}>
+            <Text style={styles.title}>Cascade Springs Preserve</Text>
+            <Text style={styles.subtitle}>
+              {is3d ? '3D terrain and trails · True scale' : 'Explore trails and boundaries'}
+            </Text>
+          </View>
+          <MapButton label="Choose GIS layers" onPress={() => router.push('/layers')}>
+            <SymbolView
+              name={{ ios: 'square.3.layers.3d', android: 'layers', web: 'layers' }}
+              size={25}
+              style={styles.controlIcon}
+              tintColor="#1c1c1e"
+              aria-hidden
+            />
+          </MapButton>
         </View>
         {offTrail.showWarning && !details && (
           <OffTrailWarning onClose={offTrail.dismiss} onNeverShow={offTrail.hideForever} />
@@ -844,14 +861,6 @@ export default function PreserveMap() {
           >
             <Text style={styles.retryText}>Report an Issue</Text>
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Choose GIS layers"
-            onPress={() => router.push('/layers')}
-            style={styles.secondaryAction}
-          >
-            <Text style={styles.secondaryText}>Choose GIS Layers</Text>
-          </Pressable>
           <Text style={styles.note}>
             {outsideTerrain
               ? 'Your location is outside the 3D elevation coverage. You can still browse the preserve.'
@@ -1000,7 +1009,7 @@ export default function PreserveMap() {
 
 function MapButton({
   label,
-  disabled,
+  disabled = false,
   selected,
   busy,
   hint,
@@ -1008,7 +1017,7 @@ function MapButton({
   children,
 }: {
   label: string;
-  disabled: boolean;
+  disabled?: boolean;
   selected?: boolean;
   busy?: boolean;
   hint?: string;
@@ -1050,8 +1059,16 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#242424',
   },
-  overlay: { position: 'absolute', left: 16, right: 16, alignItems: 'flex-start', gap: 10 },
+  overlay: { position: 'absolute', alignItems: 'flex-start', gap: 10 },
+  headerRow: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
   header: {
+    flexShrink: 1,
     backgroundColor: '#fff',
     borderRadius: 12,
     paddingHorizontal: 18,

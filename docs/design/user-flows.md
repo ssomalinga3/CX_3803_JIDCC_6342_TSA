@@ -82,7 +82,10 @@ remains separate from public feature details.
 
 ### Public layer selection acceptance (J6-19)
 
-1. Open Choose GIS Layers from Map with location off or denied. Show current
+1. Tap the stacked-layers button beside the header in 2D or 3D with location off
+   or denied. It is the sole Map entry point and stays available during GIS
+   loading or failure. At narrow widths and larger text sizes, the header wraps
+   and the button remains reachable. Show current
    public catalog names, type descriptions, independent native switches and
    supported pillar badges only when metadata supplies them. Do not infer pillar
    assignments or fetch features again just to open the screen.
