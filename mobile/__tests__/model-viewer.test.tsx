@@ -82,6 +82,17 @@ test('shows the poster until the baked model draws, then hands over to the 3D vi
   expect(screen.queryByText(/Drag to orbit/)).toBeNull();
 });
 
+test('a model with water gets its water GLB after the model, never inlined', async () => {
+  await render(<ModelViewer model={{ ...model, water: { glb: 2, duration: 44, startTime: 6 } }} />);
+  const webview = await screen.findByTestId('model-viewer-webview');
+  expect(webview.props.source.html).toContain('const water={"duration":44,"startTime":6}');
+  await message({ type: 'ready' });
+  expect(mockInjectJavaScript.mock.calls.map(([js]: [string]) => js)).toEqual([
+    'window.modelChunk&&window.modelChunk("model","Z2xURg==",true);true;',
+    'window.modelChunk&&window.modelChunk("water","Z2xURg==",true);true;',
+  ]);
+});
+
 test('falls back to the poster with Retry when WebGL or the model fails', async () => {
   await render(<ModelViewer model={model} />);
   await message({ type: 'error', code: 'webgl' });
@@ -197,16 +208,18 @@ test('the page renders at most once per screen refresh while orbiting', async ()
     'requestAnimationFrame',
     'cancelAnimationFrame',
     'atob',
+    'matchMedia',
     viewer,
   )(
     win,
-    { body: { appendChild: () => {} } },
+    { body: { appendChild: () => {} }, addEventListener: () => {}, hidden: false },
     400,
     300,
     () => {},
     (fn: () => void) => queue.push(fn),
     () => {},
     atob,
+    () => ({ matches: false }),
   );
 
   // GLB chunks injected after 'ready' reassemble into the original bytes.
@@ -337,4 +350,49 @@ test('features with a 3D model get a badge on the map instead of a plain dot', (
     featureModel(boilerId)!.marker,
   );
   expect(modelMarkerStyle([quarryId])).toMatchObject({ ids: [], image: '' });
+});
+
+test('the spring nearer the boilerhouse opens with the springhouse model; the other spring does not', async () => {
+  const pdf = JSON.parse(readFileSync('../data/cascade-springs-gis/pdf-map.geojson', 'utf8'));
+  const ids = ['cascade-map-a5fbda05ca7ec64e', 'csnp-pdf-poi-wildlife-frog-pond'];
+  const snapshot = assembleGisSnapshot(
+    [layer],
+    [
+      {
+        type: 'FeatureCollection',
+        features: pdf.features.filter((f: { id: string }) => ids.includes(f.id)),
+      },
+    ],
+  );
+  const springId = `${layer.layerId}/cascade-map-a5fbda05ca7ec64e`;
+  const details = featureDetails(snapshot, springId)!;
+  expect(details.model).toBe(featureModel(springId));
+  expect(details.model!.label).toMatch(/springhouse/);
+  expect(details.model!.environment!.lights.length).toBeGreaterThan(0);
+  expect(details.model).not.toBe(featureModel(`${layer.layerId}/csnp-pdf-poi-boilerhouse`));
+  expect(
+    featureDetails(snapshot, `${layer.layerId}/csnp-pdf-poi-wildlife-frog-pond`)!.model,
+  ).toBeUndefined();
+
+  await render(<FeatureDetailSheet details={details} onClose={jest.fn()} />);
+  expect(await screen.findByTestId('model-viewer-webview')).toBeOnTheScreen();
+});
+
+test('the springhouse gets its own map badge', () => {
+  const springId = `${layer.layerId}/cascade-map-a5fbda05ca7ec64e`;
+  const boilerId = `${layer.layerId}/csnp-pdf-poi-boilerhouse`;
+  const style = modelMarkerStyle([boilerId, springId]);
+  expect(style.ids).toEqual([boilerId, springId]);
+  expect(style.image).toEqual([
+    'match',
+    ['id'],
+    boilerId,
+    'model-marker:csnp-pdf-poi-boilerhouse',
+    springId,
+    'model-marker:cascade-map-a5fbda05ca7ec64e',
+    '',
+  ]);
+  expect(modelMarkerImages['model-marker:cascade-map-a5fbda05ca7ec64e']).toBe(
+    featureModel(springId)!.marker,
+  );
 });

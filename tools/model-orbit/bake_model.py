@@ -41,11 +41,18 @@ from mathutils import Vector
 # Collection name -> (group key, default atlas size). Sizes balance detail
 # against phone GPU memory (a 4096² RGBA texture is ~90 MB with mipmaps).
 GROUPS = {
+    # Boilerhouse (data/rtab-map/boiler)
     "Steel jacket and base": ("jacket", 4096),
     "Firebox and cleanouts": ("firebox", 2048),
     "Building services and flue": ("services", 2048),
     "Adjacent equipment": ("equipment", 1024),
     "Boilerhouse cutaway": ("cutaway", 4096),  # 146 m² of boards, block and floor
+    # Springhouse (data/rtab-map/springhouse); the façade carries a 3072 × 4096 photo texture.
+    "01 · Springhouse and interior": ("building", 4096),
+    "02 · Swept roof slabs and ridge": ("roof", 2048),
+    "03 · Retaining walls and coping": ("walls", 2048),
+    "04 · Steps, landing and boardwalk": ("steps", 2048),
+    "05 · Terrain section and drainage": ("terrain", 2048),
 }
 
 
@@ -93,6 +100,19 @@ def parse_args():
     p.add_argument("--no-draco", action="store_true", help="Skip Draco geometry compression")
     p.add_argument("--poster", default=None, help="Transparent WebP still from the scene camera")
     p.add_argument("--poster-width", type=int, default=1200)
+    p.add_argument("--poster-aspect", type=float, default=None,
+                   help="Poster width / height (default: the scene's render size)")
+    p.add_argument("--hide-collections", default="",
+                   help="Comma-separated collections whose objects (except lights) are left out, if present")
+    p.add_argument("--camera", default=None,
+                   help="Camera for the poster and opening view (default: the scene camera)")
+    p.add_argument("--poster-frame", type=int, default=None,
+                   help="Scene frame for the poster (animated scenes)")
+    p.add_argument("--water", default=None,
+                   help="Export this collection's shape-key animation as a morph-target GLB to --out")
+    p.add_argument("--water-rates", default="",
+                   help="Morph keys per second for water meshes, e.g. 'pool=1,basin=2'; "
+                        "a mesh whose name contains the key gets that rate (default 4)")
     return p.parse_args(argv)
 
 
@@ -192,7 +212,7 @@ def render_poster(scene, args):
     forward = camera.matrix_world.to_quaternion() @ Vector((0, 0, -1))
     if args.poster:
         r = scene.render
-        aspect = r.resolution_y / r.resolution_x
+        aspect = 1 / args.poster_aspect if args.poster_aspect else r.resolution_y / r.resolution_x
         r.resolution_x, r.resolution_percentage = args.poster_width, 100
         r.resolution_y = round(args.poster_width * aspect)
         r.film_transparent = True
@@ -698,16 +718,114 @@ def merge(args):
     print(f"BAKE wrote {args.out} ({os.path.getsize(args.out) / 1e6:.1f} MB)", flush=True)
 
 
+def export_water(scene, args):
+    """Export an animated collection as glTF morph targets the viewer loops.
+
+    The source animates water with one shape key every few frames. Each mesh is
+    resampled at a modest rate (keys per second) into a new mesh whose morph
+    targets are those frames; the viewer cross-fades neighbouring targets in
+    time. The first target is the base, and the loop wraps from the last
+    target back to it. Writes `<out>.json`-style details into --meta.
+    """
+    rates = dict(pair.split("=") for pair in filter(None, args.water_rates.split(",")))
+    fps = scene.render.fps / scene.render.fps_base
+    duration = (scene.frame_end - scene.frame_start + 1) / fps
+    sources = [o for o in bpy.data.collections[args.water].all_objects
+               if o.type == "MESH" and not o.hide_render]
+    # Depth below each water vertex, to the scene without water: thin sheets of
+    # transmissive water read as the ground beneath, deep water as dark water.
+    for o in sources:
+        o.hide_render = True
+    ground = scene_bvh(scene)
+    for o in sources:
+        o.hide_render = False
+    exported, details = [], []
+    for o in sources:
+        rate = next((float(v) for k, v in rates.items() if k.lower() in o.name.lower()), 4.0)
+        count = max(2, round(duration * rate))
+        frames = [scene.frame_start + i * duration * fps / count for i in range(count)]
+        shapes = []
+        for frame in frames:
+            scene.frame_set(int(frame), subframe=frame % 1)
+            mesh = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+            shapes.append([o.matrix_world @ v.co for v in mesh.vertices])
+            o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+        scene.frame_set(scene.frame_start)
+        # A plain mesh (no shape keys) in world space; morph target i is frame i.
+        base = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        copy = bpy.data.objects.new(f"water: {o.name}", base)
+        scene.collection.objects.link(copy)
+        for v, co in zip(copy.data.vertices, shapes[0]):
+            v.co = co
+        copy.shape_key_add(name="Basis", from_mix=False)
+        for i, coords in enumerate(shapes):
+            key = copy.shape_key_add(name=f"t{i}", from_mix=False)
+            for point, co in zip(key.data, coords):
+                point.co = co
+        # Ground height under each vertex (custom attribute _GROUND, metres, glTF
+        # Y-up). The viewer fades the water by its live depth above this, so
+        # thin sheets show the ground through them as in the render. Cast down
+        # from 2 cm above the lowest the vertex gets (dry vertices rest just under
+        # the ground), which stays below overhangs such as the front step.
+        ground_height = copy.data.attributes.new("_ground", "FLOAT", "POINT")  # exported when prefixed _
+        for vi in range(len(copy.data.vertices)):
+            low = min(coords[vi].z for coords in shapes) + 0.02
+            origin = Vector((shapes[0][vi].x, shapes[0][vi].y, low))
+            location, _, _, _ = ground.ray_cast(origin, Vector((0, 0, -1)), 5.0)
+            ground_height.data[vi].value = location.z if location is not None else -100.0
+        # Tint and gloss for the viewer, which draws its own water material.
+        for slot in copy.material_slots:
+            src = slot.material
+            mat = bpy.data.materials.new(f"water · {src.name if src else 'plain'}")
+            mat.use_nodes = True
+            bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            sb = src and src.node_tree and next(
+                (n for n in src.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if sb:
+                bsdf.inputs["Base Color"].default_value = sb.inputs["Base Color"].default_value
+                bsdf.inputs["Roughness"].default_value = sb.inputs["Roughness"].default_value
+            slot.material = mat
+        exported.append(copy)
+        details.append({"name": copy.name, "keys": count, "vertices": len(copy.data.vertices)})
+        print(f"BAKE water {o.name}: {count} keys, {len(copy.data.vertices)} vertices", flush=True)
+    select_only(exported)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    bpy.ops.export_scene.gltf(
+        filepath=os.path.abspath(args.out), export_format="GLB", use_selection=True,
+        use_active_scene=True, export_morph=True, export_morph_normal=False,
+        export_animations=False, export_apply=False, export_yup=True,
+        export_texcoords=False, export_normals=True, export_cameras=False, export_lights=False,
+        export_attributes=True,
+    )
+    with open(args.meta) as f:
+        meta = json.load(f)
+    meta["water"] = {"duration": duration, "meshes": details}
+    with open(args.meta, "w") as f:
+        json.dump(meta, f, indent=2)
+    print(f"BAKE wrote {args.out} ({os.path.getsize(args.out) / 1e6:.1f} MB)", flush=True)
+
+
 def main():
     args = parse_args()
     if args.merge:
         return merge(args)
     scene = bpy.context.scene
-    for name in filter(None, args.hide.split(",")):
+    # Lights inside a hidden collection keep shining (the water's own lights
+    # light the stone around it); name them in --hide to turn them off.
+    hidden = [o.name for c in filter(None, args.hide_collections.split(","))
+              if c in bpy.data.collections for o in bpy.data.collections[c].all_objects
+              if o.type != "LIGHT"]
+    for name in [*filter(None, args.hide.split(",")), *hidden]:
         if name not in scene.objects:
             continue
         scene.objects[name].hide_render = True
         scene.objects[name].hide_set(True)
+    if args.water:
+        return export_water(scene, args)
+    if args.camera:
+        scene.camera = scene.objects[args.camera]
+    if args.poster_frame is not None:
+        scene.frame_set(args.poster_frame)
     configure_cycles(scene, args)
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
@@ -724,7 +842,10 @@ def main():
                 "copyInset": args.copy_inset,
                 "roughnessAtlas": max(64, int(args.roughness_size * args.size_scale)),
                 "viewDirection": view_direction,
-                "poster": poster_view,
+                "poster": {**poster_view, **({"time": round(
+                    (scene.frame_current - scene.frame_start)
+                    / (scene.render.fps / scene.render.fps_base), 3)}
+                    if args.poster_frame is not None else {})},
                 "environment": scene_lights(scene),
             }, f, indent=2)
         print("BAKE poster rendered", flush=True)

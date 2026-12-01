@@ -91,6 +91,7 @@ export function modelDocument({
   viewDirection,
   environment,
   framing,
+  water,
 }: {
   session: string;
   /** Unit vector from the model toward the opening camera, glTF Y-up. */
@@ -99,6 +100,12 @@ export function modelDocument({
   environment?: ModelEnvironment;
   /** Opening framing to match the poster; a fitted bounding sphere when absent. */
   framing?: PosterFraming;
+  /**
+   * Animated water: a GLB whose meshes carry morph targets sampled evenly
+   * through a loop of `duration` seconds (see tools/model-orbit/bake_model.py),
+   * injected as the `water` asset after `model`.
+   */
+  water?: { duration: number; startTime?: number };
 }) {
   // Loaded only when a model is shown, never during ordinary map use.
   const renderer = require('../../assets/model-viewer/renderer.json');
@@ -113,6 +120,8 @@ export function modelDocument({
   const session=${scriptJson(session)}, direction=${scriptJson(viewDirection)};
   const environment=${scriptJson(environment ?? null)}, reflection=${REFLECTION_STRENGTH};
   const framing=${scriptJson(framing ?? null)};
+  const water=${scriptJson(water ?? null)};
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dracoSource=${scriptJson(renderer.draco)};
   const {THREE,OrbitControls,RoomEnvironment,DRACOLoader,GLTFLoader}=window.ModelRenderer;
   let disposed=false, renderer, frame=0, idleFrames=0;
@@ -162,10 +171,74 @@ export function modelDocument({
   function draw(){
     frame=0;
     const moved=controls.update();
+    if(flowing())animateWater(performance.now()/1000-started+(water.startTime||0));
     renderer.render(scene,camera);
     idleFrames=moved?0:idleFrames+1;
-    // Keep drawing while damping settles, then stop until the next gesture.
-    if(idleFrames<3)schedule();
+    // Keep drawing while damping settles, then stop until the next gesture,
+    // unless water is flowing (paused while the page is hidden).
+    if(idleFrames<3||flowing())schedule();
+  }
+  // Water plays continuously unless the visitor asked for reduced motion.
+  let waterMeshes=[], ripple=null, started=0;
+  const flowing=()=>waterMeshes.length>0&&!reduceMotion&&!document.hidden;
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
+  // Cross-fades the two morph targets either side of time t, looping.
+  function animateWater(t){
+    const phase=(t/water.duration)%1;
+    for(const mesh of waterMeshes){
+      const w=mesh.morphTargetInfluences, n=w.length, p=phase*n, i=Math.floor(p)%n, f=p-Math.floor(p);
+      w.fill(0);w[i]=1-f;w[(i+1)%n]+=f;
+    }
+    if(ripple)ripple.offset.set(t*0.03,t*0.017);
+  }
+  // A tiling ripple normal map from a few crossing waves, generated once.
+  function rippleTexture(){
+    const n=128, d=new Uint8Array(n*n*4), waves=[[1,2,0.3],[3,1,1.7],[2,5,4.1],[5,3,2.2],[4,-3,0.9]];
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      let dx=0,dy=0;
+      for(const [a,b,ph] of waves){const c=Math.cos(2*Math.PI*(a*x+b*y)/n+ph)/Math.hypot(a,b);dx+=c*a;dy+=c*b;}
+      const l=Math.hypot(dx*0.35,dy*0.35,1), i=(y*n+x)*4;
+      d[i]=(-dx*0.35/l*0.5+0.5)*255;d[i+1]=(-dy*0.35/l*0.5+0.5)*255;d[i+2]=(1/l*0.5+0.5)*255;d[i+3]=255;
+    }
+    const t=new THREE.DataTexture(d,n,n);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;
+    return t;
+  }
+  // Glossy water reflecting the scene lights. Its opacity follows its live
+  // depth above the baked ground height (_ground): thin sheets show the ground
+  // through them, as in the render, and deeper water reads dark. Spray and
+  // air beads are paler.
+  function fadeByDepth(material){
+    material.onBeforeCompile=(shader)=>{
+      shader.vertexShader='attribute float _ground;\\nvarying float vDepth;\\n'+shader.vertexShader
+        .replace('#include <morphtarget_vertex>','#include <morphtarget_vertex>\\nvDepth=transformed.y-_ground;');
+      shader.fragmentShader='varying float vDepth;\\n'+shader.fragmentShader
+        .replace('#include <color_fragment>','#include <color_fragment>\\ndiffuseColor.a*=smoothstep(0.003,0.06,vDepth);');
+    };
+  }
+  function addWater(gltf){
+    ripple=rippleTexture();
+    gltf.scene.traverse((o)=>{
+      if(!o.isMesh||!o.morphTargetInfluences)return;
+      const g=o.geometry, pos=g.attributes.position, uv=new Float32Array(pos.count*2);
+      for(let i=0;i<pos.count;i++){uv[i*2]=pos.getX(i)*1.4;uv[i*2+1]=pos.getZ(i)*1.4;}
+      g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+      const beads=/bead|droplet|spray/i.test(o.name), stream=/outlet|stream/i.test(o.name);
+      o.material=new THREE.MeshStandardMaterial({
+        color:beads?0xf4f8fa:stream?0xc9dce6:0x86bcd8, emissive:beads||stream?0x000000:0x2a5068, roughness:beads?0.3:0.06, metalness:0,
+        transparent:true, opacity:beads?0.7:stream?0.75:0.9, depthWrite:false,
+        // The source water's faces point down in places; Cycles draws both sides.
+        side:THREE.DoubleSide,
+        normalMap:beads?null:ripple, normalScale:new THREE.Vector2(0.15,0.15),
+        envMapIntensity:beads?0.6:stream?1.6:0.9,
+      });
+      // Only standing water (pool, basin) moves purely vertically over its ground.
+      if(g.attributes._ground&&/pool|basin/i.test(o.name))fadeByDepth(o.material);
+      o.renderOrder=1;
+      waterMeshes.push(o);
+    });
+    scene.add(gltf.scene);
+    animateWater(water.startTime||0); // the moment the poster shows
   }
   const wake=()=>{idleFrames=0;schedule();};
   controls.addEventListener('change',wake);
@@ -225,7 +298,7 @@ export function modelDocument({
     asset.parts.reduce((at,p)=>{all.set(p,at);return at+p.length;},0);
     asset.resolve(all.buffer);
   };
-  const modelData=receive('model');
+  const modelData=receive('model'), waterData=water&&receive('water');
   send('ready');
   modelData.then((buffer)=>loader.parse(buffer,'',(gltf)=>{
     if(disposed)return;
@@ -247,10 +320,17 @@ export function modelDocument({
     controls.maxDistance=fit*1.6;
     camera.near=fit/50;camera.far=fit*4;camera.updateProjectionMatrix();
     controls.update();
-    renderer.render(scene,camera);
-    // Not deferred to requestAnimationFrame: WebKit can pause frames for a page
-    // that isn't visible yet, and the app reveals the view only after this message.
-    send('loaded');
+    const reveal=()=>{
+      if(disposed)return;
+      started=performance.now()/1000;
+      renderer.render(scene,camera);
+      // Not deferred to requestAnimationFrame: WebKit can pause frames for a page
+      // that isn't visible yet, and the app reveals the view only after this message.
+      send('loaded');
+      if(flowing())schedule();
+    };
+    if(!waterData)return reveal();
+    waterData.then((buffer)=>new GLTFLoader().parse(buffer,'',(g)=>{if(!disposed){addWater(g);reveal();}},()=>fail('model')));
   },()=>fail('model')));
 }());
 </script></body></html>`;

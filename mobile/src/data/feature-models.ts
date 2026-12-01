@@ -3,6 +3,9 @@ import type { ImageRequireSource, ImageSourcePropType } from 'react-native';
 
 import boilerhouseGlb from '../../assets/models/boilerhouse.glb';
 import boilerhouseBake from '../../assets/models/boilerhouse.json';
+import springhouseGlb from '../../assets/models/springhouse.glb';
+import springhouseBake from '../../assets/models/springhouse.json';
+import springhouseWaterGlb from '../../assets/models/springhouse-water.glb';
 import type { ModelEnvironment, PosterFraming } from './model-viewer-html';
 
 /**
@@ -18,6 +21,8 @@ export type FeatureModel = {
   posterAspectRatio: number;
   /** Where the model sits in the poster; the 3D view opens framed the same way. */
   posterFraming?: PosterFraming;
+  /** Looping water animation (morph targets), drawn live over the baked model. */
+  water?: { glb: number; duration: number; startTime?: number };
   /** Unit vector from the model toward the opening camera, glTF Y-up. */
   viewDirection: readonly [number, number, number];
   /** The baked scene's lights, reflected live by the model's metal. */
@@ -42,6 +47,28 @@ const models = new Map<string, FeatureModel>([
       viewDirection: boilerhouseBake.viewDirection as [number, number, number],
       environment: boilerhouseBake.environment,
       marker: require('../../assets/models/boilerhouse-marker.png'),
+    },
+  ],
+  [
+    // The preserve has two springs. The springhouse stands over the one
+    // nearer the boilerhouse: the "Spring" annotation, about 115 m from it
+    // ("Frog Pond / Spring" is the other, about 144 m away).
+    'cascade-map-a5fbda05ca7ec64e',
+    {
+      label: '3D model of the stone springhouse and its approach steps',
+      glb: springhouseGlb,
+      poster: require('../../assets/models/springhouse-poster.webp'),
+      posterAspectRatio: springhouseBake.poster.aspect,
+      posterFraming: springhouseBake.poster,
+      water: {
+        glb: springhouseWaterGlb,
+        // Starts from the beginning of the loop: the poster has no water, so
+        // the stream and pool appear once the 3D view has loaded.
+        duration: springhouseBake.water.duration,
+      },
+      viewDirection: springhouseBake.viewDirection as [number, number, number],
+      environment: springhouseBake.environment,
+      marker: require('../../assets/models/springhouse-marker.png'),
     },
   ],
 ]);

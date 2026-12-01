@@ -35,24 +35,34 @@ export function ModelViewer({
   const [attempt, setAttempt] = useState(0);
   const [session] = useState(() => Math.random().toString(36).slice(2));
   const [html, setHtml] = useState<string>();
-  // Base64 GLB, injected once the page reports 'ready' (not inlined in the HTML).
-  const glbBase64 = useRef<string>(undefined);
+  // Base64 GLBs, injected once the page reports 'ready' (not inlined in the HTML).
+  const assets = useRef<{ model: string; water?: string }>(undefined);
   const [status, setStatus] = useState<Status>('loading');
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const asset = await Asset.fromModule(model.glb).downloadAsync();
+    const read = async (module: number) => {
+      const asset = await Asset.fromModule(module).downloadAsync();
       if (!asset.localUri) throw new Error('Model asset unavailable');
-      const data = await new File(asset.localUri).base64();
+      return new File(asset.localUri).base64();
+    };
+    (async () => {
+      const [glb, water] = await Promise.all([
+        read(model.glb),
+        model.water ? read(model.water.glb) : undefined,
+      ]);
       if (cancelled) return;
-      glbBase64.current = data;
+      assets.current = { model: glb, water };
       setHtml(
         modelDocument({
           session,
           viewDirection: model.viewDirection,
           environment: model.environment,
           framing: model.posterFraming,
+          water:
+            model.water && water
+              ? { duration: model.water.duration, startTime: model.water.startTime }
+              : undefined,
         }),
       );
     })().catch(() => {
@@ -126,8 +136,12 @@ export function ModelViewer({
             style={styles.webview}
             onMessage={(event) => {
               const message = parseModelViewerMessage(event.nativeEvent.data, session);
-              if (message?.type === 'ready' && glbBase64.current) {
-                for (const script of modelChunkScripts('model', glbBase64.current))
+              if (message?.type === 'ready' && assets.current) {
+                const { model: glb, water } = assets.current;
+                for (const script of [
+                  ...modelChunkScripts('model', glb),
+                  ...(water ? modelChunkScripts('water', water) : []),
+                ])
                   webview.current?.injectJavaScript(script);
               } else if (message?.type === 'loaded') setStatus('ready');
               else if (message?.type === 'error') setStatus('error');
