@@ -26,7 +26,7 @@ of an app release.
 | Provider          | Styles                                                    | Native source detail and attribution                                                                                                                                                                                             |
 | ----------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | OpenFreeMap       | Standard / Liberty, Light / Positron, Bright, Dark, Fiord | Vector tiles through z14, overzoomed by MapLibre. All five current style documents use the OpenFreeMap glyph endpoint and Noto Sans, matching preserve labels. Credits: OpenFreeMap, OpenMapTiles, OpenStreetMap.                |
-| USGS National Map | Aerial, Topographic, Aerial + Topographic, Shaded Relief  | 256 px Web Mercator tiles, ArcGIS `/tile/{z}/{y}/{x}`. Fetch through z16; camera continues to z19 by overzoom. Full service copyright strings are included in source attribution; concise visible credits remain above the dock. |
+| USGS National Map | Aerial, Topographic, Shaded Relief                        | 256 px Web Mercator tiles, ArcGIS `/tile/{z}/{y}/{x}`. Fetch through z16; camera continues to z19 by overzoom. Full service copyright strings are included in source attribution; concise visible credits remain above the dock. |
 
 Official sources:
 
@@ -34,8 +34,15 @@ Official sources:
 - [USGS service inventory](https://www.usgs.gov/faqs/what-are-base-map-services-or-urls-used-national-map).
 - [Aerial metadata](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer?f=pjson): mainly NAIP, CONUS 2017–2021; service refreshed June 2024. Preserve-specific acquisition date remains unverified.
 - [Topographic metadata](https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer?f=pjson): refreshed September 4, 2026.
-- [Aerial + Topographic metadata](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer?f=pjson): refreshed April 2026.
 - [Shaded Relief metadata](https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer?f=pjson): refreshed September 2025.
+
+**Aerial + Topographic was removed (J6-76).** USGS retired `USGSImageryTopo`; on
+November 30, 2026 its metadata and preserve tiles returned 404, and the service
+directory lists only `USGSHydroCached`, `USGSImageryOnly`, `USGSShadedReliefOnly`
+and `USGSTopo`. The `carto.nationalmap.gov` contour, transportation and name overlays
+are dynamic `export` services with no tile cache. A sampled preserve contour tile
+took 0.9 s and then 22 s, and per-tile export clips labels at tile edges, so these
+overlays were not added as a replacement.
 
 USGS metadata advertises levels through z23, but its documented useful large-scale
 content ends around 1:9,028. The app deliberately uses z16 source tiles and enlarges
@@ -120,8 +127,11 @@ provider request URL, credential or viewport coordinate is logged by app code.
 This checks representative HTTP availability at selection/retry time, alongside
 native map failure events; it cannot certify every viewport tile, detect a
 nonempty but visually blank image, identify precise quota causes from native
-events, or monitor every later provider outage. Error wording therefore remains
-“Map unavailable,” not a claimed quota diagnosis. Provider caching can affect
+events, or monitor every later provider outage. After a failure the app reads the
+device network state once through `expo-network`. If the device reports a connected,
+reachable network, the dock shows “This base map isn’t available right now.”
+Otherwise, or if the state is unknown, it shows “Map unavailable. Check your
+connection.” Neither message claims a precise cause such as quota. Provider caching can affect
 failure timing; a successful cached map is not complete offline coverage.
 
 ## Verification
@@ -213,3 +223,27 @@ ready browsing with Visitor's 3 layers / 59 features. Existing native clients
 were reused; no new native compilation or full
 screen-reader session was run. The iOS connector could not scroll to re-exercise
 Elevation; its existing behavior is covered by automated tests and Android.
+
+## Retired Aerial + Topographic — November 30, 2026 (J6-76)
+
+Checked on the iOS 26.3 simulator ("Cascade iOS 26") using EAS development build
+`3e079f0e`, built from `main` at `9a1f409`. The J6-76 branch adds no native code,
+and its JavaScript was served by Metro from the branch worktree.
+
+- The Base map menu lists USGS Aerial, Topographic and Shaded Relief, with no
+  Aerial + Topographic choice ([menu](../images/ios-j6-76-basemap-menu.png)).
+  Shaded Relief loaded with its USGS credit.
+- To reproduce the original failure, Shaded Relief was temporarily pointed at the
+  retired `USGSImageryTopo` service; this edit was reverted and is not in the
+  branch. With the simulator online, the dock showed “This base map isn’t
+  available right now.” with **Use Standard map** and **Retry**, and GIS overlays
+  stayed visible ([screenshot](../images/ios-j6-76-provider-unavailable.png)).
+  **Use Standard map** restored OpenFreeMap at the same camera position.
+- The offline wording (“Map unavailable. Check your connection.”) is covered by
+  Jest only, because the simulator shares the Mac's network connection. Android
+  was not rechecked.
+
+A local `expo run:ios` build with Xcode 26.3 failed inside `expo-modules-jsi`
+(`SWIFT_RETURNS_RETAINED` on `RuntimeScheduler`), and the previously installed
+development client predated `expo-network`. Use the EAS development build until
+the Expo toolchain issue is resolved.

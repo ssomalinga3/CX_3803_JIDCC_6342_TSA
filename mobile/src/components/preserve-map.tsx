@@ -831,7 +831,11 @@ export default function PreserveMap() {
         )}
         {!is3d && loadState === 'unavailable' && (
           <View accessibilityLiveRegion="polite" style={styles.status}>
-            <Text style={styles.subtitle}>Map unavailable. Check your connection.</Text>
+            <Text style={styles.subtitle}>
+              {basemapLoad.reason === 'provider'
+                ? 'This base map isn’t available right now.'
+                : 'Map unavailable. Check your connection.'}
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Use Standard map"

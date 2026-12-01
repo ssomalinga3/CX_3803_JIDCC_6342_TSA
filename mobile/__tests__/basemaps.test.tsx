@@ -37,7 +37,10 @@ afterEach(() => {
 test('keyless catalog is unique, defaults safely and keeps raster axis order and glyph support', () => {
   expect(new Set(basemaps.map((b) => b.id)).size).toBe(basemaps.length);
   expect(getBasemap('unknown').id).toBe(DEFAULT_BASEMAP);
-  expect(basemaps).toHaveLength(9);
+  expect(basemaps).toHaveLength(8);
+  // USGS retired USGSImageryTopo (J6-76); its tiles and metadata return 404.
+  expect(JSON.stringify(basemaps)).not.toContain('USGSImageryTopo');
+  expect(getBasemap('usgs-aerial-topographic').id).toBe(DEFAULT_BASEMAP);
   for (const entry of basemaps) {
     expect(entry.attribution).toBeTruthy();
     if (typeof entry.style === 'string')

@@ -301,6 +301,20 @@ test('failed loading offers retry and can recover without enabling GPS', async (
   expect(screen.getByRole('button', { name: 'Zoom in' })).toBeEnabled();
 });
 
+test('a provider failure while online does not blame the connection', async () => {
+  const Network = jest.requireMock('expo-network');
+  Network.getNetworkStateAsync.mockResolvedValueOnce({
+    isConnected: true,
+    isInternetReachable: true,
+  });
+  await render(<PreserveMap />);
+  await fireEvent(screen.getByTestId('preserve-map'), 'didFailLoadingMap');
+  expect(await screen.findByText('This base map isn’t available right now.')).toBeOnTheScreen();
+  expect(screen.queryByText('Map unavailable. Check your connection.')).not.toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Use Standard map' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Retry loading map' })).toBeOnTheScreen();
+});
+
 test('a silent first-load connection failure stops the spinner', async () => {
   jest.useFakeTimers();
   try {
