@@ -24,6 +24,12 @@ acceptance transaction remain authoritative for a lost response and notification
 deduplication. Receipt confirmation releases durable pending photo content.
 Custom recipients never acquire park fallback.
 
+After a failed upload, the provider keeps the sending state until the updated
+pending draft is saved. Only then does it expose manual and automatic retry
+eligibility, with the upload mutex released before a retry can run. A slow disk
+write cannot consume the reconnect attempt while the previous send is still
+locked. A failed save disables automatic retry and retains the draft for attention.
+
 Expo Network is a new native dependency. Rebuild Android and iOS development
 clients with the existing EAS profiles before testing this branch on a device.
 Expo configuration and project identifiers are preserved.

@@ -411,13 +411,14 @@ function useDraft() {
       nextRetry.current = failure.retryAfterMs > 0 ? Date.now() + failure.retryAfterMs : 0;
       setRetryAt(nextRetry.current);
       setError(failure);
-      setStep('error');
       try {
         await saveReportDraft(savedDraft({ fields: reportFields }));
       } catch {
         setStorageState('error');
         setAutoRetry(false);
       }
+      // Keep retries ineligible until persistence settles; finally releases the mutex.
+      setStep('error');
     } finally {
       clearTimeout(timer);
       inFlight.current = false;
