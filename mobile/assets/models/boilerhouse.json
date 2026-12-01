@@ -1,0 +1,180 @@
+{
+  "source": "cascade-springs-boiler.blend",
+  "samples": 128,
+  "denoised": true,
+  "glossStrength": 0.2,
+  "aoStrength": 0.5,
+  "copyInset": 0.0,
+  "roughnessAtlas": 1024,
+  "viewDirection": [
+    0.48111,
+    0.27858,
+    0.83122
+  ],
+  "poster": {
+    "orthoScale": 7.119999885559082,
+    "aspect": 1.2307692307692308,
+    "fill": [
+      0.9358,
+      0.8585
+    ],
+    "center": [
+      0.5062,
+      0.5103
+    ]
+  },
+  "environment": {
+    "lights": [
+      {
+        "name": "Overcast daylight from open wall",
+        "position": [
+          0.38,
+          7.9,
+          4.2
+        ],
+        "direction": [
+          0.1256,
+          -0.8163,
+          -0.5639
+        ],
+        "up": [
+          0.1774,
+          0.5777,
+          -0.7967
+        ],
+        "size": [
+          5.7,
+          5.7
+        ],
+        "disk": false,
+        "radiance": [
+          0.66871,
+          0.69747,
+          0.71904
+        ]
+      },
+      {
+        "name": "Daylight at window",
+        "position": [
+          -3.73,
+          4.0,
+          0.07
+        ],
+        "direction": [
+          0.7972,
+          -0.5857,
+          -0.1464
+        ],
+        "up": [
+          0.5761,
+          0.8105,
+          -0.1058
+        ],
+        "size": [
+          2.8,
+          3.8
+        ],
+        "disk": false,
+        "radiance": [
+          0.50636,
+          0.55966,
+          0.66626
+        ]
+      },
+      {
+        "name": "Firebox reflected fill",
+        "position": [
+          6.03,
+          4.4,
+          1.1
+        ],
+        "direction": [
+          -0.7376,
+          -0.6028,
+          -0.3043
+        ],
+        "up": [
+          -0.5572,
+          0.7979,
+          -0.2299
+        ],
+        "size": [
+          3.8,
+          3.8
+        ],
+        "disk": false,
+        "radiance": [
+          0.79218,
+          0.66543,
+          0.52284
+        ]
+      },
+      {
+        "name": "Warm roof bounce",
+        "position": [
+          1.7,
+          6.4,
+          -4.22
+        ],
+        "direction": [
+          -0.0209,
+          -0.8008,
+          0.5986
+        ],
+        "up": [
+          -0.0279,
+          0.5989,
+          0.8003
+        ],
+        "size": [
+          3.85,
+          3.85
+        ],
+        "disk": false,
+        "radiance": [
+          1.0,
+          0.86,
+          0.68
+        ]
+      }
+    ],
+    "sky": [
+      0.00412,
+      0.004877,
+      0.005479
+    ]
+  },
+  "groups": {
+    "cutaway": {
+      "objects": 244,
+      "atlas": 4096,
+      "unbaked": 0.0,
+      "unlit": 0.2668
+    },
+    "equipment": {
+      "objects": 66,
+      "atlas": 1024,
+      "unbaked": 0.0,
+      "unlit": 0.326
+    },
+    "firebox": {
+      "objects": 105,
+      "atlas": 2048,
+      "unbaked": 0.0,
+      "unlit": 0.6755
+    },
+    "jacket": {
+      "objects": 295,
+      "atlas": 4096,
+      "unbaked": 0.0,
+      "unlit": 0.5597
+    },
+    "services": {
+      "objects": 75,
+      "atlas": 2048,
+      "unbaked": 0.0,
+      "unlit": 0.1641
+    }
+  },
+  "bytes": 5272600
+}

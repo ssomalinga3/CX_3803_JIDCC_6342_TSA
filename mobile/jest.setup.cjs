@@ -83,6 +83,7 @@ jest.mock('@maplibre/maplibre-react-native', () => {
     mockInitialView,
     GeoJSONSource: ({ children, ...props }) => React.createElement(View, props, children),
     ImageSource: ({ children, ...props }) => React.createElement(View, props, children),
+    Images: (props) => React.createElement(View, { testID: 'map-images', ...props }),
     Layer: (props) => React.createElement(View, props),
     Map: ({ ref, ...props }) => {
       React.useImperativeHandle(ref, () => ({ getZoom: mockGetZoom }));
