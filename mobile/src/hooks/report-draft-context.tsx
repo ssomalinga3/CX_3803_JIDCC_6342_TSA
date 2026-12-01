@@ -11,6 +11,7 @@ import { AppState } from 'react-native';
 import { reportRetryDelay, useReportReconnect } from '@/hooks/use-report-reconnect';
 import {
   clearReportDraft,
+  recoverReportPhotos,
   restoreReportDraft,
   saveReportDraft,
   type SavedReportDraft,
@@ -167,6 +168,7 @@ function useDraft() {
       !hydrated.current ||
       recoveryBlocked.current ||
       operation.current ||
+      inFlight.current ||
       outcome.current ||
       (!fields.categoryId && !fields.photos.length && !fields.note)
     )
@@ -347,12 +349,28 @@ function useDraft() {
     const controller = new AbortController();
     sendController.current = controller;
     const timer = setTimeout(() => controller.abort(), 60_000);
-    const report = frozen.current;
+    let report = frozen.current;
+    let reportFields = fields;
     try {
       clearTimeout(saveTimer.current);
       saveRevision.current += 1;
       retryEligible.current = true;
-      await saveReportDraft(savedDraft({ attempted: true, prepared: report, retryable: true }));
+      const recovered = await recoverReportPhotos(apiUrl, report);
+      if (recovered !== report) {
+        report = recovered;
+        reportFields = { ...fields, photos: [...report.photos] };
+        frozen.current = report;
+        setPrepared(report);
+        setFields(reportFields);
+      }
+      await saveReportDraft(
+        savedDraft({
+          fields: reportFields,
+          attempted: true,
+          prepared: report,
+          retryable: true,
+        }),
+      );
       setStorageState('saved');
       const secret = await readGuestReportSecret(identity.current.id);
       const result = await submitReport(apiUrl, report, secret, controller.signal);
@@ -395,7 +413,7 @@ function useDraft() {
       setError(failure);
       setStep('error');
       try {
-        await saveReportDraft(savedDraft());
+        await saveReportDraft(savedDraft({ fields: reportFields }));
       } catch {
         setStorageState('error');
         setAutoRetry(false);

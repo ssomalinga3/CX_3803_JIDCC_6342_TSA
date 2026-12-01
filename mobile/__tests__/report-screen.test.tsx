@@ -21,6 +21,7 @@ jest.mock('@/data/report-device', () => ({
   removeReportPhoto: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('@/data/report-draft-storage', () => ({
+  recoverReportPhotos: jest.fn().mockImplementation(async (_apiUrl, report) => report),
   restoreReportDraft: jest.fn().mockResolvedValue(undefined),
   saveReportDraft: jest.fn().mockResolvedValue(undefined),
   clearReportDraft: jest.fn().mockResolvedValue(undefined),
