@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import type { DeliveryOutcome, EmailAdapter } from './notification-delivery.js';
+import { renderReportEmail } from './report-email.js';
 
 export function smtpOutcome(error: unknown): DeliveryOutcome {
   const details: { responseCode?: unknown; code?: unknown; command?: unknown } =
@@ -52,15 +53,8 @@ export function createSesSmtpAdapter(config: {
           to: work.recipient,
           envelope: { from: config.sender, to: [work.recipient] },
           messageId: `<${work.notificationId}@${config.sender.split('@')[1]}>`,
-          subject: 'Cascade Springs observation',
-          text: [
-            'A visitor sent this private report to you.',
-            `Report: ${work.observationId}`,
-            `Category: ${work.categoryId}`,
-            `Accepted: ${work.acceptedAt.toISOString()}`,
-            '',
-            work.note ?? '',
-          ].join('\n'),
+          // Nodemailer sends text and html together as multipart/alternative.
+          ...renderReportEmail(work),
         });
         return 'delivered';
       } catch (error) {
