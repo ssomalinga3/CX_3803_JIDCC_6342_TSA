@@ -10,6 +10,10 @@ The encryption key uses SecureStore with iOS WHEN_UNLOCKED_THIS_DEVICE_ONLY.
 Documents contain authenticated ciphertext. A backup without its installation key
 cannot recover private contents. Plaintext photo files exist only in app cache
 while editing or sending. They are recreated from encrypted bytes after restart.
+If the OS evicts a temporary copy while the app is running, Submit also restores
+it from a snapshot matching the server, submission ID, reviewed metadata and
+ordered photo descriptors. Cached files that still exist are preserved. A
+missing matching snapshot fails without uploading or replacing ownership.
 The modules already belong to the J6-31 development build.
 
 Two bounded 22 MiB snapshot slots retain the last complete generation. Writes
@@ -23,7 +27,7 @@ Before a network attempt, the exact reviewed report is durably saved as attempte
 A SecureStore attempted marker also prevents an older recovered review from
 becoming editable. Retry preserves its UUID, secret, metadata and photo bytes.
 A receipt is persisted before temporary photos are removed. Invalid snapshots,
-missing keys, missing photo files and a changed API server retain the snapshot
+missing keys, unrecoverable photo files and a changed API server retain the snapshot
 and show a recovery error. No new identity replaces an attempted credential.
 The explicit Discard action explains that a server-accepted report may still be
 delivered after its local copy is removed.

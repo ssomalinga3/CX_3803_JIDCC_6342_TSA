@@ -1,10 +1,28 @@
 import {
   clearReportDraft,
+  recoverReportPhotos,
   restoreReportDraft,
   saveReportDraft,
   type SavedReportDraft,
 } from '@/data/report-draft-storage';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { ReportDraftProvider, useReportDraft } from '@/hooks/report-draft-context';
+import { loadReportOptions, prepareReport, submitReport } from '@/data/reporting';
 const { Buffer } = jest.requireActual('node:buffer');
+
+jest.mock('@/data/report-device', () => ({
+  createGuestReportIdentity: jest.fn().mockResolvedValue({
+    id: '616d1c6c-3780-4eb2-a45d-1d6781990a90',
+    secret: '1'.repeat(64),
+  }),
+  readGuestReportSecret: jest.fn().mockResolvedValue('1'.repeat(64)),
+  removeReportPhoto: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('@/data/reporting', () => ({
+  ...jest.requireActual('@/data/reporting'),
+  loadReportOptions: jest.fn(),
+  submitReport: jest.fn(),
+}));
 
 jest.mock('expo-file-system', () => {
   const { Buffer } = jest.requireActual('node:buffer');
@@ -127,6 +145,60 @@ const draft = (note = 'private note'): SavedReportDraft => ({
 beforeEach(() => {
   files.clear();
   values.clear();
+  jest.clearAllMocks();
+  jest.mocked(loadReportOptions).mockResolvedValue({
+    development: true,
+    delivery_modes: ['custom'],
+    categories: [
+      { category_id: 'dev-environmental', name: 'Environment', pillar: 'Environmental' },
+    ],
+  });
+});
+
+test('submits the original encrypted photo when the OS evicts its temporary file before retry', async () => {
+  const uri = 'file:///cache/report-616d1c6c-3780-4eb2-a45d-1d6781990a90.jpg';
+  const input = draft();
+  input.fields.categoryId = 'dev-environmental';
+  input.fields.recipients = ['private@example.test'];
+  input.fields.photos = [
+    {
+      uri,
+      width: 10,
+      height: 10,
+      size: 11,
+      type: 'image/jpeg',
+      capturedAt: '2026-11-19T12:00:00Z',
+    },
+  ];
+  const { result } = await renderHook(useReportDraft, { wrapper: ReportDraftProvider });
+  await waitFor(() => expect(result.current.restoring).toBe(false));
+  files.set(uri, Buffer.from('image bytes'));
+  await act(() => result.current.reloadOptions());
+  await act(() => result.current.update(input.fields));
+  await act(() => result.current.review());
+  await saveReportDraft({
+    ...input,
+    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? '',
+    identity: result.current.prepared!.metadata.client_submission_id,
+    options: result.current.options,
+    prepared: result.current.prepared,
+    attempted: true,
+  });
+  files.delete(uri);
+  const metadata = result.current.prepared!.metadata;
+  jest.mocked(submitReport).mockResolvedValue({
+    client_submission_id: metadata.client_submission_id,
+    observation_id: '616d1c6c-3780-4eb2-a45d-1d6781990a91',
+    status: 'accepted',
+    accepted_at: '2026-12-01T12:00:00Z',
+  });
+  await act(() => result.current.send());
+  expect(submitReport).toHaveBeenCalledTimes(1);
+  const submitted = jest.mocked(submitReport).mock.calls[0][1];
+  expect(submitted.metadata).toEqual(metadata);
+  expect(submitted.photos[0].uri).not.toBe(uri);
+  expect(files.get(submitted.photos[0].uri).toString()).toBe('image bytes');
+  expect(result.current.step).toBe('accepted');
 });
 
 test('recovers encrypted metadata and photos after temporary cache files are lost', async () => {
@@ -152,6 +224,58 @@ test('recovers encrypted metadata and photos after temporary cache files are los
     if (path.includes('/documents/')) expect(bytes.toString()).not.toContain('private note');
   }
 });
+
+test.each(['server', 'identity', 'metadata', 'photos'] as const)(
+  'retains encrypted data without substituting a photo from another %s',
+  async (mismatch) => {
+    const uri = 'file:///cache/report-616d1c6c-3780-4eb2-a45d-1d6781990a90.jpg';
+    files.set(uri, Buffer.from('image bytes'));
+    const input = draft();
+    input.fields.categoryId = 'dev-environmental';
+    input.fields.recipients = ['private@example.test'];
+    input.fields.photos = [
+      {
+        uri,
+        width: 10,
+        height: 10,
+        size: 11,
+        type: 'image/jpeg',
+        capturedAt: '2026-11-19T12:00:00Z',
+      },
+    ];
+    const options = await loadReportOptions(input.apiUrl, new AbortController().signal);
+    const prepared = prepareReport('616d1c6c-3780-4eb2-a45d-1d6781990a90', input.fields, options);
+    await saveReportDraft({
+      ...input,
+      options,
+      identity: prepared.metadata.client_submission_id,
+      prepared,
+      attempted: true,
+    });
+    await expect(recoverReportPhotos(input.apiUrl, prepared)).resolves.toBe(prepared);
+    files.delete(uri);
+    const changed = {
+      metadata: {
+        ...prepared.metadata,
+        ...(mismatch === 'identity'
+          ? { client_submission_id: '616d1c6c-3780-4eb2-a45d-1d6781990a92' }
+          : {}),
+        ...(mismatch === 'metadata' ? { custom_recipients: ['other@example.test'] } : {}),
+      },
+      photos: mismatch === 'photos' ? [{ ...prepared.photos[0], width: 20 }] : prepared.photos,
+    };
+    await expect(
+      recoverReportPhotos(
+        mismatch === 'server' ? 'https://other.example.test/api/v1' : input.apiUrl,
+        changed,
+      ),
+    ).rejects.toMatchObject({ code: 'STORAGE' });
+    expect([...files.keys()].filter((path: string) => path.startsWith('file:///cache/'))).toEqual(
+      [],
+    );
+    expect([...files.keys()].some((path: string) => path.endsWith('.bin'))).toBe(true);
+  },
+);
 
 test('recovers the previous complete snapshot after an interrupted replacement', async () => {
   await saveReportDraft(draft('previous'));

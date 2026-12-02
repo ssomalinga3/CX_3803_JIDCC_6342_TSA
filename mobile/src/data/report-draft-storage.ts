@@ -104,6 +104,53 @@ function serialized<T>(operation: () => Promise<T>): Promise<T> {
   return task;
 }
 
+/** Recover evicted cache copies only from the same server and exact reviewed request. */
+export function recoverReportPhotos(
+  apiUrl: string,
+  report: PreparedReport,
+): Promise<PreparedReport> {
+  return serialized(async () => {
+    const created: File[] = [];
+    try {
+      const usable = report.photos.map((photo) => {
+        const file = new File(photo.uri);
+        return file.exists && file.size === photo.size;
+      });
+      if (usable.every(Boolean)) return report;
+      const entries = await readEnvelopes(await encryptionKey(false));
+      const matching = entries.find(({ envelope }) => {
+        const saved = envelope.draft;
+        return (
+          saved.apiUrl === apiUrl &&
+          saved.identity === report.metadata.client_submission_id &&
+          JSON.stringify(saved.prepared?.metadata) === JSON.stringify(report.metadata) &&
+          JSON.stringify(saved.fields.photos) === JSON.stringify(report.photos) &&
+          envelope.photoBytes.length === report.photos.length
+        );
+      });
+      if (!matching) throw storageFailure();
+      const photos = report.photos.map((photo, index) => {
+        if (usable[index]) return photo;
+        const file = new File(Paths.cache, `report-${randomUUID()}.jpg`);
+        created.push(file);
+        file.write(matching.envelope.photoBytes[index], { encoding: 'base64' });
+        if (file.size !== photo.size) throw storageFailure();
+        return Object.freeze({ ...photo, uri: file.uri });
+      });
+      return Object.freeze({ metadata: report.metadata, photos: Object.freeze(photos) });
+    } catch {
+      for (const file of created) {
+        try {
+          if (file.exists) file.delete();
+        } catch {
+          // A later startup also removes interrupted report cache copies.
+        }
+      }
+      throw storageFailure();
+    }
+  });
+}
+
 export function saveReportDraft(draft: SavedReportDraft): Promise<void> {
   return serialized(async () => {
     try {
