@@ -1,6 +1,6 @@
 import { localDatabaseUrl } from './local-config.mjs';
 import { createNotificationRepository } from '../src/modules/reports/notifications.repo.js';
-import { deliverNext } from '../src/modules/reports/notification-delivery.js';
+import { describeDispatch, dispatchDue } from '../src/modules/reports/notification-delivery.js';
 import { createSesEmailAdapter, sesEmailConfig } from '../src/modules/reports/ses-email.js';
 
 // Explicit operator invocation. Credentials stay in backend-only environment configuration.
@@ -12,17 +12,13 @@ if (process.argv.slice(2).join(' ') !== '--send') {
   try {
     const adapter = createSesEmailAdapter(sesEmailConfig(process.env));
     const repository = createNotificationRepository(localDatabaseUrl);
-    for (let index = 0; index < 20; index += 1) {
-      const outcome = await deliverNext(repository, adapter);
-      console.log(`Notification result: ${outcome}`);
-      if (outcome === 'empty') break;
-      if (outcome === 'unavailable') {
-        console.error(
-          'SES refused the sender before accepting a message. Check the backend-only AWS configuration and SES identity.',
-        );
-        process.exitCode = 1;
-        break;
-      }
+    const summary = await dispatchDue(repository, adapter, 20);
+    console.log(describeDispatch(summary));
+    if (summary.stopped === 'unavailable') {
+      console.error(
+        'SES refused the sender before accepting a message. Check the backend-only AWS configuration and SES identity.',
+      );
+      process.exitCode = 1;
     }
   } catch (error) {
     // Configuration errors name variables only; other errors may carry private details.

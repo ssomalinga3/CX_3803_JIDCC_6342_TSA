@@ -64,7 +64,9 @@ delivers only to verified recipient addresses.
 The client makes exactly one attempt (`maxAttempts: 1`) because the durable outbox
 owns retries and hidden SDK retries could send a message twice. Without `--send`,
 the command prints usage and performs no dispatch. Each run processes up to twenty
-due notifications. No scheduler or hosted deployment is configured.
+due notifications. In production, a five-minute cron trigger runs the same
+dispatch from the Worker, ten notifications per run; see the
+[runbook](cloudflare-backend-runbook.md#hosted-email-delivery-november-30-2026).
 
 ## Delivery outcomes
 
