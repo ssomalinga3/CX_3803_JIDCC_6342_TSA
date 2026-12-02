@@ -12,6 +12,7 @@ import {
   removeReportPhoto,
 } from '@/data/report-device';
 import { loadReportOptions, ReportFailure, submitReport } from '@/data/reporting';
+import { saveReportDraft } from '@/data/report-draft-storage';
 
 jest.mock('@/data/report-device', () => ({
   captureReportLocation: jest.fn(),
@@ -55,6 +56,7 @@ const accepted = {
 let alert: jest.SpyInstance;
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(saveReportDraft).mockReset().mockResolvedValue(undefined);
   jest
     .mocked(loadReportOptions)
     .mockResolvedValue({ ...options, categories: [category], delivery_modes: ['custom'] });
@@ -88,10 +90,14 @@ async function start(doubleTap = false) {
   await render(
     <ReportDraftProvider>
       <ReportScreen />
+      <DraftStepProbe />
       {doubleTap && <DoubleTapProbe />}
     </ReportDraftProvider>,
   );
   await press(`Choose ${category.name}`);
+}
+function DraftStepProbe() {
+  return <Text testID="report-draft-step">{useReportDraft().step}</Text>;
 }
 async function addPhoto() {
   await press('Add photo');
@@ -317,6 +323,46 @@ test('retries an uncertain result with the exact reviewed payload, secret and fi
   expect(calls[1][2]).toBe(calls[0][2]);
   expect(createGuestReportIdentity).toHaveBeenCalledTimes(1);
 });
+test('withholds retry until the failed attempt is durably saved', async () => {
+  await toReview();
+  let finishWrite!: () => void;
+  const pendingWrite = new Promise<void>((resolve) => {
+    finishWrite = resolve;
+  });
+  jest.mocked(saveReportDraft).mockImplementation(async (draft) => {
+    if (draft.retryCount === 1) await pendingWrite;
+  });
+  jest
+    .mocked(submitReport)
+    .mockRejectedValueOnce(
+      new ReportFailure('CONNECTION', 'Submission could not be confirmed.', true),
+    );
+  try {
+    await press('Submit report');
+    await waitFor(() =>
+      expect(
+        jest.mocked(saveReportDraft).mock.calls.some(([draft]) => draft.retryCount === 1),
+      ).toBe(true),
+    );
+    expect(screen.getByTestId('report-draft-step')).toHaveTextContent('sending');
+    expect(screen.queryByRole('button', { name: 'Retry same report' })).toBeNull();
+    expect(removeReportPhoto).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => {
+      finishWrite();
+      await pendingWrite;
+    });
+  }
+  await screen.findByText('Submission not confirmed');
+  await press('Retry same report');
+  await screen.findByText('Your report was accepted');
+  const calls = jest.mocked(submitReport).mock.calls;
+  expect(calls).toHaveLength(2);
+  expect(calls[1][1]).toBe(calls[0][1]);
+  expect(calls[1][2]).toBe(calls[0][2]);
+  expect(createGuestReportIdentity).toHaveBeenCalledTimes(1);
+});
+
 test('allows correction only after a definitive rejection and creates a fresh submission identity', async () => {
   jest
     .mocked(submitReport)
