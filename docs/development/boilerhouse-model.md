@@ -15,7 +15,7 @@ command is in its docstring); rerun it if the presentation camera changes.
 The model is baked in Blender, then drawn live on the phone with three.js.
 
 **Baking** — `tools/model-orbit/bake_model.py` processes
-`data/rtab-map/boiler/cascade-springs-boiler.blend` (kept locally with the RTAB-Map captures; not committed) in five
+`data/rtab-map/boiler/cascade-springs-boiler.blend` from the [source archive](../../data/rtab-map/README.md) in five
 groups (steel jacket and brick plinth, firebox, building services, adjacent
 equipment and the boilerhouse cutaway). For each group it:
 
