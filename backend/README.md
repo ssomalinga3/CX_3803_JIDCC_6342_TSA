@@ -11,8 +11,8 @@ This development check does not submit a report or upload to the cloud.
 
 The [S3 adapter guide](../docs/development/s3-report-photos.md) covers private AWS
 SDK storage, server configuration and `photos:s3:check` (`--write` for a synthetic
-cloud object check with cleanup). Email uses separate SMTP credentials; neither
-photo check sends a notification.
+cloud object check with cleanup). Email uses the same AWS credentials through the
+SES API (`reports:deliver --send`); neither photo check sends a notification.
 
 Current GIS selection: `pnpm --dir backend db:import:source` atomically imports
 36 supplied trails, 33 PDF/context features, 62 terrain features and 677 approximate

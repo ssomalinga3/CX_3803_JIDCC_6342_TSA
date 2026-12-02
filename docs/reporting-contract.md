@@ -79,8 +79,10 @@ production reporting remains disabled. Durable on-device photos remain J6-33.
 Map imagery and bundled GIS
 assets are separate from report photos.
 
-Email uses separate SMTP credentials behind the notification adapter; S3 SDK
-credentials are not email credentials. SMTP delivery remains J6-32.
+Email uses the SES API v2 behind the notification adapter. Since November 30,
+2026 it shares the backend IAM user with S3, which holds an SES send-only grant
+(see [decisions](decisions.md)). Delivery semantics are in
+[report notifications](development/report-notifications.md).
 
 ## Acceptance, retries, and local storage
 

@@ -46,6 +46,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1172.0",
+    "@aws-sdk/client-sesv2": "^3.1172.0",
     "@aws-sdk/s3-request-presigner": "^3.1172.0",
     "@smithy/fetch-http-handler": "^5.8.1",
     "busboy": "1.6.0",
@@ -53,7 +54,6 @@
     "express": "^5.1.0",
     "fast-png": "8.0.0",
     "jpeg-js": "0.4.4",
-    "nodemailer": "10.0.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {

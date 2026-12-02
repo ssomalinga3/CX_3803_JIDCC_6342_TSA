@@ -30,7 +30,7 @@ bridge coordinates enter logs.
 | Data access | Drizzle ORM and spatial SQL | Schema/migrations, relational operations, and PostGIS queries |
 | Database | PostgreSQL with PostGIS | Spatial features, reports, users/roles, and routing configuration |
 | Image storage | Private Amazon S3 bucket | Report JPEG/PNG objects; database retains references |
-| Email adapter | Authenticated SMTP to Amazon SES | Deliver report notifications to configured recipients |
+| Email adapter | Amazon SES API v2 over HTTPS (AWS SDK) | Deliver report notifications to configured recipients |
 
 The backend is one server application with separate responsibilities, not a microservice deployment. The mobile application accesses server data through the API. Database, S3, and SES credentials belong on the server. The [supplied component diagram](diagrams/architecture.puml) uses arrows from a dependent to its dependency.
 
@@ -43,8 +43,9 @@ writes and owner-authorized presigned reads; a live synthetic check verified
 bucket privacy, access expiry and cleanup. The development-only
 [J6-30 custom submission API](development/custom-reports.md) connects multipart
 validation, a durable upload journal and atomic report/image/outbox persistence.
-Production secret/write-permission setup remains pending. Notifications use a
-separate SMTP adapter and credential set; the outbox is queued, not sent.
+Production secret/write-permission setup remains pending. Notifications use an
+SES API v2 adapter over HTTPS, sharing the backend IAM user with S3 (see the
+November 30, 2026 decision); the operator-run dispatcher sends queued work.
 
 ## Main interactions
 
