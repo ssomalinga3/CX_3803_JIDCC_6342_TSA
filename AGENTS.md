@@ -40,6 +40,8 @@ Verify affected acceptance paths from `docs/design/user-flows.md`, including per
 
 Run `git diff --check` and review the final diff. Report checks performed, outcomes, and anything unverified.
 
+Reusable checklists live in `.claude/skills/`: `native-verification` (iOS 26 and Android evidence), `eas-dev-build` (development clients) and `pr-restack` (stacked PRs). Claude Code loads them automatically; other agents can read the `SKILL.md` files directly.
+
 ## Unclear Requirements
 
 Consult [docs/decisions.md](docs/decisions.md); distinguish Baseline, Proposed, and Open requirements. Ask for clarification when ambiguity affects product behavior, privacy, architecture, or scope; continue independent work. Never silently treat a proposal as approval. Record confirmed resolutions and update affected specifications.

@@ -32,6 +32,10 @@ credentials.json
 
 # Local worktrees, reproducible GIS inspection and intermediates
 /.work/
+# Claude Code local state: worktrees are full checkouts; the rest is personal
+/.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
 /tools/gis/.venv/
 __pycache__/
 
