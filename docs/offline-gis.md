@@ -106,6 +106,13 @@ for another approved style retain their own status and failure outcome; a failed
 start releases that style's guard so an explicit retry can start again. This does
 not authorize additional providers or change the prototype's coverage contract.
 
+Starts/resumes and removals for a style run in request order, including across
+chooser remounts. Removal waits for an earlier start to settle before looking up
+the pack, and a later download waits for removal instead of reusing the deleted
+pack. Failed operations release the queue for explicit retries. Other styles
+remain independent. Cleanup targets only the matching native pack and listener;
+it does not clear GIS snapshots, report drafts, photos or submission state.
+
 1. With the public GIS API and approved style reachable, load the Map screen.
 2. Open **Choose GIS Layers** and use **Download preserve basemap**. Wait for
    the saved message. Interrupt a second trial and check that **Resume download**
