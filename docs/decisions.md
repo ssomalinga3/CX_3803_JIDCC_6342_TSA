@@ -1,10 +1,25 @@
 # Open decisions and source reconciliation
 
+## Report email transport (November 30, 2026)
+
+The project owner chose the Amazon SES API v2 over HTTPS (AWS SDK) for report
+notifications instead of SMTP, and reuses the existing backend IAM user that
+already writes report photos to S3, now with an SES send-only grant. This
+supersedes the November 18 rule that email uses separate SMTP credentials, and
+the S1 baseline and supplied component diagram that show SMTP to SES. Reasons:
+the API runs over plain HTTPS, so a hosted Worker could send later; the backend
+already uses the AWS SDK for S3; and errors map cleanly to outbox outcomes.
+Trade-off: one leaked key now exposes both private photos and sending as the
+verified identity, so keep the SES grant limited to sending
+(`ses:SendEmail`/`ses:SendRawEmail`) from that identity. Mail Manager SMTP and
+separate IAM SMTP credentials were considered and not chosen.
+
 ## Report navigation (J6-72, November 19, 2026)
 
-The project owner requested a bottom navigation Report tab. Place it between Map
-and Explore and retain the map shortcut to the same route and shared draft.
-This updates the prototype's map-only entry point. My Reports remains J6-42.
+The project owner requested a bottom navigation Report tab between Map and
+Explore. On November 30, the owner approved removing the shortcut from the
+Map panel. Report opens the existing flow and shared draft from the tab bar.
+My Reports remains J6-42.
 
 ## Offline reports and delivery (November 19, 2026)
 

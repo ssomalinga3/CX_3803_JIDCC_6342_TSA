@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ModelViewer } from '@/components/model-viewer';
 import type { FeatureDetails } from '@/data/feature-details';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -13,6 +15,7 @@ export function FeatureDetailSheet({
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const [orbiting, setOrbiting] = useState(false);
   return (
     <Modal
       testID="feature-detail-sheet"
@@ -43,7 +46,14 @@ export function FeatureDetailSheet({
             <Text style={styles.closeText}>Done</Text>
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
+        <ScrollView
+          scrollEnabled={!orbiting}
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+        >
+          {details.model ? (
+            // No card: the model stands on the sheet itself, above the details.
+            <ModelViewer model={details.model} onDraggingChange={setOrbiting} />
+          ) : null}
           <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
             <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
               {details.title}

@@ -174,6 +174,7 @@ test('panel movement and content measurement preserve the native map and browsin
     expect(layersButton).toBeEnabled();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Show all map information' }));
     expect(screen.getByRole('button', { name: 'Choose GIS layers' })).toBe(layersButton);
+    expect(screen.queryByRole('button', { name: 'Report an issue' })).not.toBeOnTheScreen();
     expect(screen.getByTestId('preserve-map')).toBe(map);
     expect(mockFitBounds).toHaveBeenCalledTimes(count);
     expect(mockEaseTo).toHaveBeenCalledTimes(cameraCalls);
@@ -300,6 +301,20 @@ test('failed loading offers retry and can recover without enabling GPS', async (
   await fireEvent(screen.getByTestId('preserve-map'), 'didFinishRenderingMapFully');
   expect(screen.queryByRole('button', { name: 'Retry loading map' })).not.toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Zoom in' })).toBeEnabled();
+});
+
+test('a provider failure while online does not blame the connection', async () => {
+  const Network = jest.requireMock('expo-network');
+  Network.getNetworkStateAsync.mockResolvedValueOnce({
+    isConnected: true,
+    isInternetReachable: true,
+  });
+  await render(<PreserveMap />);
+  await fireEvent(screen.getByTestId('preserve-map'), 'didFailLoadingMap');
+  expect(await screen.findByText('This base map isn’t available right now.')).toBeOnTheScreen();
+  expect(screen.queryByText('Map unavailable. Check your connection.')).not.toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Use Standard map' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Retry loading map' })).toBeOnTheScreen();
 });
 
 test('a silent first-load connection failure stops the spinner', async () => {

@@ -2,6 +2,7 @@ import {
   Camera,
   GeoJSONSource,
   ImageSource,
+  Images,
   Layer,
   Map,
   type CameraRef,
@@ -32,6 +33,7 @@ import { gisLayerProps, terrainLayerProps, deviceLocationLayerProps } from '@/da
 import { FeatureDetailSheet } from '@/components/feature-detail-sheet';
 import { OffTrailWarning } from '@/components/off-trail-warning';
 import { featureDetails, pressedFeatureId } from '@/data/feature-details';
+import { modelMarkerImages, modelMarkerStyle } from '@/data/feature-models';
 import type { GisSnapshot } from '@/data/gis';
 import { DEFAULT_BASEMAP } from '@/data/basemaps';
 import { useBasemapLoad } from '@/hooks/use-basemap-load';
@@ -139,6 +141,11 @@ export default function PreserveMap() {
       : undefined;
   const trails = useMemo(
     () => (snapshot ? trailPresentation(snapshot.collection) : undefined),
+    [snapshot],
+  );
+  // Features with a 3D model get a badge with its miniature instead of a dot.
+  const markers = useMemo(
+    () => modelMarkerStyle(snapshot?.collection.features.map((feature) => feature.id) ?? []),
     [snapshot],
   );
   const fittedSnapshot = useRef<typeof snapshot>(undefined);
@@ -291,6 +298,7 @@ export default function PreserveMap() {
             minZoom={MIN_ZOOM}
             maxZoom={MAX_ZOOM}
           />
+          <Images images={modelMarkerImages} />
           <GeoJSONSource
             id="public-gis"
             testID="public-gis-source"
@@ -500,6 +508,7 @@ export default function PreserveMap() {
                 'all',
                 ['==', ['geometry-type'], 'Point'],
                 ['!=', ['get', 'feature_kind'], 'signal_observation'],
+                ['!', markers.filter],
               ]}
               paint={{
                 'circle-color': [
@@ -512,6 +521,17 @@ export default function PreserveMap() {
                 'circle-radius': 6,
                 'circle-stroke-color': '#fff',
                 'circle-stroke-width': 2,
+              }}
+            />
+            <Layer
+              {...gisLayerProps('gis-model-markers')}
+              type="symbol"
+              filter={markers.filter}
+              layout={{
+                'icon-image': markers.image,
+                'icon-size': ['interpolate', ['linear'], ['zoom'], 14, 0.6, 17, 1],
+                'icon-allow-overlap': true,
+                'icon-ignore-placement': true,
               }}
             />
             <Layer
@@ -570,7 +590,13 @@ export default function PreserveMap() {
                 'text-field': ['get', 'name'],
                 'text-font': ['Noto Sans Regular'],
                 'text-size': 12,
-                'text-offset': [0, 1.2],
+                // Model badges are larger than the dots, so their names sit lower.
+                'text-offset': [
+                  'case',
+                  markers.filter,
+                  ['literal', [0, 2.2]],
+                  ['literal', [0, 1.2]],
+                ],
                 'text-anchor': 'top',
                 'text-allow-overlap': false,
                 'text-max-width': 12,
@@ -822,7 +848,11 @@ export default function PreserveMap() {
         )}
         {!is3d && loadState === 'unavailable' && (
           <View accessibilityLiveRegion="polite" style={styles.status}>
-            <Text style={styles.subtitle}>Map unavailable. Check your connection.</Text>
+            <Text style={styles.subtitle}>
+              {basemapLoad.reason === 'provider'
+                ? 'This base map isn’t available right now.'
+                : 'Map unavailable. Check your connection.'}
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Use Standard map"
@@ -853,14 +883,6 @@ export default function PreserveMap() {
           </Text>
         )}
         <View accessibilityLiveRegion="polite" style={styles.gisStatus}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Report an issue"
-            onPress={() => router.push('/report')}
-            style={styles.retry}
-          >
-            <Text style={styles.retryText}>Report an Issue</Text>
-          </Pressable>
           <Text style={styles.note}>
             {outsideTerrain
               ? 'Your location is outside the 3D elevation coverage. You can still browse the preserve.'

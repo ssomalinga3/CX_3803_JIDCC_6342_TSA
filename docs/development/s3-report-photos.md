@@ -2,7 +2,7 @@
 
 This continues the [photo foundation](report-photos.md) from PR #51. The AWS SDK
 v3 adapter stores sanitized bytes in S3 behind the existing guest-ownership
-boundary. Email is separate: its adapter will use SMTP credentials, not S3 keys.
+boundary. Email now reuses the same IAM user through the SES API (see decisions).
 The adapter alone does not deploy an endpoint. The follow-up
 [custom-only development API](custom-reports.md) now connects local HTTP submissions.
 
@@ -49,8 +49,9 @@ organization/encryption policies may also affect access. The adapter requests
 SSE-S3 (`AES256`); a KMS-only bucket needs a separately reviewed configuration
 and permission change. This code does not modify IAM or bucket settings.
 
-SMTP host, port, username, password and sender remain separate configuration.
-Do not treat AWS access keys as SMTP credentials. Actual email delivery is J6-32.
+Since November 30, 2026 the same IAM user also sends report notifications through
+the SES API, so its policy carries an SES send-only grant in addition to the photo
+permissions. See [report notifications](report-notifications.md).
 
 ## Object and access behavior
 

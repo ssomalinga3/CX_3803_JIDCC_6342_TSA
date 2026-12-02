@@ -8,7 +8,8 @@ Deployment configured and verified November 12, 2026, from the isolated checkout
 
 Deployed commit: `2cfc074`; Worker: `0c7417b5-4596-49de-b1ac-af9d75d74bbd`.
 All four migrations are applied. Custom-recipient submissions use the existing
-labeled development categories; notifications queue until SMTP delivery is implemented.
+labeled development categories. Notifications are sent by the scheduled Worker
+(see [hosted email delivery](#hosted-email-delivery-november-30-2026)).
 
 Cloudflare secrets: `REPORTING_MODE=custom-development`, `AWS_REGION`,
 `S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`; add `AWS_SESSION_TOKEN`
@@ -26,6 +27,56 @@ GRANT UPDATE ON public.report_upload_attempt TO "cascade-springs-api";
 Verified: hosted acceptance/replay/privacy and unchanged GIS (10 layers, 808 features).
 Local tests: 243 mobile passed; 244/245 backend passed (GIS import-lock timeout).
 Main CI passed. Native/device checks were not rerun.
+
+## Hosted email delivery (November 30, 2026)
+
+A production cron trigger (`*/5 * * * *` in `wrangler.jsonc`) runs the Worker's
+`scheduled` handler, which sends up to ten due custom-recipient notifications per
+run through the SES API v2, using the same claim, lease and outcome rules as
+`reports:deliver --send`. It reuses the `AWS_REGION`, `AWS_ACCESS_KEY_ID` and
+`AWS_SECRET_ACCESS_KEY` Worker secrets, so that IAM user needs the SES send grant.
+
+Delivery stays off until the sender is set, which is also the switch to turn it
+off again without a redeploy:
+
+```bash
+pnpm --dir backend exec wrangler secret put REPORT_EMAIL_FROM --env production
+pnpm --dir backend exec wrangler secret delete REPORT_EMAIL_FROM --env production
+```
+
+Before the first run, apply migration `0004_notification-delivery` with
+`pnpm backend:hosted:migrate` and grant the runtime role update access to the
+outbox. Claiming uses `SELECT … FOR UPDATE`, which also requires it:
+
+```sql
+GRANT UPDATE ON public.report_notification TO "cascade-springs-api";
+```
+
+Review pending rows before enabling: every due notification is sent on the next
+run. Each run logs one line of outcome counts (never recipients or content); view
+it with `pnpm --dir backend exec wrangler tail --env production`.
+
+Deployed November 30, 2026 from branch `feat/hosted-report-email-cron` (`3a24acd`,
+stacked on PRs #69 and #70, not yet on `main`). Continuous deployment is off,
+so a later manual deploy from `main` must include this stack or it removes the
+schedule. Steps, in order:
+
+1. Two queued notifications to mistyped addresses (`gmial.com`, `gms.com`) from
+   November 19 were marked failed at the owner's direction so they never send.
+2. `pnpm backend:hosted:migrate` applied `0004_notification-delivery`.
+3. The `UPDATE` grant above was applied; the runtime role now has
+   `INSERT, SELECT, UPDATE` on `report_notification`.
+4. `wrangler deploy --env production` uploaded version `ec86a596` with the
+   `*/5 * * * *` trigger, with delivery still off; `pnpm backend:hosted:smoke` passed
+   (health, PostGIS readiness, 10 layers, 808 features, cache headers, invalid input).
+5. Setting `REPORT_EMAIL_FROM` created version `2fbde8de`. The first cron run fired
+   about nine minutes after deploy: the 21:50 UTC run logged
+   `Report email dispatch: delivered=1 (stopped: empty)`, and the owner's queued
+   November 19 notification was stored as delivered after one attempt.
+
+Rollback: `wrangler rollback 0c7417b5-4596-49de-b1ac-af9d75d74bbd --env production`
+restores the November 19 Worker without the schedule; the additive migration and
+grant can stay.
 
 ## Hosted resources
 

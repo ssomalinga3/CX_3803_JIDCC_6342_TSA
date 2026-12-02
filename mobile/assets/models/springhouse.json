@@ -1,0 +1,271 @@
+{
+  "source": "cascade-springs-springhouse-water-loop.blend",
+  "samples": 256,
+  "denoised": true,
+  "glossStrength": 0.2,
+  "aoStrength": 0.5,
+  "copyInset": 0.0,
+  "roughnessAtlas": 1024,
+  "viewDirection": [
+    -0.76859,
+    0.52992,
+    0.3584
+  ],
+  "poster": {
+    "orthoScale": null,
+    "aspect": 1.25,
+    "fill": [
+      0.7642,
+      0.7052
+    ],
+    "center": [
+      0.5454,
+      0.5047
+    ]
+  },
+  "environment": {
+    "lights": [
+      {
+        "name": "Soft afternoon key",
+        "position": [
+          -4.4,
+          10.085,
+          -4.23
+        ],
+        "direction": [
+          0.4242,
+          -0.7925,
+          0.4382
+        ],
+        "up": [
+          0.5512,
+          0.6099,
+          0.5694
+        ],
+        "size": [
+          5.0,
+          5.0
+        ],
+        "disk": true,
+        "radiance": [
+          0.4944,
+          0.46943,
+          0.42948
+        ]
+      },
+      {
+        "name": "Open sky fill",
+        "position": [
+          -5.2,
+          6.785,
+          5.27
+        ],
+        "direction": [
+          0.6031,
+          -0.5862,
+          -0.5411
+        ],
+        "up": [
+          0.4363,
+          0.8102,
+          -0.3914
+        ],
+        "size": [
+          7.4,
+          7.4
+        ],
+        "disk": true,
+        "radiance": [
+          0.10318,
+          0.11289,
+          0.12138
+        ]
+      },
+      {
+        "name": "Soft canopy rim",
+        "position": [
+          3.8,
+          9.585,
+          -1.03
+        ],
+        "direction": [
+          -0.4092,
+          -0.8968,
+          0.1682
+        ],
+        "up": [
+          -0.8295,
+          0.4424,
+          0.3409
+        ],
+        "size": [
+          5.4,
+          5.4
+        ],
+        "disk": true,
+        "radiance": [
+          0.25836,
+          0.24781,
+          0.23199
+        ]
+      },
+      {
+        "name": "Sky reflection on wet stone",
+        "position": [
+          0.3472,
+          2.5231,
+          0.1929
+        ],
+        "direction": [
+          -0.0479,
+          -0.9279,
+          0.3696
+        ],
+        "up": [
+          -0.1193,
+          0.3727,
+          0.9202
+        ],
+        "size": [
+          1.1,
+          1.1
+        ],
+        "disk": true,
+        "radiance": [
+          0.18916,
+          0.19967,
+          0.21018
+        ]
+      },
+      {
+        "name": "Open sky on the falling water",
+        "position": [
+          -0.1552,
+          1.1931,
+          1.6815
+        ],
+        "direction": [
+          0.4972,
+          -0.7573,
+          -0.4234
+        ],
+        "up": [
+          0.5765,
+          0.6531,
+          -0.4911
+        ],
+        "size": [
+          0.34,
+          0.34
+        ],
+        "disk": true,
+        "radiance": [
+          0.9,
+          0.95,
+          1.0
+        ]
+      },
+      {
+        "name": "Bounce from the arched opening",
+        "position": [
+          0.8806,
+          1.5061,
+          0.9983
+        ],
+        "direction": [
+          0.4698,
+          -0.8524,
+          0.2296
+        ],
+        "up": [
+          0.7658,
+          0.5229,
+          0.3743
+        ],
+        "size": [
+          0.34,
+          0.34
+        ],
+        "disk": true,
+        "radiance": [
+          0.63,
+          0.665,
+          0.7
+        ]
+      }
+    ],
+    "sky": [
+      0.006731,
+      0.00753,
+      0.008785
+    ]
+  },
+  "water": {
+    "duration": 44.0,
+    "meshes": [
+      {
+        "name": "water: Exterior pool \u00b7 follows the stone channel",
+        "keys": 44,
+        "vertices": 17129
+      },
+      {
+        "name": "water: Outlet \u00b7 gravity stream from the round bore",
+        "keys": 176,
+        "vertices": 528
+      },
+      {
+        "name": "water: Small air beads and splash droplets",
+        "keys": 264,
+        "vertices": 150
+      },
+      {
+        "name": "water: Protected collection basin \u00b7 spring rises inside",
+        "keys": 88,
+        "vertices": 667
+      },
+      {
+        "name": "water: Water in the outlet throat",
+        "keys": 176,
+        "vertices": 528
+      },
+      {
+        "name": "water: Air beads at the source inside the basin",
+        "keys": 88,
+        "vertices": 84
+      }
+    ]
+  },
+  "groups": {
+    "building": {
+      "objects": 16,
+      "atlas": 4096,
+      "unbaked": 0.0,
+      "unlit": 0.4604
+    },
+    "roof": {
+      "objects": 5,
+      "atlas": 2048,
+      "unbaked": 0.0,
+      "unlit": 0.2439
+    },
+    "steps": {
+      "objects": 1,
+      "atlas": 2048,
+      "unbaked": 0.0,
+      "unlit": 0.5619
+    },
+    "terrain": {
+      "objects": 6,
+      "atlas": 2048,
+      "unbaked": 0.0,
+      "unlit": 0.2942
+    },
+    "walls": {
+      "objects": 2,
+      "atlas": 2048,
+      "unbaked": 0.0,
+      "unlit": 0.6337
+    }
+  },
+  "bytes": 3171332
+}

@@ -28,7 +28,7 @@ offline restart/retry remains separate; API tests do not establish device paths.
 | --- | --- | --- |
 | Navigate a trail | Open app → shared map with trails/boundaries → permit location → see moving blue dot → pan/zoom/recenter. Trail boundaries remain clear with other layers enabled; off-trail indication follows the agreed tolerance. | Denied permission preserves map browsing. Missing GPS and missing network have distinct feedback. Tolerance remains open. S3 stories 1, 3. |
 | Explore sustainability | Open Choose GIS Layers → read descriptions/badges → independently toggle rows → Done → return to map → select a feature. Trails stay above other layers. | Use Figma scenario 2 layout; reconcile Jira's drawer wording and the Cultural badge in D-08/D-05. Full catalog/performance threshold remain open. J6-19–J6-21. |
-| Submit a field report | Map → Report an Issue → choose issue/destination → Add Details with photos, optional commentary, and consented GPS/time → Submit Report → Sending → Sent or Failed. | Follow Figma scenario 3's route-first order; D-08 records S3's camera-first discrepancy. Preserve details for retry. Server acceptance does not mean an email was delivered. |
+| Submit a field report | Report tab → choose issue/destination → Add Details with photos, optional commentary, and consented GPS/time → Submit Report → Sending → Sent or Failed. | Follow Figma scenario 3's route-first order; D-08 records S3's camera-first discrepancy. Preserve details for retry. Server acceptance does not mean an email was delivered. |
 | Report offline | Capture report → submit while offline → see pending state → close/reopen app → report and photos remain → reconnect → automatic upload → see accepted state. | Interrupted/replayed uploads produce one observation and preserve delivery mode/recipients. Guest sync requires no sign-in. A local draft is never labeled sent. S3 story 9; S8. |
 | Route to self/team | Custom Destination → Geotagged Report Details → Recipient Emails → Review & Send → Sent or Recipient/Send Failure. Allow one or more removable addresses and show who will receive the report. | Guests supported. Send only to listed addresses; park administrators cannot view the report. Failure retains the private draft for correction, never park fallback. D-03 covers schema/delivery mechanics. |
 | Review personal reports | Open own-report list → select a report → see saved status and any supported follow-ups. | Require proof of ownership for account/guest report access; guest recovery and follow-up storage remain open. A null user ID or report ID does not authorize access. Do not promise a messaging thread absent a design. |
@@ -48,9 +48,9 @@ For release verification, exercise the normal and exception paths on iOS, then t
    panel. Repeat while following fresh GPS; no new permission/watch or camera
    command should be caused by the panel itself.
 3. Scroll expanded content and the horizontal trail legend. Neither gesture
-   should drag the panel or pan the map. Access the original retry/settings and
-   reporting/layer actions after expanding; hidden collapsed controls must not
-   receive touches or screen-reader focus. Map controls/attribution remain usable.
+   should drag the panel or pan the map. Access retry, settings and layer actions
+   after expanding. Open reporting from the Report tab. Hidden collapsed controls
+   must not receive touches or screen-reader focus. Map controls/attribution remain usable.
 4. Interrupt a drag, background/resume, revisit Map, change text size and enable
    Reduce Motion. Check predictable settling, retained session state, scrollable
    content and non-gesture accessibility actions. Repeat in 3D without restarting

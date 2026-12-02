@@ -12,6 +12,7 @@ import {
   removeReportPhoto,
 } from '@/data/report-device';
 import { loadReportOptions, ReportFailure, submitReport } from '@/data/reporting';
+import { saveReportDraft } from '@/data/report-draft-storage';
 
 jest.mock('@/data/report-device', () => ({
   captureReportLocation: jest.fn(),
@@ -21,6 +22,7 @@ jest.mock('@/data/report-device', () => ({
   removeReportPhoto: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('@/data/report-draft-storage', () => ({
+  recoverReportPhotos: jest.fn().mockImplementation(async (_apiUrl, report) => report),
   restoreReportDraft: jest.fn().mockResolvedValue(undefined),
   saveReportDraft: jest.fn().mockResolvedValue(undefined),
   clearReportDraft: jest.fn().mockResolvedValue(undefined),
@@ -54,6 +56,7 @@ const accepted = {
 let alert: jest.SpyInstance;
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(saveReportDraft).mockReset().mockResolvedValue(undefined);
   jest
     .mocked(loadReportOptions)
     .mockResolvedValue({ ...options, categories: [category], delivery_modes: ['custom'] });
@@ -87,10 +90,14 @@ async function start(doubleTap = false) {
   await render(
     <ReportDraftProvider>
       <ReportScreen />
+      <DraftStepProbe />
       {doubleTap && <DoubleTapProbe />}
     </ReportDraftProvider>,
   );
   await press(`Choose ${category.name}`);
+}
+function DraftStepProbe() {
+  return <Text testID="report-draft-step">{useReportDraft().step}</Text>;
 }
 async function addPhoto() {
   await press('Add photo');
@@ -253,6 +260,29 @@ test('preserves the draft through picker cancellation and camera permission deni
   expect(createGuestReportIdentity).not.toHaveBeenCalled();
   expect(submitReport).not.toHaveBeenCalled();
 });
+test('shows no header link back to Map inside the Report tab, only in-flow back links', async () => {
+  const mapLink = () => screen.queryByRole('button', { name: 'Back to Map' });
+  await render(
+    <ReportDraftProvider>
+      <ReportScreen />
+    </ReportDraftProvider>,
+  );
+  expect(await screen.findByRole('header', { name: 'Report an Issue' })).toBeOnTheScreen();
+  expect(mapLink()).not.toBeOnTheScreen();
+  await press(`Choose ${category.name}`);
+  expect(screen.getByRole('button', { name: 'Back to Categories' })).toBeOnTheScreen();
+  await press('Back to Categories');
+  expect(screen.getByRole('header', { name: 'Report an Issue' })).toBeOnTheScreen();
+  expect(mapLink()).not.toBeOnTheScreen();
+});
+
+test("keeps the accepted screen's explicit Back to Map action without a header link", async () => {
+  await toReview();
+  await press('Submit report');
+  expect(await screen.findByText('Your report was accepted')).toBeOnTheScreen();
+  expect(screen.getAllByRole('button', { name: 'Back to Map' })).toHaveLength(1);
+});
+
 test('deduplicates rapid submit taps and waits for a valid acceptance', async () => {
   let finish!: (receipt: typeof accepted) => void;
   jest.mocked(submitReport).mockImplementation(
@@ -293,6 +323,46 @@ test('retries an uncertain result with the exact reviewed payload, secret and fi
   expect(calls[1][2]).toBe(calls[0][2]);
   expect(createGuestReportIdentity).toHaveBeenCalledTimes(1);
 });
+test('withholds retry until the failed attempt is durably saved', async () => {
+  await toReview();
+  let finishWrite!: () => void;
+  const pendingWrite = new Promise<void>((resolve) => {
+    finishWrite = resolve;
+  });
+  jest.mocked(saveReportDraft).mockImplementation(async (draft) => {
+    if (draft.retryCount === 1) await pendingWrite;
+  });
+  jest
+    .mocked(submitReport)
+    .mockRejectedValueOnce(
+      new ReportFailure('CONNECTION', 'Submission could not be confirmed.', true),
+    );
+  try {
+    await press('Submit report');
+    await waitFor(() =>
+      expect(
+        jest.mocked(saveReportDraft).mock.calls.some(([draft]) => draft.retryCount === 1),
+      ).toBe(true),
+    );
+    expect(screen.getByTestId('report-draft-step')).toHaveTextContent('sending');
+    expect(screen.queryByRole('button', { name: 'Retry same report' })).toBeNull();
+    expect(removeReportPhoto).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => {
+      finishWrite();
+      await pendingWrite;
+    });
+  }
+  await screen.findByText('Submission not confirmed');
+  await press('Retry same report');
+  await screen.findByText('Your report was accepted');
+  const calls = jest.mocked(submitReport).mock.calls;
+  expect(calls).toHaveLength(2);
+  expect(calls[1][1]).toBe(calls[0][1]);
+  expect(calls[1][2]).toBe(calls[0][2]);
+  expect(createGuestReportIdentity).toHaveBeenCalledTimes(1);
+});
+
 test('allows correction only after a definitive rejection and creates a fresh submission identity', async () => {
   jest
     .mocked(submitReport)

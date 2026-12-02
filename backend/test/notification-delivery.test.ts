@@ -1,9 +1,11 @@
 import {
   deliverNext,
+  describeDispatch,
+  dispatchDue,
+  type DeliveryOutcome,
   type NotificationWork,
 } from '../src/modules/reports/notification-delivery.js';
 import { jest } from '@jest/globals';
-import { smtpOutcome } from '../src/modules/reports/smtp-email.js';
 
 const work: NotificationWork = {
   notificationId: 'notification',
@@ -42,19 +44,50 @@ it('holds ambiguous provider failures for reconciliation', async () => {
   expect(repository.complete).toHaveBeenCalledWith(work, 'uncertain');
 });
 
-it('retries explicit temporary SMTP rejections and holds lost acknowledgements', () => {
-  expect(smtpOutcome({ responseCode: 451 })).toBe('retry');
-  expect(smtpOutcome({ responseCode: 550 })).toBe('failed');
-  expect(smtpOutcome({ code: 'ETIMEDOUT' })).toBe('uncertain');
-});
+describe('dispatchDue', () => {
+  function queue(size: number) {
+    let remaining = size;
+    return {
+      claim: jest.fn(async (): Promise<NotificationWork | undefined> =>
+        remaining-- > 0 ? work : undefined,
+      ),
+      complete: jest.fn(async () => {}),
+    };
+  }
+  function adapter(...outcomes: DeliveryOutcome[]) {
+    return { send: jest.fn(async () => outcomes.shift() ?? ('delivered' as const)) };
+  }
 
-it('releases work when SES refuses the sender before any message is submitted', () => {
-  expect(smtpOutcome({ code: 'EAUTH', responseCode: 535, command: 'AUTH PLAIN' })).toBe(
-    'unavailable',
-  );
-  expect(smtpOutcome({ code: 'EDNS', command: 'CONN' })).toBe('unavailable');
-  expect(smtpOutcome({ code: 'EENVELOPE', responseCode: 554, command: 'MAIL FROM' })).toBe(
-    'unavailable',
-  );
-  expect(smtpOutcome({ code: 'EENVELOPE', responseCode: 550, command: 'RCPT TO' })).toBe('failed');
+  it('sends until the queue is empty and counts outcomes', async () => {
+    const summary = await dispatchDue(queue(3), adapter('delivered', 'retry', 'failed'), 10);
+    expect(summary).toEqual({ counts: { delivered: 1, retry: 1, failed: 1 }, stopped: 'empty' });
+    expect(describeDispatch(summary)).toBe(
+      'Report email dispatch: delivered=1 retry=1 failed=1 (stopped: empty)',
+    );
+  });
+
+  it('stops at the per-run limit without claiming more work', async () => {
+    const repository = queue(5);
+    await expect(dispatchDue(repository, adapter(), 2)).resolves.toEqual({
+      counts: { delivered: 2 },
+      stopped: 'limit',
+    });
+    expect(repository.claim).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops the run when the provider refuses the sender', async () => {
+    const repository = queue(5);
+    const send = adapter('delivered', 'unavailable');
+    await expect(dispatchDue(repository, send, 10)).resolves.toEqual({
+      counts: { delivered: 1, unavailable: 1 },
+      stopped: 'unavailable',
+    });
+    expect(send.send).toHaveBeenCalledTimes(2);
+  });
+
+  it('describes an empty run without private details', async () => {
+    expect(describeDispatch(await dispatchDue(queue(0), adapter(), 10))).toBe(
+      'Report email dispatch: nothing due (stopped: empty)',
+    );
+  });
 });
