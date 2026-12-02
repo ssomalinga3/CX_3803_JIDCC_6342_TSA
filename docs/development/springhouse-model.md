@@ -24,7 +24,7 @@ python3 tools/model-orbit/make_marker.py mobile/assets/models/springhouse-poster
 
 `data/rtab-map/springhouse/cascade-springs-springhouse-water-loop.blend`, the
 current reconstruction with the 44-second spring flow loop described in that
-folder's README (kept locally with the RTAB-Map captures; not committed). The
+folder's README. See the [source archive](../../data/rtab-map/README.md) for Git LFS setup. The
 poster and opening view use the `Springhouse · three-quarter preview` camera
 at a 1.25 aspect; the file's own scene camera is a square close-up of the water.
 The `Matte ground • presentation only` plane is left out of the poster and model.
