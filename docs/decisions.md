@@ -16,9 +16,10 @@ separate IAM SMTP credentials were considered and not chosen.
 
 ## Report navigation (J6-72, November 19, 2026)
 
-The project owner requested a bottom navigation Report tab. Place it between Map
-and Explore and retain the map shortcut to the same route and shared draft.
-This updates the prototype's map-only entry point. My Reports remains J6-42.
+The project owner requested a bottom navigation Report tab between Map and
+Explore. On November 30, the owner approved removing the shortcut from the
+Map panel. Report opens the existing flow and shared draft from the tab bar.
+My Reports remains J6-42.
 
 ## Offline reports and delivery (November 19, 2026)
 

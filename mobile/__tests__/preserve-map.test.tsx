@@ -173,6 +173,7 @@ test('panel movement and content measurement preserve the native map and browsin
     expect(screen.queryByRole('button', { name: 'Choose GIS layers' })).not.toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Show all map information' }));
     expect(screen.getByRole('button', { name: 'Choose GIS layers' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Report an issue' })).not.toBeOnTheScreen();
     expect(screen.getByTestId('preserve-map')).toBe(map);
     expect(mockFitBounds).toHaveBeenCalledTimes(count);
     expect(mockEaseTo).toHaveBeenCalledTimes(cameraCalls);

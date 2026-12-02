@@ -514,14 +514,20 @@ export function ReportScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={[styles.header, { backgroundColor: theme.background }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Back to ${backLabel}`}
-          onPress={back}
-          style={styles.back}
-        >
-          <Text style={styles.backText}>‹ {backLabel}</Text>
-        </Pressable>
+        {/* Report is a tab (J6-72): the tab bar leaves it, so only in-flow steps get a back link.
+            The empty row keeps the large title in place, like a native tab root. */}
+        {backLabel === 'Map' ? (
+          <View style={styles.back} />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Back to ${backLabel}`}
+            onPress={back}
+            style={styles.back}
+          >
+            <Text style={styles.backText}>‹ {backLabel}</Text>
+          </Pressable>
+        )}
         <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
           {title}
         </Text>

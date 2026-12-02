@@ -304,7 +304,7 @@ test('repeated 2D/3D transitions retain hidden layers, basemap and camera withou
   }
 });
 
-test('3D transitions retain reporting and off-trail controls and restore the 2D compass', async () => {
+test('3D transitions retain the GIS and off-trail controls and restore the 2D compass', async () => {
   const gis = jest.spyOn(PublicGis, 'usePublicGis').mockReturnValue({
     status: 'ready',
     snapshot: snapshot(),
@@ -348,13 +348,14 @@ test('3D transitions retain reporting and off-trail controls and restore the 2D 
     await userEvent.setup().press(screen.getByRole('radio', { name: 'Use 3D terrain map' }));
     await ready();
     expect(heading).toHaveBeenLastCalledWith(false);
-    expect(screen.getByRole('button', { name: 'Report an issue' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Choose GIS layers' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Report an issue' })).not.toBeOnTheScreen();
     expect(screen.getByTestId('off-trail-status')).toBeOnTheScreen();
     expect(screen.getByTestId('off-trail-warning')).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('radio', { name: 'Use 2D map' }));
     expect(heading).toHaveBeenLastCalledWith(true);
     expect(compass()).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Report an issue' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Choose GIS layers' })).toBeEnabled();
   } finally {
     gis.mockRestore();
     location.mockRestore();

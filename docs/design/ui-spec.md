@@ -24,12 +24,12 @@ The [J6-31 mobile form](../development/mobile-reporting.md) implements the
 route-first reporting frames for the approved custom-only development scope.
 
 J6-72 exposes this same form through the Report bottom tab on Android and iOS,
-between Map and Explore. The map shortcut opens the same draft. Tab changes keep
+between Map and Explore. Open the form from the Report tab. Tab changes keep
 entered content and submission state, and permission prompts remain action-based.
 Recipients are explicit/removable; denial preserves details, review precedes
 submission, and accepted storage is distinguished from email delivery. The owner
-selected measured taps instead of claiming the older three-tap target. Android
-verification is deferred; current native evidence uses iOS 26.3.
+selected measured taps instead of claiming the older three-tap target. See the
+[reporting verification](../development/mobile-reporting.md) for iOS and Android.
 
 | Surface / Figma frame | Implementation behavior |
 | --- | --- |
@@ -154,8 +154,9 @@ and [acceptance paths](user-flows.md#public-layer-selection-acceptance-j6-19).
 
 ## Collapsible map panel (J6-73)
 
-The existing map dock retains its content, white surface, 20-point upper corners
-and 18-point horizontal padding from the active-navigation Figma frame (17:26).
+The map panel inherits the white surface, 20-point upper corners and 18-point
+horizontal padding from the active-navigation Figma frame (17:26). The panel
+contains map information and actions. Reporting opens from the Report tab (J6-72).
 The November 28 owner request adds an Apple Maps-style vertical interaction;
 the owner explicitly excluded a search bar or additional panel content.
 

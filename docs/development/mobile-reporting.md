@@ -24,14 +24,36 @@ Missing-GPS controls, development labels and storage/email wording implement the
 approved contract; My Reports is J6-42.
 
 J6-72 moves the existing route-first flow into a Report tab between Map and Explore.
-The map button stays as a shortcut to the same route. One root draft provider
-retains category, photos, recipients, notes and submission state while tabs change.
+The Report tab is the entry point for the form. One root draft provider retains
+category, photos, recipients, notes and submission state while tabs change.
 Opening the tab requests no camera or location permission. Those actions remain
 explicit buttons in the form. My Reports remains separate work under J6-42.
 
-The owner confirmed route-first Figma and **actual tap measurement**, counting
-permission/camera interactions separately. Start at the **Report** tab or the map shortcut;
-end at **Submit report**. The one-photo/custom-recipient path has eight app taps:
+Because Report is a tab, its header shows no “‹ Map” link (removed November 30,
+2026): the tab bar leaves the tab. Only in-flow steps show a back link (“‹ Categories”,
+“‹ Details”, “‹ Recipients”, “‹ Review”), and an empty 44 pt row keeps the large title
+in the same place on every step. The accepted and error screens keep their explicit
+**Back to Map** buttons, which also finish or keep the draft.
+
+Verified November 30, 2026 with the hosted API's development categories (nothing
+submitted). On the iOS 26.3 simulator (EAS development build `3e079f0e`), see the
+[Report tab root](../images/ios-j6-72-report-tab-root.png) and
+[details step](../images/ios-j6-72-report-details.png). On the Android 16 / API 36
+emulator (`Cascade_API_36`, a local `expo run:android` debug build of this branch),
+see the [Report tab root](../images/android-j6-72-report-tab-root.png) and
+[details step](../images/android-j6-72-report-details.png). Both show no Map link on
+the tab root and “‹ Categories” on the details step. Development clients built
+before `expo-network` was added crash on current `main` with
+`Cannot find native module 'ExpoNetwork'`.
+
+The updated Map panel was verified on [iOS 26.3](../images/ios-j6-72-map-panel.png) and
+[Android 16](../images/android-j6-72-map-panel.png). The Report screen opened
+on both simulators and showed the saved-draft protection for a different API
+server. No draft was discarded or submitted.
+
+The owner confirmed route-first Figma and **actual tap measurement**. Count app
+taps from the **Report** tab through **Submit report**. The one-photo/custom-recipient
+path has eight app taps:
 entry, category, Add photo, source choice, Choose recipients, Add recipient,
 Review report, Submit report. Native library selection adds one interaction;
 camera shutter/confirmation and permission dialogs are counted separately.
