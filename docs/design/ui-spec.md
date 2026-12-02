@@ -152,6 +152,13 @@ exact visual alignment remains unverified because the live Figma frame could
 not be retrieved for this implementation. See [verification and screenshots](../development/layer-selection.md)
 and [acceptance paths](user-flows.md#public-layer-selection-acceptance-j6-19).
 
+### Map entry point (J6-80)
+
+In both 2D and 3D, the stacked-layers button at the top right beside the compact
+map header opens the chooser. Its accessibility label is “Choose GIS layers.”
+It remains available while the map or catalog loads and when the bottom map
+panel is collapsed. [J6-80](https://gatech-team-f1s41wh9.atlassian.net/browse/J6-80)
+
 ## Collapsible map panel (J6-73)
 
 The map panel inherits the white surface, 20-point upper corners and 18-point
