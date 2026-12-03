@@ -54,6 +54,11 @@ const INITIAL_ZOOM = 15;
 const LOCATION_ZOOM = 15.5;
 const MIN_ZOOM = 2;
 const MAX_ZOOM = 19;
+const FIELD_CONTEXT: ['==', ['get', 'feature_kind'], 'field_context'] = [
+  '==',
+  ['get', 'feature_kind'],
+  'field_context',
+];
 const EMPTY_GIS: GisSnapshot['collection'] = { type: 'FeatureCollection', features: [] };
 
 export default function PreserveMap() {
@@ -398,6 +403,15 @@ export default function PreserveMap() {
               paint={{ 'fill-color': '#9b9b94', 'fill-opacity': 0.65 }}
             />
             <Layer
+              {...gisLayerProps('gis-field-fill')}
+              type="fill"
+              filter={['all', FIELD_CONTEXT, ['==', ['geometry-type'], 'Polygon']]}
+              paint={{
+                'fill-color': ['get', 'color'],
+                'fill-opacity': ['get', 'opacity'],
+              }}
+            />
+            <Layer
               {...gisLayerProps('gis-buildings')}
               type="fill"
               filter={[
@@ -437,6 +451,13 @@ export default function PreserveMap() {
                 ],
               ]}
               paint={{ 'line-color': '#7442b5', 'line-width': 2, 'line-dasharray': [3, 2] }}
+            />
+            <Layer
+              {...gisLayerProps('gis-field-lines')}
+              type="line"
+              filter={['all', FIELD_CONTEXT, ['!=', ['geometry-type'], 'Point']]}
+              layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              paint={{ 'line-color': ['get', 'color'], 'line-width': 2 }}
             />
             <Layer
               {...gisLayerProps('gis-signal-samples')}
@@ -502,12 +523,24 @@ export default function PreserveMap() {
               }}
             />
             <Layer
+              {...gisLayerProps('gis-field-points')}
+              type="circle"
+              filter={['all', FIELD_CONTEXT, ['==', ['geometry-type'], 'Point']]}
+              paint={{
+                'circle-color': ['get', 'color'],
+                'circle-radius': 6,
+                'circle-stroke-color': '#fff',
+                'circle-stroke-width': 2,
+              }}
+            />
+            <Layer
               {...gisLayerProps('gis-landmarks')}
               type="circle"
               filter={[
                 'all',
                 ['==', ['geometry-type'], 'Point'],
                 ['!=', ['get', 'feature_kind'], 'signal_observation'],
+                ['!', FIELD_CONTEXT],
                 ['!', markers.filter],
               ]}
               paint={{
@@ -577,6 +610,24 @@ export default function PreserveMap() {
               paint={{ 'text-color': '#242424', 'text-halo-color': '#fff', 'text-halo-width': 2 }}
             />
             <Layer
+              {...gisLayerProps('gis-field-labels')}
+              type="symbol"
+              filter={['all', FIELD_CONTEXT, ['!=', ['get', 'map_label'], '']]}
+              layout={{
+                'text-field': ['get', 'map_label'],
+                'text-font': ['Noto Sans Regular'],
+                'text-size': 13,
+                'text-offset': [
+                  'case',
+                  ['==', ['geometry-type'], 'Point'],
+                  ['literal', [0, 1.2]],
+                  ['literal', [0, 0]],
+                ],
+                'text-max-width': 12,
+              }}
+              paint={{ 'text-color': '#232c36', 'text-halo-color': '#fff', 'text-halo-width': 2 }}
+            />
+            <Layer
               {...gisLayerProps('gis-landmark-names')}
               type="symbol"
               minzoom={16}
@@ -584,6 +635,7 @@ export default function PreserveMap() {
                 'all',
                 ['==', ['geometry-type'], 'Point'],
                 ['!=', ['get', 'feature_kind'], 'signal_observation'],
+                ['!', FIELD_CONTEXT],
                 ['==', ['typeof', ['get', 'name']], 'string'],
               ]}
               layout={{
@@ -984,7 +1036,8 @@ export default function PreserveMap() {
                   snapshot.collection.features.some(
                     (f) =>
                       f.geometry.type.includes('Point') &&
-                      f.properties.feature_kind !== 'signal_observation',
+                      f.properties.feature_kind !== 'signal_observation' &&
+                      f.properties.feature_kind !== 'field_context',
                   )
                     ? 'Blue landmarks / gray annotations'
                     : null,
@@ -1016,6 +1069,13 @@ export default function PreserveMap() {
                   All GIS layers are hidden. Basemap browsing remains available.
                 </Text>
               )}
+              {snapshot.layers
+                .filter((layer) => layer.layerType === 'field_context')
+                .map((layer) => (
+                  <Text key={layer.layerId} style={styles.note}>
+                    {layer.name}
+                  </Text>
+                ))}
               {trails && <TrailLegend entries={trails.legend} />}
               {hasSignal(snapshot) && <SignalLegend />}
             </>

@@ -71,7 +71,10 @@ export function featureDetails(snapshot: GisSnapshot, id: string): FeatureDetail
   if (!feature) return;
   const layer = snapshot.featureLayers.get(id);
   const properties = feature.properties;
-  const type = layer?.layerType ?? feature.geometry.type;
+  const type =
+    layer?.layerType === 'field_context'
+      ? 'Field reference'
+      : (layer?.layerType ?? feature.geometry.type);
   const fields = [{ label: 'Type', value: featureText(type, 120) }];
   const attributes: [string, unknown][] = [
     ['Layer', layer?.name],
