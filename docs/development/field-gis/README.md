@@ -1,6 +1,8 @@
 # Field GIS overlays
 
-Field overlays are optional 2D layers in **Choose GIS Layers**. Each has an
+The City of Atlanta Parks polygon supplies the existing Preserve boundary layer.
+See the [boundary source and verification](atlanta-park-boundary.md). Field overlays
+are optional 2D layers in **Choose GIS Layers**. Each has an
 independent switch and source attribution. The feature sheet shows its source
 and relevant attributes. Initial map framing follows the existing preserve
 datasets so regional overlays remain usable without moving the camera away
@@ -18,7 +20,9 @@ pnpm --dir backend db:import:field atlanta-park-boundary
 The slug maps to a WGS84 GeoJSON file in `data/field-gis/`. This explicit command
 validates geometry and display fields, then atomically replaces only the
 named layer and its features. Repeat the command to apply an updated extract.
-The existing source-map import manages the project-supplied layers separately.
+The example refreshes the existing `cascade-map-boundary` layer with the City
+polygon. The selected source-map import also refreshes that boundary along with
+the project-supplied layers. Other field snapshots each have a separate layer ID.
 
 The existing mobile GIS snapshot cache stores these public vectors after a
 successful refresh. Offline basemap coverage depends on the selected basemap.

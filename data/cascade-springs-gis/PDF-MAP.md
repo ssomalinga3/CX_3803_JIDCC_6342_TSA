@@ -23,11 +23,12 @@ pnpm --dir backend db:import:pdf
 pnpm --dir backend db:import:boundary
 ```
 
-`db:import:source` replaces the seven selected layers together: 36 supplied trail
-segments and 33 context/landmark features. `db:import:pdf` replaces only the six
-PDF/reconciled layers, preserving trails. The legacy `db:import:boundary` validates
-its archived input and selects the same six PDF layers. None can restore the
-hand-drawn boundary or duplicate waterfall. All three use advisory lock
+`db:import:source` replaces the selected layers, including 36 supplied trail
+segments, one City park boundary and 32 PDF context and landmark features.
+`db:import:pdf` replaces the boundary and five PDF context layers. The legacy
+`db:import:boundary` validates its archived input and selects those same layers.
+The archived PDF boundary remains in the reviewed source extraction for
+reproducibility. All three import commands use advisory lock
 **(6342, 2)**, shared with the trail-only importer. Only these owned layer IDs are
 replaced; synthetic fixtures, unrelated layers and the original source files stay
 intact. Runtime validation precedes replacement; PostGIS topology checks and ID
@@ -40,17 +41,17 @@ loopback database and replays all selected/legacy commands.
 
 ## Layer and identity handoff
 
-| Layer ID                    | Kind         | Geometry   |            Features |
-| --------------------------- | ------------ | ---------- | ------------------: |
-| `cascade-map-trails`        | trail        | LineString | 36 (unchanged PR 2) |
-| `cascade-map-boundary`      | boundary     | Polygon    |                   1 |
-| `cascade-map-water`         | water        | Polygon    |                   2 |
-| `cascade-map-natural-areas` | natural_area | Polygon    |                   2 |
-| `cascade-map-roads`         | road         | Polygon    |                   3 |
-| `cascade-map-buildings`     | building     | Polygon    |                   3 |
-| `cascade-map-landmarks`     | landmark     | Point      |                  22 |
+| Layer ID                    | Kind         | Geometry     |            Features |
+| --------------------------- | ------------ | ------------ | ------------------: |
+| `cascade-map-trails`        | trail        | LineString   | 36 (unchanged PR 2) |
+| `cascade-map-boundary`      | boundary     | MultiPolygon |      1 (City Parks) |
+| `cascade-map-water`         | water        | Polygon      |                   2 |
+| `cascade-map-natural-areas` | natural_area | Polygon      |                   2 |
+| `cascade-map-roads`         | road         | Polygon      |                   3 |
+| `cascade-map-buildings`     | building     | Polygon      |                   3 |
+| `cascade-map-landmarks`     | landmark     | Point        |                  22 |
 
-These are connected extracted polygons after union, not counts of source GIS
+The boundary now comes from the [City Parks inventory](../../docs/development/field-gis/atlanta-park-boundary.md). The PDF context counts represent connected extracted polygons after union, not counts of source GIS
 objects or paint commands. Water polygons retain the reviewed South Utoy Creek and Turkeyfoot Creek names.
 Roads are **footprints**, not inferred centerlines.
 Buildings are retained according to their PDF content group, without inferring

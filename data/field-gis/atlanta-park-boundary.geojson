@@ -1,7 +1,7 @@
 {
   "type": "FeatureCollection",
   "layer": {
-    "name": "City park boundary",
+    "name": "Cascade Springs preserve boundary",
     "description": "City of Atlanta Parks inventory outline for Cascade Springs. Use it as a planning reference for the park edge.",
     "source": "City of Atlanta Parks GIS · https://gis.atlantaga.gov/dpcd/rest/services/OpenDataService1/MapServer/26 · accessed 2026-12-02",
     "geometryType": "MultiPolygon"

@@ -1,7 +1,7 @@
 import type { FeatureCollection } from '../modules/gis/types.js';
 import { importPdfMap, pdfMapLayers, readPdfMap } from './pdf-map.js';
 
-// Retain legacy validation for archived inputs; publication always selects the PDF.
+// Retain legacy validation for archived inputs; publication selects the City boundary.
 export const boundaryMapLayers = pdfMapLayers.filter((layer) => layer.layerType === 'boundary');
 
 /** Validate the dataset-specific ingestion contract before opening a transaction. */
@@ -57,7 +57,7 @@ export function validateBoundaryMap(value: unknown): FeatureCollection {
   return collection;
 }
 
-/** Legacy entry point selects all PDF context layers; it cannot restore the guessed boundary. */
+/** Legacy entry point selects the City boundary and current PDF context layers. */
 export async function importBoundaryMap(connectionString: string, value: unknown): Promise<void> {
   validateBoundaryMap(value);
   await importPdfMap(connectionString, readPdfMap());
