@@ -1,0 +1,251 @@
+{
+  "type": "FeatureCollection",
+  "layer": {
+    "name": "Utoy Creek water-quality stations",
+    "description": "USGS Water Quality Portal station locations on the Utoy Creek system. These locations index historical records.",
+    "source": "USGS via EPA Water Quality Portal · https://waterqualitydata.epa.gov/ · accessed 2026-12-03",
+    "geometryType": "Point"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "USGS-02336654",
+      "geometry": { "type": "Point", "coordinates": [-84.4554848, 33.7337185] },
+      "properties": {
+        "name": "NORTH FORK UTOY CR AT BEECHER RD, AT ATLANTA, GA",
+        "description": "Water Quality Portal station USGS-02336654 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336654"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336658",
+      "geometry": { "type": "Point", "coordinates": [-84.4791111, 33.7390556] },
+      "properties": {
+        "name": "NORTH UTOY CREEK AT PEYTON ROAD, NEAR ATLANTA, GA",
+        "description": "Water Quality Portal station USGS-02336658 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336658"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336664",
+      "geometry": { "type": "Point", "coordinates": [-84.4896529, 33.7456628] },
+      "properties": {
+        "name": "NORTH UTOY CREEK AT LYNHURST DR, NEAR ATLANTA, GA",
+        "description": "Water Quality Portal station USGS-02336664 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336664"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336668",
+      "geometry": { "type": "Point", "coordinates": [-84.4971532, 33.7448296] },
+      "properties": {
+        "name": "NORTH UTOY CREEK AT BROWNLEE RD, NEAR ATLANTA, GA",
+        "description": "Water Quality Portal station USGS-02336668 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336668"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336675",
+      "geometry": { "type": "Point", "coordinates": [-84.5057644, 33.7392742] },
+      "properties": {
+        "name": "N UTOY CR AT BENJAMIN MAYS DR, NR ATLANTA GA",
+        "description": "Water Quality Portal station USGS-02336675 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336675"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336680",
+      "geometry": { "type": "Point", "coordinates": [-84.5107644, 33.7287189] },
+      "properties": {
+        "name": "NORTH UTOY CREEK AT FAIRBURN RD, NEAR BEN HILL, GA",
+        "description": "Water Quality Portal station USGS-02336680 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336680"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336685",
+      "geometry": { "type": "Point", "coordinates": [-84.4471508, 33.701497] },
+      "properties": {
+        "name": "SOUTH UTOY CREEK AT STANTON RD, AT EAST POINT, GA",
+        "description": "Water Quality Portal station USGS-02336685 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336685"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336690",
+      "geometry": { "type": "Point", "coordinates": [-84.4490953, 33.7026081] },
+      "properties": {
+        "name": "S UTOY C TRB 2 AT FORT VALLEY DR, AT EAST POINT,GA",
+        "description": "Water Quality Portal station USGS-02336690 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336690"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336697",
+      "geometry": { "type": "Point", "coordinates": [-84.4590956, 33.6976083] },
+      "properties": {
+        "name": "S UTOY C TRB AT WOODBERRY AVE, AT EAST POINT, GA",
+        "description": "Water Quality Portal station USGS-02336697 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336697"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336698",
+      "geometry": { "type": "Point", "coordinates": [-84.4571511, 33.6995527] },
+      "properties": {
+        "name": "SOUTH UTOY CREEK AT DELOWE DR, NEAR EAST POINT, GA",
+        "description": "Water Quality Portal station USGS-02336698 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336698"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336700",
+      "geometry": { "type": "Point", "coordinates": [-84.4679847, 33.6903863] },
+      "properties": {
+        "name": "S UTOY CR TRIB AT HEADLAND DR AT EAST POINT, GA.",
+        "description": "Water Quality Portal station USGS-02336700 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336700"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336702",
+      "geometry": { "type": "Point", "coordinates": [-84.4699294, 33.7023305] },
+      "properties": {
+        "name": "S UTOY CREEK AT CAMPBELLTON RD, NR EAST POINT, GA",
+        "description": "Water Quality Portal station USGS-02336702 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336702"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-023367025",
+      "geometry": { "type": "Point", "coordinates": [-84.4672222, 33.7102778] },
+      "properties": {
+        "name": "S UTOY CR TRIB AT LAURELWOOD DR, NR ATLANTA, GA",
+        "description": "Water Quality Portal station USGS-023367025 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "023367025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336703",
+      "geometry": { "type": "Point", "coordinates": [-84.474374, 33.7078859] },
+      "properties": {
+        "name": "S UTOY CREEK AT DODSON DR, NEAR EAST POINT, GA",
+        "description": "Water Quality Portal station USGS-02336703 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336703"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336704",
+      "geometry": { "type": "Point", "coordinates": [-84.483819, 33.7173302] },
+      "properties": {
+        "name": "S UTOY CREEK AT HARBIN ROAD, NEAR BEN HILL, GA",
+        "description": "Water Quality Portal station USGS-02336704 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336704"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336705",
+      "geometry": { "type": "Point", "coordinates": [-84.486319, 33.7159413] },
+      "properties": {
+        "name": "SOUTH UTOY CREEK AT ADAMS DRIVE, AT ATLANTA, GA",
+        "description": "Water Quality Portal station USGS-02336705 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336705"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336706",
+      "geometry": { "type": "Point", "coordinates": [-84.4904858, 33.7151081] },
+      "properties": {
+        "name": "SOUTH UTOY CREEK AT CHILDRESS DR, NR BEN HILL, GA",
+        "description": "Water Quality Portal station USGS-02336706 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336706"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336708",
+      "geometry": { "type": "Point", "coordinates": [-84.5035419, 33.7231635] },
+      "properties": {
+        "name": "S UTOY CREEK AT CASCADE ROAD, NEAR BEN HILL, GA",
+        "description": "Water Quality Portal station USGS-02336708 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336708"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336710",
+      "geometry": { "type": "Point", "coordinates": [-84.5104866, 33.7278856] },
+      "properties": {
+        "name": "S UTOY CREEK AT FAIRBURN ROAD, NEAR BEN HILL, GA",
+        "description": "Water Quality Portal station USGS-02336710 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336710"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "USGS-02336712",
+      "geometry": { "type": "Point", "coordinates": [-84.5130556, 33.7080556] },
+      "properties": {
+        "name": "UTOY CREEK TRIB AT MELVIN DRIVE, NEAR ATLANTA, GA",
+        "description": "Water Quality Portal station USGS-02336712 (Stream). Search this ID for historical records. A station can be inactive.",
+        "color": "#a63773",
+        "opacity": 0.15,
+        "map_label": "02336712"
+      }
+    }
+  ]
+}
