@@ -169,3 +169,11 @@ source and keeps its download controls. Online health probes do not gate that
 cached path. Session-only basemap choices reset to Standard after restart; choose
 the configured offline map explicitly when using its saved pack. No new provider
 is opted into offline bulk downloads, and no server cache/proxy is introduced.
+
+### Optional field overlays
+
+Source-attributed field overlays use the existing public GIS catalog and saved
+snapshot. Their full coverage stays available in the layer chooser while the
+initial map fit continues to use the preserve's base GIS. See the
+[field GIS import guide](development/field-gis/README.md) for the local import
+command and per-source verification.

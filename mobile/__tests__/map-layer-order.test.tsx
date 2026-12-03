@@ -72,6 +72,8 @@ test('ground fills cannot cover trails/markers and labels stay above geometry', 
     'gis-roads',
     'gis-buildings',
     'gis-boundary-outline',
+    'gis-field-fill',
+    'gis-field-lines',
     'gis-signal-samples',
   ]) {
     expect(ids.indexOf(lower)).toBeLessThan(ids.indexOf('gis-trail-casing'));

@@ -195,11 +195,13 @@ export function LayerSelectionScreen() {
                   />
                 </View>
                 <Text style={[styles.description, { color: theme.textSecondary }]}>
-                  {Object.hasOwn(descriptions, layer.layerType)
-                    ? descriptions[layer.layerType]
-                    : 'Features available in this layer.'}
+                  {layer.layerType === 'field_context'
+                    ? featureText(layer.description, 500)
+                    : Object.hasOwn(descriptions, layer.layerType)
+                      ? descriptions[layer.layerType]
+                      : 'Features available in this layer.'}
                 </Text>
-                {layer.layerType === 'terrain' && (
+                {(layer.layerType === 'terrain' || layer.layerType === 'field_context') && (
                   <Text style={[styles.description, { color: theme.textSecondary }]}>
                     {featureText(layer.source, 300)}
                   </Text>

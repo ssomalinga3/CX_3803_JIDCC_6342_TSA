@@ -2,6 +2,7 @@ import { collection, layer } from './fixtures/gis';
 
 import {
   apiBaseUrl,
+  assembleGisSnapshot,
   collectionBounds,
   featureUrl,
   loadPublicGis,
@@ -140,4 +141,24 @@ test('a failed layer response rejects the whole snapshot instead of presenting p
   await expect(
     loadPublicGis('https://api.example/api/v1', new AbortController().signal),
   ).rejects.toThrow('GIS request failed');
+});
+
+test('retains optional field coverage without changing the preserve fit bounds', () => {
+  const field = { ...layer, layerId: 'cascade-field-context', layerType: 'field_context' };
+  const extended = parseCollection({
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        id: 'station',
+        properties: { name: 'Station', feature_kind: 'field_context' },
+        geometry: { type: 'Point', coordinates: [-84.55, 33.77] },
+      },
+    ],
+  });
+
+  const snapshot = assembleGisSnapshot([layer, field], [collection, extended]);
+  expect(snapshot.bounds).toEqual(collectionBounds(collection));
+  expect(snapshot.collection.features).toHaveLength(2);
+  expect(snapshot.featureLayers.get('cascade-field-context/station')).toBe(field);
 });

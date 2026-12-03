@@ -1,0 +1,60 @@
+import { parseFieldGis } from '../src/db/field-gis.js';
+
+const layer = {
+  name: 'City park boundaries',
+  description: 'City planning reference.',
+  source: 'City of Atlanta Parks GIS',
+  geometryType: 'Point',
+};
+
+function snapshot() {
+  return {
+    type: 'FeatureCollection',
+    layer: { ...layer },
+    features: [
+      {
+        type: 'Feature',
+        id: 'park',
+        geometry: { type: 'Point', coordinates: [-84.48, 33.72] },
+        properties: {
+          name: 'Park',
+          description: 'Test feature.',
+          color: '#123456',
+          opacity: 0.3,
+          map_label: '',
+          owner: 'Private data to discard',
+        },
+      },
+    ],
+  };
+}
+
+test('namespaces public field GIS IDs and preserves only reviewed display fields', () => {
+  const parsed = parseFieldGis('atlanta-parks', snapshot());
+  expect(parsed.layer).toMatchObject({
+    layerId: 'cascade-field-atlanta-parks',
+    layerType: 'field_context',
+  });
+  expect(parsed.collection.features[0]).toMatchObject({
+    id: 'cascade-field-atlanta-parks/park',
+    properties: { name: 'Park', feature_kind: 'field_context' },
+  });
+  expect(parsed.collection.features[0]?.properties).not.toHaveProperty('owner');
+});
+
+test('rejects a mismatched or invalid geometry, invalid paint and empty input', () => {
+  const outside = snapshot();
+  outside.features[0]!.geometry.coordinates = [33.72, -84.48];
+  const wrongType = snapshot();
+  wrongType.layer.geometryType = 'MultiPolygon';
+  const invalidPaint = snapshot();
+  invalidPaint.features[0]!.properties.color = 'red';
+  expect(() => parseFieldGis('parks', outside)).toThrow('Invalid field GIS feature');
+  expect(() => parseFieldGis('parks', wrongType)).toThrow('Invalid field GIS feature');
+  expect(() => parseFieldGis('parks', invalidPaint)).toThrow(
+    'Invalid field GIS feature properties',
+  );
+  expect(() => parseFieldGis('parks', { ...snapshot(), features: [] })).toThrow(
+    'Invalid field GIS collection',
+  );
+});

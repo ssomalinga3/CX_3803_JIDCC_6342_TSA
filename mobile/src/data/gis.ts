@@ -210,7 +210,13 @@ export function assembleGisSnapshot(
     layers,
     collection,
     featureLayers,
-    bounds: collectionBounds(collection),
+    bounds: collectionBounds({
+      type: 'FeatureCollection',
+      // Optional regional context must not zoom the initial preserve camera out.
+      features: collection.features.filter(
+        ({ id }) => featureLayers.get(id)?.layerType !== 'field_context',
+      ),
+    }),
     isDemo:
       layers.some((layer) => layer.isDemo) ||
       collection.features.some((feature) => feature.properties.isDemo === true),
