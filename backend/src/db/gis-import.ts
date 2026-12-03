@@ -46,36 +46,42 @@ export async function replaceLayers(
       featureIds.add(feature.id);
     }
   }
-  await withDatabase(connectionString, (db) =>
-    db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(6342, ${lockKey})`);
-      for (const id of retiredLayerIds) {
-        await tx.execute(sql`DELETE FROM gis_feature WHERE layer_id = ${id}`);
-        await tx.execute(sql`DELETE FROM gis_layer WHERE layer_id = ${id}`);
-      }
-      for (const { layer, collection } of replacements) {
-        const metadata = {
-          layerId: layer.layerId,
-          name: layer.name,
-          layerType: layer.layerType,
-          description: layer.description,
-          pillar: layer.pillar ?? null,
-          source: layer.source,
-          isDemo: layer.isDemo ?? false,
-          isPublic: true,
-        };
-        await tx
-          .insert(gisLayer)
-          .values(metadata)
-          .onConflictDoUpdate({ target: gisLayer.layerId, set: metadata });
-        await tx.execute(sql`DELETE FROM gis_feature WHERE layer_id = ${layer.layerId}`);
-        for (const feature of collection.features) {
+  await withDatabase(
+    connectionString,
+    (db) =>
+      db.transaction(async (tx) => {
+        await tx.execute(sql`SET LOCAL lock_timeout = '25s'`);
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(6342, ${lockKey})`);
+        for (const id of retiredLayerIds) {
+          await tx.execute(sql`DELETE FROM gis_feature WHERE layer_id = ${id}`);
+          await tx.execute(sql`DELETE FROM gis_layer WHERE layer_id = ${id}`);
+        }
+        for (const { layer, collection } of replacements) {
+          const metadata = {
+            layerId: layer.layerId,
+            name: layer.name,
+            layerType: layer.layerType,
+            description: layer.description,
+            pillar: layer.pillar ?? null,
+            source: layer.source,
+            isDemo: layer.isDemo ?? false,
+            isPublic: true,
+          };
+          await tx
+            .insert(gisLayer)
+            .values(metadata)
+            .onConflictDoUpdate({ target: gisLayer.layerId, set: metadata });
+          await tx.execute(sql`DELETE FROM gis_feature WHERE layer_id = ${layer.layerId}`);
+          // Keep the shared import lock across a single insert per layer.
           await tx.execute(sql`
           INSERT INTO gis_feature (feature_id, layer_id, geometry, properties)
-          VALUES (${feature.id}, ${layer.layerId}, ST_SetSRID(ST_GeomFromGeoJSON(${JSON.stringify(feature.geometry)}), 4326), ${JSON.stringify(feature.properties)}::jsonb)
+          SELECT feature.id, ${layer.layerId},
+                 ST_SetSRID(ST_GeomFromGeoJSON(feature.geometry), 4326), feature.properties
+          FROM jsonb_to_recordset(${JSON.stringify(collection.features)}::jsonb)
+               AS feature(id text, geometry jsonb, properties jsonb)
         `);
         }
-      }
-    }),
+      }),
+    { queryTimeoutMs: 30_000 },
   );
 }

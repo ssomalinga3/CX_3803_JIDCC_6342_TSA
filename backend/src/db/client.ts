@@ -5,11 +5,12 @@ import { Client } from 'pg';
 export async function withDatabase<T>(
   connectionString: string,
   operation: (db: NodePgDatabase) => Promise<T>,
+  { queryTimeoutMs = 3_000 }: { queryTimeoutMs?: number } = {},
 ): Promise<T> {
   const client = new Client({
     connectionString,
     connectionTimeoutMillis: 3000,
-    query_timeout: 3000,
+    query_timeout: queryTimeoutMs,
   });
   try {
     await client.connect();
