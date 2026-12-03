@@ -1,0 +1,2261 @@
+{
+  "type": "FeatureCollection",
+  "layer": {
+    "name": "Tree canopy change 2018–2023",
+    "description": "Atlanta canopy study grid. Green shows a gain, rust shows a loss, and gray shows less than 0.5 percentage points of change.",
+    "source": "City of Atlanta / Georgia Tech Urban Tree Canopy Study · https://services2.arcgis.com/I9cUOJUZvdGAJncI/arcgis/rest/services/Canopy_Data_2023_WFL1/FeatureServer/7 · accessed 2026-12-03",
+    "geometryType": "MultiPolygon"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "3369",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4883228, 33.7122876],
+              [-84.4883177, 33.7109135],
+              [-84.4866735, 33.7109177],
+              [-84.4866786, 33.7122918],
+              [-84.4883228, 33.7122876]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -13.6 percentage points",
+        "description": "2018 canopy 67.1% · 2023 canopy 53.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-13.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3370",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4866786, 33.7122918],
+              [-84.4866735, 33.7109177],
+              [-84.4850292, 33.710922],
+              [-84.4850343, 33.7122961],
+              [-84.4866786, 33.7122918]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +2.6 percentage points",
+        "description": "2018 canopy 90.0% · 2023 canopy 92.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+2.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3371",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850343, 33.7122961],
+              [-84.4850292, 33.710922],
+              [-84.483385, 33.7109262],
+              [-84.4833901, 33.7123003],
+              [-84.4850343, 33.7122961]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -0.0 percentage points",
+        "description": "2018 canopy 89.0% · 2023 canopy 89.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#68756a",
+        "opacity": 0.25,
+        "map_label": "-0.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3372",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4833901, 33.7123003],
+              [-84.483385, 33.7109262],
+              [-84.4817408, 33.7109304],
+              [-84.4817458, 33.7123045],
+              [-84.4833901, 33.7123003]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -10.2 percentage points",
+        "description": "2018 canopy 67.2% · 2023 canopy 57.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-10.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3373",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4817458, 33.7123045],
+              [-84.4817408, 33.7109304],
+              [-84.4800966, 33.7109346],
+              [-84.4801016, 33.7123087],
+              [-84.4817458, 33.7123045]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -4.4 percentage points",
+        "description": "2018 canopy 66.6% · 2023 canopy 62.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-4.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3374",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801016, 33.7123087],
+              [-84.4800966, 33.7109346],
+              [-84.4784524, 33.7109388],
+              [-84.4784573, 33.7123129],
+              [-84.4801016, 33.7123087]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +1.5 percentage points",
+        "description": "2018 canopy 80.4% · 2023 canopy 81.9%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+1.5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3375",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784573, 33.7123129],
+              [-84.4784524, 33.7109388],
+              [-84.4768082, 33.7109429],
+              [-84.4768131, 33.712317],
+              [-84.4784573, 33.7123129]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -2.4 percentage points",
+        "description": "2018 canopy 77.9% · 2023 canopy 75.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-2.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3376",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4768131, 33.712317],
+              [-84.4768082, 33.7109429],
+              [-84.4751639, 33.710947],
+              [-84.4751688, 33.7123211],
+              [-84.4768131, 33.712317]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +2.1 percentage points",
+        "description": "2018 canopy 83.7% · 2023 canopy 85.7%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+2.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3377",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4751688, 33.7123211],
+              [-84.4751639, 33.710947],
+              [-84.4735197, 33.7109511],
+              [-84.4735246, 33.7123252],
+              [-84.4751688, 33.7123211]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +3.1 percentage points",
+        "description": "2018 canopy 83.5% · 2023 canopy 86.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+3.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3378",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4735246, 33.7123252],
+              [-84.4735197, 33.7109511],
+              [-84.4718755, 33.7109552],
+              [-84.4718804, 33.7123293],
+              [-84.4735246, 33.7123252]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +7.0 percentage points",
+        "description": "2018 canopy 93.0% · 2023 canopy 100.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+7.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3494",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4883279, 33.7136617],
+              [-84.4883228, 33.7122876],
+              [-84.4866786, 33.7122918],
+              [-84.4866837, 33.713666],
+              [-84.4883279, 33.7136617]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.1 percentage points",
+        "description": "2018 canopy 91.2% · 2023 canopy 95.2%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3495",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4866837, 33.713666],
+              [-84.4866786, 33.7122918],
+              [-84.4850343, 33.7122961],
+              [-84.4850394, 33.7136702],
+              [-84.4866837, 33.713666]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -1.6 percentage points",
+        "description": "2018 canopy 89.0% · 2023 canopy 87.4%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-1.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3496",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850394, 33.7136702],
+              [-84.4850343, 33.7122961],
+              [-84.4833901, 33.7123003],
+              [-84.4833951, 33.7136744],
+              [-84.4850394, 33.7136702]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +0.5 percentage points",
+        "description": "2018 canopy 91.4% · 2023 canopy 91.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#68756a",
+        "opacity": 0.25,
+        "map_label": "+0.5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3497",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4833951, 33.7136744],
+              [-84.4833901, 33.7123003],
+              [-84.4817458, 33.7123045],
+              [-84.4817508, 33.7136786],
+              [-84.4833951, 33.7136744]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -1.2 percentage points",
+        "description": "2018 canopy 89.6% · 2023 canopy 88.4%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-1.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3498",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4817508, 33.7136786],
+              [-84.4817458, 33.7123045],
+              [-84.4801016, 33.7123087],
+              [-84.4801066, 33.7136828],
+              [-84.4817508, 33.7136786]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +5.1 percentage points",
+        "description": "2018 canopy 86.2% · 2023 canopy 91.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+5.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3499",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801066, 33.7136828],
+              [-84.4801016, 33.7123087],
+              [-84.4784573, 33.7123129],
+              [-84.4784623, 33.713687],
+              [-84.4801066, 33.7136828]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +3.7 percentage points",
+        "description": "2018 canopy 91.9% · 2023 canopy 95.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+3.7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3500",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784623, 33.713687],
+              [-84.4784573, 33.7123129],
+              [-84.4768131, 33.712317],
+              [-84.476818, 33.7136911],
+              [-84.4784623, 33.713687]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +6.5 percentage points",
+        "description": "2018 canopy 86.3% · 2023 canopy 92.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+6.5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3501",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.476818, 33.7136911],
+              [-84.4768131, 33.712317],
+              [-84.4751688, 33.7123211],
+              [-84.4751738, 33.7136952],
+              [-84.476818, 33.7136911]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +3.5 percentage points",
+        "description": "2018 canopy 87.6% · 2023 canopy 91.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+3.5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3502",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4751738, 33.7136952],
+              [-84.4751688, 33.7123211],
+              [-84.4735246, 33.7123252],
+              [-84.4735295, 33.7136993],
+              [-84.4751738, 33.7136952]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +1.1 percentage points",
+        "description": "2018 canopy 68.1% · 2023 canopy 69.2%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+1.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3503",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4735295, 33.7136993],
+              [-84.4735246, 33.7123252],
+              [-84.4718804, 33.7123293],
+              [-84.4718852, 33.7137034],
+              [-84.4735295, 33.7136993]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +3.1 percentage points",
+        "description": "2018 canopy 89.4% · 2023 canopy 92.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+3.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3617",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.488333, 33.7150358],
+              [-84.4883279, 33.7136617],
+              [-84.4866837, 33.713666],
+              [-84.4866887, 33.7150401],
+              [-84.488333, 33.7150358]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +0.9 percentage points",
+        "description": "2018 canopy 92.2% · 2023 canopy 93.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+0.9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3618",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4866887, 33.7150401],
+              [-84.4866837, 33.713666],
+              [-84.4850394, 33.7136702],
+              [-84.4850445, 33.7150443],
+              [-84.4866887, 33.7150401]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +6.8 percentage points",
+        "description": "2018 canopy 93.2% · 2023 canopy 100.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+6.8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3619",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850445, 33.7150443],
+              [-84.4850394, 33.7136702],
+              [-84.4833951, 33.7136744],
+              [-84.4834002, 33.7150486],
+              [-84.4850445, 33.7150443]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -4.2 percentage points",
+        "description": "2018 canopy 84.0% · 2023 canopy 79.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-4.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3620",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4834002, 33.7150486],
+              [-84.4833951, 33.7136744],
+              [-84.4817508, 33.7136786],
+              [-84.4817559, 33.7150528],
+              [-84.4834002, 33.7150486]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -2.0 percentage points",
+        "description": "2018 canopy 90.5% · 2023 canopy 88.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-2.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3621",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4817559, 33.7150528],
+              [-84.4817508, 33.7136786],
+              [-84.4801066, 33.7136828],
+              [-84.4801116, 33.7150569],
+              [-84.4817559, 33.7150528]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -0.4 percentage points",
+        "description": "2018 canopy 93.1% · 2023 canopy 92.7%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#68756a",
+        "opacity": 0.25,
+        "map_label": "-0.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3622",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801116, 33.7150569],
+              [-84.4801066, 33.7136828],
+              [-84.4784623, 33.713687],
+              [-84.4784673, 33.7150611],
+              [-84.4801116, 33.7150569]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +7.6 percentage points",
+        "description": "2018 canopy 92.3% · 2023 canopy 99.9%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+7.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3623",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784673, 33.7150611],
+              [-84.4784623, 33.713687],
+              [-84.476818, 33.7136911],
+              [-84.476823, 33.7150652],
+              [-84.4784673, 33.7150611]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.4 percentage points",
+        "description": "2018 canopy 92.3% · 2023 canopy 96.7%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3624",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.476823, 33.7150652],
+              [-84.476818, 33.7136911],
+              [-84.4751738, 33.7136952],
+              [-84.4751787, 33.7150694],
+              [-84.476823, 33.7150652]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +5.2 percentage points",
+        "description": "2018 canopy 93.6% · 2023 canopy 98.9%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+5.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3625",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4751787, 33.7150694],
+              [-84.4751738, 33.7136952],
+              [-84.4735295, 33.7136993],
+              [-84.4735344, 33.7150735],
+              [-84.4751787, 33.7150694]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +2.6 percentage points",
+        "description": "2018 canopy 76.6% · 2023 canopy 79.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+2.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3626",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4735344, 33.7150735],
+              [-84.4735295, 33.7136993],
+              [-84.4718852, 33.7137034],
+              [-84.4718901, 33.7150775],
+              [-84.4735344, 33.7150735]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -7.4 percentage points",
+        "description": "2018 canopy 77.7% · 2023 canopy 70.4%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-7.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3737",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4883382, 33.7164099],
+              [-84.488333, 33.7150358],
+              [-84.4866887, 33.7150401],
+              [-84.4866938, 33.7164142],
+              [-84.4883382, 33.7164099]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.6 percentage points",
+        "description": "2018 canopy 72.8% · 2023 canopy 77.4%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3738",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4866938, 33.7164142],
+              [-84.4866887, 33.7150401],
+              [-84.4850445, 33.7150443],
+              [-84.4850495, 33.7164184],
+              [-84.4866938, 33.7164142]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +1.6 percentage points",
+        "description": "2018 canopy 82.5% · 2023 canopy 84.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+1.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3739",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850495, 33.7164184],
+              [-84.4850445, 33.7150443],
+              [-84.4834002, 33.7150486],
+              [-84.4834052, 33.7164227],
+              [-84.4850495, 33.7164184]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +1.0 percentage points",
+        "description": "2018 canopy 86.6% · 2023 canopy 87.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+1.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3740",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4834052, 33.7164227],
+              [-84.4834002, 33.7150486],
+              [-84.4817559, 33.7150528],
+              [-84.4817609, 33.7164269],
+              [-84.4834052, 33.7164227]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +3.9 percentage points",
+        "description": "2018 canopy 91.2% · 2023 canopy 95.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+3.9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3741",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4817609, 33.7164269],
+              [-84.4817559, 33.7150528],
+              [-84.4801116, 33.7150569],
+              [-84.4801166, 33.7164311],
+              [-84.4817609, 33.7164269]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.6 percentage points",
+        "description": "2018 canopy 93.0% · 2023 canopy 97.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3742",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801166, 33.7164311],
+              [-84.4801116, 33.7150569],
+              [-84.4784673, 33.7150611],
+              [-84.4784722, 33.7164352],
+              [-84.4801166, 33.7164311]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +5.2 percentage points",
+        "description": "2018 canopy 94.8% · 2023 canopy 100.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+5.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3743",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784722, 33.7164352],
+              [-84.4784673, 33.7150611],
+              [-84.476823, 33.7150652],
+              [-84.4768279, 33.7164394],
+              [-84.4784722, 33.7164352]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.8 percentage points",
+        "description": "2018 canopy 94.7% · 2023 canopy 99.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3744",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4768279, 33.7164394],
+              [-84.476823, 33.7150652],
+              [-84.4751787, 33.7150694],
+              [-84.4751836, 33.7164435],
+              [-84.4768279, 33.7164394]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.5 percentage points",
+        "description": "2018 canopy 95.5% · 2023 canopy 100.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3745",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4751836, 33.7164435],
+              [-84.4751787, 33.7150694],
+              [-84.4735344, 33.7150735],
+              [-84.4735393, 33.7164476],
+              [-84.4751836, 33.7164435]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +1.5 percentage points",
+        "description": "2018 canopy 75.8% · 2023 canopy 77.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+1.5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3746",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4735393, 33.7164476],
+              [-84.4735344, 33.7150735],
+              [-84.4718901, 33.7150775],
+              [-84.4718949, 33.7164517],
+              [-84.4735393, 33.7164476]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -5.2 percentage points",
+        "description": "2018 canopy 79.5% · 2023 canopy 74.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-5.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3859",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4883433, 33.717784],
+              [-84.4883382, 33.7164099],
+              [-84.4866938, 33.7164142],
+              [-84.4866989, 33.7177883],
+              [-84.4883433, 33.717784]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -9.0 percentage points",
+        "description": "2018 canopy 85.9% · 2023 canopy 77.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-9.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3860",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4866989, 33.7177883],
+              [-84.4866938, 33.7164142],
+              [-84.4850495, 33.7164184],
+              [-84.4850546, 33.7177926],
+              [-84.4866989, 33.7177883]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +3.2 percentage points",
+        "description": "2018 canopy 74.3% · 2023 canopy 77.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+3.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3861",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850546, 33.7177926],
+              [-84.4850495, 33.7164184],
+              [-84.4834052, 33.7164227],
+              [-84.4834103, 33.7177968],
+              [-84.4850546, 33.7177926]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -7.9 percentage points",
+        "description": "2018 canopy 84.8% · 2023 canopy 76.9%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-7.9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3862",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4834103, 33.7177968],
+              [-84.4834052, 33.7164227],
+              [-84.4817609, 33.7164269],
+              [-84.4817659, 33.717801],
+              [-84.4834103, 33.7177968]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +5.7 percentage points",
+        "description": "2018 canopy 94.1% · 2023 canopy 99.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+5.7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3863",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4817659, 33.717801],
+              [-84.4817609, 33.7164269],
+              [-84.4801166, 33.7164311],
+              [-84.4801216, 33.7178052],
+              [-84.4817659, 33.717801]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.6 percentage points",
+        "description": "2018 canopy 95.4% · 2023 canopy 100.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3864",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801216, 33.7178052],
+              [-84.4801166, 33.7164311],
+              [-84.4784722, 33.7164352],
+              [-84.4784772, 33.7178093],
+              [-84.4801216, 33.7178052]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.7 percentage points",
+        "description": "2018 canopy 94.8% · 2023 canopy 99.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3865",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784772, 33.7178093],
+              [-84.4784722, 33.7164352],
+              [-84.4768279, 33.7164394],
+              [-84.4768329, 33.7178135],
+              [-84.4784772, 33.7178093]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +3.4 percentage points",
+        "description": "2018 canopy 95.8% · 2023 canopy 99.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+3.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3866",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4768329, 33.7178135],
+              [-84.4768279, 33.7164394],
+              [-84.4751836, 33.7164435],
+              [-84.4751885, 33.7178176],
+              [-84.4768329, 33.7178135]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +5.8 percentage points",
+        "description": "2018 canopy 94.2% · 2023 canopy 100.0%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+5.8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3867",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4751885, 33.7178176],
+              [-84.4751836, 33.7164435],
+              [-84.4735393, 33.7164476],
+              [-84.4735442, 33.7178217],
+              [-84.4751885, 33.7178176]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.4 percentage points",
+        "description": "2018 canopy 83.9% · 2023 canopy 88.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3868",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4735442, 33.7178217],
+              [-84.4735393, 33.7164476],
+              [-84.4718949, 33.7164517],
+              [-84.4718998, 33.7178258],
+              [-84.4735442, 33.7178217]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.2 percentage points",
+        "description": "2018 canopy 74.6% · 2023 canopy 78.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3978",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4883484, 33.7191582],
+              [-84.4883433, 33.717784],
+              [-84.4866989, 33.7177883],
+              [-84.486704, 33.7191624],
+              [-84.4883484, 33.7191582]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -5.7 percentage points",
+        "description": "2018 canopy 78.4% · 2023 canopy 72.7%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-5.7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3979",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.486704, 33.7191624],
+              [-84.4866989, 33.7177883],
+              [-84.4850546, 33.7177926],
+              [-84.4850597, 33.7191667],
+              [-84.486704, 33.7191624]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -3.5 percentage points",
+        "description": "2018 canopy 77.6% · 2023 canopy 74.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-3.5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3980",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850597, 33.7191667],
+              [-84.4850546, 33.7177926],
+              [-84.4834103, 33.7177968],
+              [-84.4834153, 33.7191709],
+              [-84.4850597, 33.7191667]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -11.3 percentage points",
+        "description": "2018 canopy 65.9% · 2023 canopy 54.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-11.3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3981",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4834153, 33.7191709],
+              [-84.4834103, 33.7177968],
+              [-84.4817659, 33.717801],
+              [-84.4817709, 33.7191751],
+              [-84.4834153, 33.7191709]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -2.0 percentage points",
+        "description": "2018 canopy 93.5% · 2023 canopy 91.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-2.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3982",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4817709, 33.7191751],
+              [-84.4817659, 33.717801],
+              [-84.4801216, 33.7178052],
+              [-84.4801265, 33.7191793],
+              [-84.4817709, 33.7191751]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +0.4 percentage points",
+        "description": "2018 canopy 93.9% · 2023 canopy 94.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#68756a",
+        "opacity": 0.25,
+        "map_label": "+0.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3983",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801265, 33.7191793],
+              [-84.4801216, 33.7178052],
+              [-84.4784772, 33.7178093],
+              [-84.4784822, 33.7191835],
+              [-84.4801265, 33.7191793]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +2.4 percentage points",
+        "description": "2018 canopy 96.1% · 2023 canopy 98.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+2.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3984",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784822, 33.7191835],
+              [-84.4784772, 33.7178093],
+              [-84.4768329, 33.7178135],
+              [-84.4768378, 33.7191876],
+              [-84.4784822, 33.7191835]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +4.1 percentage points",
+        "description": "2018 canopy 95.4% · 2023 canopy 99.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+4.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3985",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4768378, 33.7191876],
+              [-84.4768329, 33.7178135],
+              [-84.4751885, 33.7178176],
+              [-84.4751934, 33.7191917],
+              [-84.4768378, 33.7191876]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -2.1 percentage points",
+        "description": "2018 canopy 90.2% · 2023 canopy 88.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-2.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3986",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4751934, 33.7191917],
+              [-84.4751885, 33.7178176],
+              [-84.4735442, 33.7178217],
+              [-84.473549, 33.7191958],
+              [-84.4751934, 33.7191917]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +7.2 percentage points",
+        "description": "2018 canopy 62.1% · 2023 canopy 69.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+7.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3987",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.473549, 33.7191958],
+              [-84.4735442, 33.7178217],
+              [-84.4718998, 33.7178258],
+              [-84.4719047, 33.7191999],
+              [-84.473549, 33.7191958]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +0.2 percentage points",
+        "description": "2018 canopy 76.1% · 2023 canopy 76.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#68756a",
+        "opacity": 0.25,
+        "map_label": "+0.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4103",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4883535, 33.7205323],
+              [-84.4883484, 33.7191582],
+              [-84.486704, 33.7191624],
+              [-84.4867091, 33.7205365],
+              [-84.4883535, 33.7205323]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -2.0 percentage points",
+        "description": "2018 canopy 49.8% · 2023 canopy 47.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-2.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4104",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4867091, 33.7205365],
+              [-84.486704, 33.7191624],
+              [-84.4850597, 33.7191667],
+              [-84.4850647, 33.7205408],
+              [-84.4867091, 33.7205365]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -14.3 percentage points",
+        "description": "2018 canopy 61.7% · 2023 canopy 47.4%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-14.3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4105",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850647, 33.7205408],
+              [-84.4850597, 33.7191667],
+              [-84.4834153, 33.7191709],
+              [-84.4834203, 33.720545],
+              [-84.4850647, 33.7205408]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -7.1 percentage points",
+        "description": "2018 canopy 68.8% · 2023 canopy 61.7%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-7.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4106",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4834203, 33.720545],
+              [-84.4834153, 33.7191709],
+              [-84.4817709, 33.7191751],
+              [-84.4817759, 33.7205492],
+              [-84.4834203, 33.720545]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -8.2 percentage points",
+        "description": "2018 canopy 80.8% · 2023 canopy 72.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-8.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4107",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4817759, 33.7205492],
+              [-84.4817709, 33.7191751],
+              [-84.4801265, 33.7191793],
+              [-84.4801315, 33.7205534],
+              [-84.4817759, 33.7205492]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -0.9 percentage points",
+        "description": "2018 canopy 63.2% · 2023 canopy 62.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-0.9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4108",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801315, 33.7205534],
+              [-84.4801265, 33.7191793],
+              [-84.4784822, 33.7191835],
+              [-84.4784871, 33.7205576],
+              [-84.4801315, 33.7205534]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -0.6 percentage points",
+        "description": "2018 canopy 87.7% · 2023 canopy 87.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-0.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4109",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784871, 33.7205576],
+              [-84.4784822, 33.7191835],
+              [-84.4768378, 33.7191876],
+              [-84.4768427, 33.7205617],
+              [-84.4784871, 33.7205576]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +0.9 percentage points",
+        "description": "2018 canopy 80.7% · 2023 canopy 81.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+0.9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4110",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4768427, 33.7205617],
+              [-84.4768378, 33.7191876],
+              [-84.4751934, 33.7191917],
+              [-84.4751983, 33.7205658],
+              [-84.4768427, 33.7205617]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +8.0 percentage points",
+        "description": "2018 canopy 62.8% · 2023 canopy 70.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+8.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4111",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4751983, 33.7205658],
+              [-84.4751934, 33.7191917],
+              [-84.473549, 33.7191958],
+              [-84.4735539, 33.7205699],
+              [-84.4751983, 33.7205658]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +1.2 percentage points",
+        "description": "2018 canopy 46.9% · 2023 canopy 48.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+1.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4112",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4735539, 33.7205699],
+              [-84.473549, 33.7191958],
+              [-84.4719047, 33.7191999],
+              [-84.4719095, 33.720574],
+              [-84.4735539, 33.7205699]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -3.1 percentage points",
+        "description": "2018 canopy 70.4% · 2023 canopy 67.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-3.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4224",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4883587, 33.7219064],
+              [-84.4883535, 33.7205323],
+              [-84.4867091, 33.7205365],
+              [-84.4867142, 33.7219107],
+              [-84.4883587, 33.7219064]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -7.3 percentage points",
+        "description": "2018 canopy 61.6% · 2023 canopy 54.3%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-7.3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4225",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4867142, 33.7219107],
+              [-84.4867091, 33.7205365],
+              [-84.4850647, 33.7205408],
+              [-84.4850698, 33.7219149],
+              [-84.4867142, 33.7219107]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -14.8 percentage points",
+        "description": "2018 canopy 61.7% · 2023 canopy 46.9%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-14.8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4226",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850698, 33.7219149],
+              [-84.4850647, 33.7205408],
+              [-84.4834203, 33.720545],
+              [-84.4834254, 33.7219191],
+              [-84.4850698, 33.7219149]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -8.8 percentage points",
+        "description": "2018 canopy 84.7% · 2023 canopy 75.9%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-8.8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4227",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4834254, 33.7219191],
+              [-84.4834203, 33.720545],
+              [-84.4817759, 33.7205492],
+              [-84.481781, 33.7219233],
+              [-84.4834254, 33.7219191]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -14.9 percentage points",
+        "description": "2018 canopy 68.7% · 2023 canopy 53.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-14.9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4228",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.481781, 33.7219233],
+              [-84.4817759, 33.7205492],
+              [-84.4801315, 33.7205534],
+              [-84.4801365, 33.7219275],
+              [-84.481781, 33.7219233]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -3.3 percentage points",
+        "description": "2018 canopy 65.8% · 2023 canopy 62.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-3.3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4229",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801365, 33.7219275],
+              [-84.4801315, 33.7205534],
+              [-84.4784871, 33.7205576],
+              [-84.4784921, 33.7219317],
+              [-84.4801365, 33.7219275]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -4.4 percentage points",
+        "description": "2018 canopy 66.5% · 2023 canopy 62.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-4.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4230",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784921, 33.7219317],
+              [-84.4784871, 33.7205576],
+              [-84.4768427, 33.7205617],
+              [-84.4768477, 33.7219358],
+              [-84.4784921, 33.7219317]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +1.6 percentage points",
+        "description": "2018 canopy 64.2% · 2023 canopy 65.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+1.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4231",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4768477, 33.7219358],
+              [-84.4768427, 33.7205617],
+              [-84.4751983, 33.7205658],
+              [-84.4752033, 33.7219399],
+              [-84.4768477, 33.7219358]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +1.2 percentage points",
+        "description": "2018 canopy 61.6% · 2023 canopy 62.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+1.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4232",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4752033, 33.7219399],
+              [-84.4751983, 33.7205658],
+              [-84.4735539, 33.7205699],
+              [-84.4735588, 33.721944],
+              [-84.4752033, 33.7219399]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -7.1 percentage points",
+        "description": "2018 canopy 52.9% · 2023 canopy 45.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-7.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4233",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4735588, 33.721944],
+              [-84.4735539, 33.7205699],
+              [-84.4719095, 33.720574],
+              [-84.4719144, 33.7219481],
+              [-84.4735588, 33.721944]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +0.9 percentage points",
+        "description": "2018 canopy 77.8% · 2023 canopy 78.7%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+0.9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4347",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4883638, 33.7232805],
+              [-84.4883587, 33.7219064],
+              [-84.4867142, 33.7219107],
+              [-84.4867193, 33.7232848],
+              [-84.4883638, 33.7232805]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -10.8 percentage points",
+        "description": "2018 canopy 69.6% · 2023 canopy 58.9%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-10.8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4348",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4867193, 33.7232848],
+              [-84.4867142, 33.7219107],
+              [-84.4850698, 33.7219149],
+              [-84.4850749, 33.723289],
+              [-84.4867193, 33.7232848]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -4.5 percentage points",
+        "description": "2018 canopy 77.3% · 2023 canopy 72.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-4.5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4349",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4850749, 33.723289],
+              [-84.4850698, 33.7219149],
+              [-84.4834254, 33.7219191],
+              [-84.4834304, 33.7232933],
+              [-84.4850749, 33.723289]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -15.1 percentage points",
+        "description": "2018 canopy 80.9% · 2023 canopy 65.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-15.1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4350",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4834304, 33.7232933],
+              [-84.4834254, 33.7219191],
+              [-84.481781, 33.7219233],
+              [-84.481786, 33.7232975],
+              [-84.4834304, 33.7232933]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -8.6 percentage points",
+        "description": "2018 canopy 77.2% · 2023 canopy 68.6%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-8.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4351",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.481786, 33.7232975],
+              [-84.481781, 33.7219233],
+              [-84.4801365, 33.7219275],
+              [-84.4801415, 33.7233016],
+              [-84.481786, 33.7232975]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -22.2 percentage points",
+        "description": "2018 canopy 69.5% · 2023 canopy 47.2%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-22.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4352",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4801415, 33.7233016],
+              [-84.4801365, 33.7219275],
+              [-84.4784921, 33.7219317],
+              [-84.4784971, 33.7233058],
+              [-84.4801415, 33.7233016]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -3.4 percentage points",
+        "description": "2018 canopy 65.1% · 2023 canopy 61.7%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-3.4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4353",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4784971, 33.7233058],
+              [-84.4784921, 33.7219317],
+              [-84.4768477, 33.7219358],
+              [-84.4768526, 33.7233099],
+              [-84.4784971, 33.7233058]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +5.8 percentage points",
+        "description": "2018 canopy 58.7% · 2023 canopy 64.5%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+5.8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4354",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4768526, 33.7233099],
+              [-84.4768477, 33.7219358],
+              [-84.4752033, 33.7219399],
+              [-84.4752082, 33.7233141],
+              [-84.4768526, 33.7233099]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +2.2 percentage points",
+        "description": "2018 canopy 71.0% · 2023 canopy 73.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+2.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4355",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4752082, 33.7233141],
+              [-84.4752033, 33.7219399],
+              [-84.4735588, 33.721944],
+              [-84.4735637, 33.7233182],
+              [-84.4752082, 33.7233141]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change -9.2 percentage points",
+        "description": "2018 canopy 70.3% · 2023 canopy 61.1%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#a45135",
+        "opacity": 0.25,
+        "map_label": "-9.2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4356",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-84.4735637, 33.7233182],
+              [-84.4735588, 33.721944],
+              [-84.4719144, 33.7219481],
+              [-84.4719193, 33.7233222],
+              [-84.4735637, 33.7233182]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Canopy change +6.0 percentage points",
+        "description": "2018 canopy 71.8% · 2023 canopy 77.8%. Values describe this whole study grid cell. Green indicates gain, rust indicates loss, and gray indicates a change under 0.5 points.",
+        "color": "#14764f",
+        "opacity": 0.25,
+        "map_label": "+6.0"
+      }
+    }
+  ]
+}
