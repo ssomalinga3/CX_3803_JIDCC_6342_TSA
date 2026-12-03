@@ -30,13 +30,16 @@ function onError(pack: OfflinePack) {
     .finally(() => OfflineManager.removeListener(pack.id));
 }
 
-let starting: Promise<OfflinePackStatus> | undefined;
+const starting = new Map<string, Promise<OfflinePackStatus>>();
 
 export function downloadBasemap(style: string): Promise<OfflinePackStatus> {
-  starting ??= start(style).finally(() => {
-    starting = undefined;
+  const pending = starting.get(style);
+  if (pending) return pending;
+  const request = start(style).finally(() => {
+    if (starting.get(style) === request) starting.delete(style);
   });
-  return starting;
+  starting.set(style, request);
+  return request;
 }
 
 async function start(style: string): Promise<OfflinePackStatus> {

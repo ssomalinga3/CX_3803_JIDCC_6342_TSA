@@ -101,6 +101,11 @@ policy still need review. The pinned MapLibre dependency already exposes the
 offline manager on Android and iOS. Use a compatible development build for
 online setup and a build with embedded JavaScript for a fully offline restart.
 
+Concurrent download starts are coalesced only for the same style URL. Requests
+for another approved style retain their own status and failure outcome; a failed
+start releases that style's guard so an explicit retry can start again. This does
+not authorize additional providers or change the prototype's coverage contract.
+
 1. With the public GIS API and approved style reachable, load the Map screen.
 2. Open **Choose GIS Layers** and use **Download preserve basemap**. Wait for
    the saved message. Interrupt a second trial and check that **Resume download**
