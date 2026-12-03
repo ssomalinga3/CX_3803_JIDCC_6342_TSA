@@ -13,7 +13,6 @@ export type GisSnapshot = {
   collection: FeatureCollection;
   featureLayers: ReadonlyMap<string, Layer>;
   bounds: [number, number, number, number] | null;
-  isDemo: boolean;
 };
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -188,19 +187,25 @@ export async function loadPublicGis(value: string, signal: AbortSignal): Promise
 }
 
 export function assembleGisSnapshot(
-  layers: Layer[],
-  collections: FeatureCollection[],
+  allLayers: Layer[],
+  allCollections: FeatureCollection[],
 ): GisSnapshot {
-  if (layers.length !== collections.length) throw new Error('Incomplete GIS snapshot');
+  if (allLayers.length !== allCollections.length) throw new Error('Incomplete GIS snapshot');
+  // Synthetic demo data is retired: never show a demo-flagged layer or feature,
+  // including any saved in an older offline cache.
+  const kept = allLayers.flatMap((layer, i) => (layer.isDemo ? [] : [i]));
+  const layers = kept.map((i) => allLayers[i]);
+  const collections = kept.map((i) => allCollections[i]);
   const featureLayers = new Map<string, Layer>();
   const collection: FeatureCollection = {
     type: 'FeatureCollection',
     features: collections.flatMap((data, i) =>
-      data.features.map((feature) => {
+      data.features.flatMap((feature) => {
+        if (feature.properties.isDemo === true) return [];
         const id = `${layers[i].layerId}/${feature.id}`;
         if (featureLayers.has(id)) throw new Error('Ambiguous GIS feature identity');
         featureLayers.set(id, layers[i]);
-        return { ...feature, id };
+        return [{ ...feature, id }];
       }),
     ),
   };
@@ -217,8 +222,5 @@ export function assembleGisSnapshot(
         ({ id }) => featureLayers.get(id)?.layerType !== 'field_context',
       ),
     }),
-    isDemo:
-      layers.some((layer) => layer.isDemo) ||
-      collection.features.some((feature) => feature.properties.isDemo === true),
   };
 }

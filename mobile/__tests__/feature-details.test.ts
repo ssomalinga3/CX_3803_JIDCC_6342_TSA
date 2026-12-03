@@ -12,7 +12,6 @@ const snapshot: GisSnapshot = {
   layers: [layer],
   collection: { type: 'FeatureCollection', features: [line, point] },
   bounds: null,
-  isDemo: true,
   featureLayers: new Map([
     ['line', layer],
     ['point', layer],

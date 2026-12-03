@@ -125,7 +125,6 @@ integration('future network attributes through existing PostGIS and API', () => 
           layerType: 'test',
           source: 'test',
           isPublic: true,
-          isDemo: true,
         });
         for (const [index, feature] of fixtures.entries()) {
           await tx.execute(

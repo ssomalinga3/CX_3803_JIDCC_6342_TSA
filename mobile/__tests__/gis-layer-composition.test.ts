@@ -63,12 +63,12 @@ test('starts both layers before the slow one finishes and keeps identities tied 
 
   expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
     `${api}/layers`,
-    `${api}/layers/demo-trails/features`,
+    `${api}/layers/fixture-trails/features`,
     `${api}/layers/public-landmarks/features`,
   ]);
   expect(mockFetch.mock.calls.every(([, options]) => options.signal === signal)).toBe(true);
   const ids = snapshot.collection.features.map((feature) => feature.id);
-  expect(ids).toEqual(['demo-trails/trail-1', 'public-landmarks/trail-1']);
+  expect(ids).toEqual(['fixture-trails/trail-1', 'public-landmarks/trail-1']);
   expect(new Set(ids).size).toBe(2);
   expect(snapshot.featureLayers.get(ids[0])).toEqual(layer);
   expect(snapshot.featureLayers.get(ids[1])).toEqual(landmarkLayer);
@@ -78,7 +78,6 @@ test('starts both layers before the slow one finishes and keeps identities tied 
     'Point',
   ]);
   expect(snapshot.bounds).toEqual([-84.48, 33.72, -84.476, 33.723]);
-  expect(snapshot.isDemo).toBe(true);
   expect(collection.features[0].id).toBe('trail-1');
   expect(landmarks.features[0].id).toBe('trail-1');
 });

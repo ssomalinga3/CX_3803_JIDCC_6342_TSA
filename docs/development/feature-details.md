@@ -98,6 +98,10 @@ No new native build or installation was performed.
   the previously passing 56-test fresh-PostGIS suite was not repeated for this
   mobile-only ticket. Relative document file links and `git diff --check` passed.
 
+December 3, 2026: selected landmarks now show bundled, illustrated stories with
+tap-only Conservancy links. Source HTML handling is unchanged. See
+[point-of-interest stories](poi-stories.md).
+
 Not established: live Figma alignment, Android native execution, a new native
 build, full VoiceOver focus/gesture interaction, large-text layouts, every
 overlap/zoom case, or device-wide network-disabled behavior. GPS/camera invariance

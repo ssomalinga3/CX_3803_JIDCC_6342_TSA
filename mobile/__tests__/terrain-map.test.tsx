@@ -259,7 +259,7 @@ test('repeated 2D/3D transitions retain hidden layers, basemap and camera withou
       </MapGisProvider>,
     );
     await fireEvent(
-      screen.getByRole('switch', { name: 'Show Synthetic demo trails' }),
+      screen.getByRole('switch', { name: 'Show Fixture trails' }),
       'valueChange',
       false,
     );
@@ -282,7 +282,7 @@ test('repeated 2D/3D transitions retain hidden layers, basemap and camera withou
       await userEvent.setup().press(screen.getByRole('radio', { name: 'Use 2D map' }));
       await fireEvent(screen.getByTestId('preserve-map'), 'didFinishRenderingMapFully');
       expect(screen.getByTestId('public-gis-source').props.data.features).toHaveLength(0);
-      expect(screen.getByRole('switch', { name: 'Show Synthetic demo trails' })).toHaveProp(
+      expect(screen.getByRole('switch', { name: 'Show Fixture trails' })).toHaveProp(
         'value',
         false,
       );
@@ -292,7 +292,7 @@ test('repeated 2D/3D transitions retain hidden layers, basemap and camera withou
       ).toHaveBeenLastCalledWith({ center: nativeView.center, zoom: 17.1, bearing: 20, pitch: 10 });
     }
     await fireEvent(
-      screen.getByRole('switch', { name: 'Show Synthetic demo trails' }),
+      screen.getByRole('switch', { name: 'Show Fixture trails' }),
       'valueChange',
       true,
     );

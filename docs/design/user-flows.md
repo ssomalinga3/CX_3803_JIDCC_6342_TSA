@@ -76,9 +76,17 @@ For release verification, exercise the normal and exception paths on iOS, then t
    the GIS snapshot; confirm obsolete details disappear and do not reopen on
    return. Repeat with large text and assistive technology on supported devices.
 
+5. For a landmark with a bundled story (Springhouse, Boilerhouse and Greenhouse
+   Ruins, Cascade Falls, Frog Pond / Spring), turn off networking and tap it.
+   The story text, photos, captions and credits appear without a network
+   request, and the source attributes remain under Map details. No page opens
+   until a link is tapped. Read more is the last item and opens the original
+   Conservancy page when online. Points without a story keep the plain sheet.
+
 Implementation evidence and explicit device/design limits are recorded in
-[feature details](../development/feature-details.md). Historical/proximity content
-remains separate from public feature details.
+[feature details](../development/feature-details.md) and
+[point-of-interest stories](../development/poi-stories.md). Proximity prompts
+remain separate from public feature details.
 
 ### Public layer selection acceptance (J6-19)
 

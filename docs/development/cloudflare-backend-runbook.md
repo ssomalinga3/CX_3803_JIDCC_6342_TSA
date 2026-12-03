@@ -188,8 +188,8 @@ pnpm backend:hosted:dev --port 18879 --ip 127.0.0.1
 ```
 
 The standard `pnpm backend:dev` remains a local Docker workflow. Do not run
-`db:seed`, `test:integration` or `test:fresh` against production; those tests use
-synthetic fixtures and mutations. Hosted verification uses actual API reads and
+`test:integration` or `test:fresh` against production; those tests create and
+mutate test fixtures. Hosted verification uses actual API reads and
 a separate runtime-permission check.
 
 ## GIS data publication

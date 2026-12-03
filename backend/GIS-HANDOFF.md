@@ -8,7 +8,7 @@ nvm use
 corepack enable
 pnpm install --frozen-lockfile
 pnpm backend:setup                 # starts PostGIS, generates types, applies migrations
-pnpm --dir backend db:seed          # synthetic fixtures, safe to repeat
+pnpm --dir backend db:import:source # supplied Cascade Springs GIS, safe to repeat
 pnpm backend:dev
 ```
 
@@ -25,46 +25,38 @@ reaches the host through `10.0.2.2`; iOS Simulator can use `localhost`.
 Local HTTP/native transport configuration is a mobile development concern;
 production requires HTTPS. No mobile UI/configuration is changed by this PR.
 
-## Fixtures and initial viewport
+## Data
 
-These are **synthetic development shapes**, not authoritative Cascade Springs
-preserve data, legal boundaries, historical facts, or navigation guidance.
-No approved GIS datasets were present in the repository. Metadata includes
-`isDemo: true`, a warning description, and `source: "Repository synthetic demo fixtures v1"`.
-Feature properties also include `isDemo: true`. Production data ingestion and
-pillar mappings remain open under D-05; demo `pillar` is `null`.
-
-| Stable layer ID   | Geometry type | Feature count | Features URL                                                   |
-| ----------------- | ------------- | ------------- | -------------------------------------------------------------- |
-| `demo-boundaries` | Polygon       | 1             | `http://localhost:8787/api/v1/layers/demo-boundaries/features` |
-
-The demo seed publishes only the approximate preserve boundary. Real trails and
-landmarks come from the source-map import (`cascade-map-trails`,
-`cascade-map-landmarks`), not synthetic fixtures.
-The transactional seed upserts stable IDs, so reruns restore these fixtures
-without duplicating rows. It does not delete other layers or features. Run it
-only against a development database.
+The API serves only the supplied Cascade Springs GIS imported by
+`db:import:source` (trails, boundary, water, natural areas, roads, buildings,
+landmarks, terrain and cell signal). See the
+[supplied GIS package](../data/cascade-springs-gis/README.md) for provenance.
+Synthetic demo fixtures were removed on December 3, 2026: migration
+`0005_remove-demo-gis` deletes any demo-flagged rows, the API never lists or
+serves a layer with `isDemo: true`, and the app drops demo-flagged data, even
+from an older offline cache. Every importer writes `isDemo: false`.
 
 ## Requests and contracts
 
 ```bash
 curl http://localhost:8787/api/v1/layers
-curl http://localhost:8787/api/v1/layers/demo-boundaries/features
-curl 'http://localhost:8787/api/v1/layers/demo-boundaries/features?bbox=-84.49,33.71,-84.47,33.73'
+curl http://localhost:8787/api/v1/layers/cascade-map-boundary/features
+curl 'http://localhost:8787/api/v1/layers/cascade-map-boundary/features?bbox=-84.49,33.71,-84.47,33.73'
 ```
 
-The catalog response is `{ "layers": [...] }`. One complete entry is:
+The catalog response is `{ "layers": [...] }`. Each entry has this shape
+(values abbreviated):
 
 ```json
 {
-  "layerId": "demo-boundaries",
-  "name": "Approximate preserve boundary (guess)",
-  "description": "Synthetic development fixture. Not authoritative preserve data; do not use for navigation.",
+  "layerId": "cascade-map-boundary",
+  "name": "…",
+  "description": "…",
   "layerType": "boundary",
   "pillar": null,
-  "source": "Repository synthetic demo fixtures v1",
-  "isDemo": true,
-  "featuresUrl": "/api/v1/layers/demo-boundaries/features"
+  "source": "…",
+  "isDemo": false,
+  "featuresUrl": "/api/v1/layers/cascade-map-boundary/features"
 }
 ```
 
@@ -74,8 +66,8 @@ Catalogs and collections are sorted by their identifiers. TypeScript response
 contracts are exported from [types.ts](src/modules/gis/types.ts), which has no
 database/runtime imports and can be consumed by the mobile team.
 
-The bbox request above returns this complete GeoJSON response, served as
-`application/geo+json`:
+The bbox request above returns a GeoJSON response of this shape, served as
+`application/geo+json` (abbreviated):
 
 ```json
 {
@@ -83,12 +75,9 @@ The bbox request above returns this complete GeoJSON response, served as
   "features": [
     {
       "type": "Feature",
-      "id": "demo-boundary-1",
-      "geometry": { "type": "Polygon", "coordinates": [[[-84.483, 33.72], "..."]] },
-      "properties": {
-        "name": "Approximate preserve boundary (guess, not surveyed)",
-        "isDemo": true
-      }
+      "id": "…",
+      "geometry": { "type": "Polygon", "coordinates": [[[-84.48, 33.71], "..."]] },
+      "properties": { "feature_kind": "boundary", "isDemo": false }
     }
   ]
 }

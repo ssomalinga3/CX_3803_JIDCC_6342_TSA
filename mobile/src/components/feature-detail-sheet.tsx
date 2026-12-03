@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FeatureStoryBody, FeatureStoryLinks } from '@/components/feature-story';
 import { ModelViewer } from '@/components/model-viewer';
 import type { FeatureDetails } from '@/data/feature-details';
 import { useTheme } from '@/hooks/use-theme';
@@ -54,15 +55,27 @@ export function FeatureDetailSheet({
             // No card: the model stands on the sheet itself, above the details.
             <ModelViewer model={details.model} onDraggingChange={setOrbiting} />
           ) : null}
+          {details.story ? (
+            <FeatureStoryBody story={details.story} />
+          ) : (
+            <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+              <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
+                {details.title}
+              </Text>
+              <Text style={[styles.description, { color: theme.textSecondary }]}>
+                {details.description}
+              </Text>
+            </View>
+          )}
           <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
-            <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
-              {details.title}
-            </Text>
-            <Text style={[styles.description, { color: theme.textSecondary }]}>
-              {details.description}
-            </Text>
-          </View>
-          <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+            {details.story ? (
+              <Text
+                accessibilityRole="header"
+                style={[styles.sectionHeading, { color: theme.text }]}
+              >
+                Map details
+              </Text>
+            ) : null}
             {details.fields.map(({ label, value }) => (
               <View key={label} style={styles.field}>
                 <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
@@ -70,6 +83,7 @@ export function FeatureDetailSheet({
               </View>
             ))}
           </View>
+          {details.story ? <FeatureStoryLinks story={details.story} /> : null}
         </ScrollView>
       </View>
     </Modal>
@@ -91,6 +105,7 @@ const styles = StyleSheet.create({
   content: { padding: 20, gap: 16 },
   card: { padding: 20, borderRadius: 16, gap: 16 },
   title: { fontSize: 24, fontWeight: '700' },
+  sectionHeading: { fontSize: 19, fontWeight: '700' },
   description: { fontSize: 16, lineHeight: 24 },
   field: { gap: 4 },
   label: { fontSize: 14, fontWeight: '600' },

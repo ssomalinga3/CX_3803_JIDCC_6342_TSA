@@ -1,8 +1,8 @@
+import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import { sql } from 'drizzle-orm';
 import { createApp } from '../src/app.js';
 import { withDatabase } from '../src/db/client.js';
-import { seedDemo } from '../src/db/demo-seed.js';
 import { gisLayer } from '../src/db/schema.js';
 import { createLayersRepository } from '../src/modules/gis/layers.repo.js';
 import { localDatabaseUrl } from '../scripts/local-config.mjs';
@@ -13,9 +13,26 @@ integration('public GIS with real PostGIS', () => {
   const url = localDatabaseUrl();
   const app = createApp({ layers: createLayersRepository(() => url) });
   beforeAll(async () => {
-    await seedDemo(url);
     await withDatabase(url, async (db) => {
       await db.insert(gisLayer).values([
+        {
+          layerId: 'test-gis-public',
+          name: 'Public test boundary',
+          description: 'Test',
+          layerType: 'boundary',
+          source: 'test',
+          isPublic: true,
+        },
+        // A public row still flagged as demo data must never reach visitors.
+        {
+          layerId: 'test-gis-flagged',
+          name: 'Flagged',
+          description: 'Test',
+          layerType: 'test',
+          source: 'test',
+          isPublic: true,
+          isDemo: true,
+        },
         {
           layerId: 'test-gis-private',
           name: 'Private',
@@ -41,6 +58,8 @@ integration('public GIS with real PostGIS', () => {
         },
       ]);
       await db.execute(sql`INSERT INTO gis_feature (feature_id, layer_id, geometry) VALUES
+        ('test-gis-area', 'test-gis-public', ST_GeomFromText('POLYGON((-84.48 33.71, -84.47 33.71, -84.47 33.72, -84.48 33.71))', 4326)),
+        ('test-gis-flagged-point', 'test-gis-flagged', ST_GeomFromText('POINT(-84.48 33.72)', 4326)),
         ('test-gis-hidden', 'test-gis-private', ST_GeomFromText('POINT(0 0)', 4326)),
         ('test-gis-line', 'test-gis-spatial', ST_GeomFromText('LINESTRING(0 0, 2 2)', 4326))`);
     });
@@ -48,36 +67,36 @@ integration('public GIS with real PostGIS', () => {
   afterAll(async () => {
     await withDatabase(url, async (db) => {
       await db.execute(
-        sql`DELETE FROM gis_feature WHERE layer_id IN ('test-gis-private', 'test-gis-spatial')`,
+        sql`DELETE FROM gis_feature WHERE layer_id IN ('test-gis-private', 'test-gis-spatial', 'test-gis-public', 'test-gis-flagged')`,
       );
       await db.execute(
-        sql`DELETE FROM gis_layer WHERE layer_id IN ('test-gis-private', 'test-gis-spatial', 'test-gis-empty')`,
+        sql`DELETE FROM gis_layer WHERE layer_id IN ('test-gis-private', 'test-gis-spatial', 'test-gis-empty', 'test-gis-public', 'test-gis-flagged')`,
       );
     });
   });
 
-  it('lists only public metadata and labels demo provenance', async () => {
+  it('lists only public, non-demo metadata', async () => {
     const response = await request(app).get('/api/v1/layers');
     expect(response.status).toBe(200);
     expect(response.headers['cache-control']).toBe('public, max-age=60');
-    expect(
-      response.body.layers.some(
-        (layer: { layerId: string }) => layer.layerId === 'test-gis-private',
-      ),
-    ).toBe(false);
+    const ids = response.body.layers.map((layer: { layerId: string }) => layer.layerId);
+    expect(ids).not.toContain('test-gis-private');
+    expect(ids).not.toContain('test-gis-flagged');
+    expect(response.body.layers.every((layer: { isDemo: boolean }) => layer.isDemo === false)).toBe(
+      true,
+    );
     expect(response.body.layers).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          layerId: 'demo-boundaries',
-          isDemo: true,
+          layerId: 'test-gis-public',
+          isDemo: false,
           pillar: null,
-          source: 'Repository synthetic demo fixtures v1',
-          featuresUrl: '/api/v1/layers/demo-boundaries/features',
+          featuresUrl: '/api/v1/layers/test-gis-public/features',
         }),
       ]),
     );
   });
-  it.each([['demo-boundaries', 'Polygon', 1]])(
+  it.each([['test-gis-public', 'Polygon', 1]])(
     'returns GeoJSON for %s',
     async (id, geometryType, count) => {
       const response = await request(app).get(`/api/v1/layers/${id}/features`);
@@ -89,7 +108,6 @@ integration('public GIS with real PostGIS', () => {
         type: 'Feature',
         id: expect.any(String),
         geometry: { type: geometryType },
-        properties: { isDemo: true },
       });
     },
   );
@@ -97,6 +115,9 @@ integration('public GIS with real PostGIS', () => {
     for (const suffix of ['', '?bbox=-1,-1,1,1']) {
       const missing = await request(app).get(`/api/v1/layers/unknown/features${suffix}`);
       const hidden = await request(app).get(`/api/v1/layers/test-gis-private/features${suffix}`);
+      const flagged = await request(app).get(`/api/v1/layers/test-gis-flagged/features${suffix}`);
+      expect(flagged.status).toBe(404);
+      expect(flagged.body).toEqual(missing.body);
       expect(hidden.status).toBe(404);
       expect(missing.status).toBe(404);
       expect(hidden.body).toEqual(missing.body);
@@ -107,7 +128,7 @@ integration('public GIS with real PostGIS', () => {
     }
   });
   it('returns an empty collection for empty layers and nonintersecting viewports', async () => {
-    for (const path of ['test-gis-empty/features', 'demo-boundaries/features?bbox=0,0,1,1']) {
+    for (const path of ['test-gis-empty/features', 'test-gis-public/features?bbox=0,0,1,1']) {
       const response = await request(app).get(`/api/v1/layers/${path}`);
       expect(response.status).toBe(200);
       expect(response.body).toEqual({ type: 'FeatureCollection', features: [] });
@@ -124,19 +145,29 @@ integration('public GIS with real PostGIS', () => {
       [2, 2],
     ]);
   });
-  it('preserves counts and stable IDs on repeated seeding', async () => {
-    const before = await request(app).get('/api/v1/layers/demo-boundaries/features');
-    await seedDemo(url);
-    await seedDemo(url);
-    expect((await request(app).get('/api/v1/layers/demo-boundaries/features')).body).toEqual(
-      before.body,
-    );
+  it('the purge migration removes demo-flagged layers and keeps everything else', async () => {
+    const statements = readFileSync('drizzle/0005_remove-demo-gis.sql', 'utf8')
+      .split('--> statement-breakpoint')
+      .map((statement) => statement.trim())
+      .filter(Boolean);
+    await withDatabase(url, async (db) => {
+      for (const statement of statements) await db.execute(sql.raw(statement));
+    });
     const result = await withDatabase(url, (db) =>
-      db.execute<{ layers: number; features: number }>(sql`
-      SELECT (SELECT count(*)::int FROM gis_layer WHERE layer_id IN ('demo-boundaries')) AS layers,
-             (SELECT count(*)::int FROM gis_feature WHERE layer_id IN ('demo-boundaries')) AS features`),
+      db.execute<{ id: string }>(sql`
+      SELECT layer_id AS id FROM gis_layer WHERE layer_id LIKE 'test-gis-%' OR is_demo
+      UNION ALL SELECT feature_id FROM gis_feature WHERE layer_id LIKE 'test-gis-%'
+      ORDER BY 1`),
     );
-    expect(result.rows[0]).toEqual({ layers: 1, features: 1 });
+    expect(result.rows.map((row) => row.id)).toEqual([
+      'test-gis-area',
+      'test-gis-empty',
+      'test-gis-hidden',
+      'test-gis-line',
+      'test-gis-private',
+      'test-gis-public',
+      'test-gis-spatial',
+    ]);
   });
   it('enforces the FK, SRID, valid geometry, object properties and spatial index', async () => {
     await expect(
@@ -149,21 +180,21 @@ integration('public GIS with real PostGIS', () => {
     await expect(
       withDatabase(url, (db) =>
         db.execute(
-          sql`INSERT INTO gis_feature VALUES ('test-bad', 'demo-boundaries', ST_GeomFromText('POINT(0 0)',3857), '{}')`,
+          sql`INSERT INTO gis_feature VALUES ('test-bad', 'test-gis-public', ST_GeomFromText('POINT(0 0)',3857), '{}')`,
         ),
       ),
     ).rejects.toThrow();
     await expect(
       withDatabase(url, (db) =>
         db.execute(
-          sql`INSERT INTO gis_feature VALUES ('test-bad', 'demo-boundaries', ST_GeomFromText('POINT EMPTY',4326), '{}')`,
+          sql`INSERT INTO gis_feature VALUES ('test-bad', 'test-gis-public', ST_GeomFromText('POINT EMPTY',4326), '{}')`,
         ),
       ),
     ).rejects.toThrow();
     await expect(
       withDatabase(url, (db) =>
         db.execute(
-          sql`INSERT INTO gis_feature VALUES ('test-bad', 'demo-boundaries', ST_GeomFromText('POINT(0 0)',4326), '[]')`,
+          sql`INSERT INTO gis_feature VALUES ('test-bad', 'test-gis-public', ST_GeomFromText('POINT(0 0)',4326), '[]')`,
         ),
       ),
     ).rejects.toThrow();
@@ -195,7 +226,7 @@ describe('GIS input validation and failure redaction', () => {
     '170,0,-170,1',
     '0,0,1,1&bbox=0,0,2,2',
   ])('rejects malformed bbox %s before querying', async (bbox) => {
-    const response = await request(app).get(`/api/v1/layers/demo-boundaries/features?bbox=${bbox}`);
+    const response = await request(app).get(`/api/v1/layers/test-gis-public/features?bbox=${bbox}`);
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('INVALID_BBOX');
     expect(response.headers['cache-control']).toBe('no-store');
@@ -207,7 +238,7 @@ describe('GIS input validation and failure redaction', () => {
     const failingApp = createApp({
       layers: { listPublicLayers: failing, getPublicLayerFeatures: failing },
     });
-    for (const path of ['/api/v1/layers', '/api/v1/layers/demo-boundaries/features']) {
+    for (const path of ['/api/v1/layers', '/api/v1/layers/test-gis-public/features']) {
       const response = await request(failingApp).get(path);
       expect(response.status).toBe(503);
       expect(response.body).toEqual({

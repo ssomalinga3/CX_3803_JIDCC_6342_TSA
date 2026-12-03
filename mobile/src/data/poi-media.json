@@ -1,0 +1,96 @@
+{
+  "description": "Optimized copies of Cascade Springs Nature Conservancy website media shown in point-of-interest detail sheets. Regenerate with tools/poi-media/prepare_media.py; see docs/development/poi-stories.md.",
+  "media": [
+    {
+      "id": "springhouse-facade",
+      "file": "springhouse-facade.webp",
+      "width": 810,
+      "height": 1014,
+      "crop": [0, 0, 1, 0.94],
+      "credit": "Cascade Springs Nature Conservancy website, About page. Photographer not credited.",
+      "source": {
+        "archivePath": "site/wp-content/uploads/2021/09/david-3-1631582202.jpg",
+        "sha256": "42d9f867a7e429ffe18f713cdfafee804b8705a49ca0c1812bb7e8816999b931",
+        "url": "https://cascadespringsnature.org/wp-content/uploads/2021/09/david-3-1631582202.jpg",
+        "page": "https://cascadespringsnature.org/about/",
+        "wordpressMediaId": 265
+      }
+    },
+    {
+      "id": "boilerhouse-shed",
+      "file": "boilerhouse-shed.webp",
+      "width": 809,
+      "height": 1014,
+      "crop": [0, 0.06, 1, 1],
+      "credit": "Cascade Springs Nature Conservancy website, Explore page (uploaded August 2023). Photographer not credited.",
+      "source": {
+        "archivePath": "site/wp-content/uploads/2023/08/IMG_3206-scaled.jpeg",
+        "sha256": "48df217fb041ce460775951672f000b0da0bfe04598e9ef92eae599eafc420b8",
+        "url": "https://cascadespringsnature.org/wp-content/uploads/2023/08/IMG_3206-scaled.jpeg",
+        "page": "https://cascadespringsnature.org/explore/",
+        "wordpressMediaId": 3386
+      }
+    },
+    {
+      "id": "cascade-falls",
+      "file": "cascade-falls.webp",
+      "width": 1080,
+      "height": 721,
+      "crop": [0, 0, 1, 1],
+      "credit": "Cascade Springs Nature Conservancy website (image marked “Cascade Springs Nature Preserve”). Photographer not credited.",
+      "source": {
+        "archivePath": "site/wp-content/uploads/2021/10/waterfall.jpg",
+        "sha256": "f35363e3b7f13ba2dc4683ba6756199e9f0a145b26420f5284bc7171bc22b76f",
+        "url": "https://cascadespringsnature.org/wp-content/uploads/2021/10/waterfall.jpg",
+        "page": "https://cascadespringsnature.org/waterfall-2/",
+        "wordpressMediaId": 557
+      }
+    },
+    {
+      "id": "ravine-before",
+      "file": "ravine-before.webp",
+      "width": 809,
+      "height": 971,
+      "crop": [0, 0.1, 1, 1],
+      "credit": "Cascade Springs Nature Conservancy, “The Cascade Ravine Walk” update (July 3, 2026). Photographer not credited.",
+      "source": {
+        "archivePath": "site/wp-content/uploads/2026/07/Ravine-before-image-scaled.jpeg",
+        "sha256": "6d4ae6eb50699f7d8794b9e96230d97c0d53599b30c608f7856ab88ec17c1d64",
+        "url": "https://cascadespringsnature.org/wp-content/uploads/2026/07/Ravine-before-image-scaled.jpeg",
+        "page": "https://cascadespringsnature.org/cascade-ravine-walk-3/",
+        "wordpressMediaId": 4990
+      }
+    },
+    {
+      "id": "frog-pond",
+      "file": "frog-pond.webp",
+      "width": 809,
+      "height": 863,
+      "crop": [0, 0.2, 1, 1],
+      "credit": "Cascade Springs Nature Conservancy website, home page (Frog Pond Spring Restoration). Photographer not credited.",
+      "source": {
+        "archivePath": "site/wp-content/uploads/2024/02/IMG_9459-scaled.jpg",
+        "sha256": "66731331fef91c2cb9e6c86076e61449b5b0ba90b830ac969372cf35914ab8f8",
+        "url": "https://cascadespringsnature.org/wp-content/uploads/2024/02/IMG_9459-scaled.jpg",
+        "page": "https://cascadespringsnature.org/",
+        "wordpressMediaId": 3485
+      }
+    },
+    {
+      "id": "trail-map-2020-springs",
+      "file": "trail-map-2020-springs.webp",
+      "width": 1080,
+      "height": 719,
+      "crop": [0.35, 0.19, 0.71, 0.5],
+      "pdfPage": 1,
+      "credit": "Cascade Springs Nature Preserve trail map, January 15, 2020, published by the Conservancy (then Friends of Cascade Springs Nature Preserve). Section shown.",
+      "source": {
+        "archivePath": "site/wp-content/uploads/2022/01/Map-1-22-2020.pdf",
+        "sha256": "a9142ed091e08c4614844e8be4bfa286812b7ebaeb54651c16054899d83c44a2",
+        "url": "https://cascadespringsnature.org/wp-content/uploads/2022/01/Map-1-22-2020.pdf",
+        "page": "https://cascadespringsnature.org/explore/map-1-22-2020/",
+        "wordpressMediaId": 1496
+      }
+    }
+  ]
+}

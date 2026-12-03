@@ -1,12 +1,16 @@
 import { featureModel, type FeatureModel } from '@/data/feature-models';
+import { featureStory, type FeatureStory } from '@/data/feature-stories';
 import type { GisSnapshot } from '@/data/gis';
 
 type GisFeature = GisSnapshot['collection']['features'][number];
 export type FeatureDetails = {
   title: string;
   description: string;
+  /** Source map attributes and attribution; kept alongside any story. */
   fields: { label: string; value: string }[];
   model?: FeatureModel;
+  /** Bundled visitor story, which replaces the source description when present. */
+  story?: FeatureStory;
 };
 
 // Text extraction only: this result is rendered in native Text, never HTML/WebView.
@@ -145,13 +149,25 @@ export function featureDetails(snapshot: GisSnapshot, id: string): FeatureDetail
         });
     }
   }
+  const sourceTitle = featureText(properties.name, 200) || 'Map feature';
+  const sourceDescription =
+    featureText(properties.description) ||
+    featureText(properties.description_html) ||
+    'No description available.';
+  const story = featureStory(feature.id);
+  if (story) {
+    // Keep the source record visible as attribution under the story.
+    if (story.title !== sourceTitle) fields.push({ label: 'Source label', value: sourceTitle });
+    if (sourceDescription !== 'No description available.' && sourceDescription !== sourceTitle)
+      fields.push({ label: 'Source description', value: sourceDescription });
+  }
   return {
-    title: featureText(properties.name, 200) || 'Map feature',
-    description:
-      featureText(properties.description) ||
-      featureText(properties.description_html) ||
-      'No description available.',
+    title: story?.title ?? sourceTitle,
+    description: story
+      ? story.lead.flatMap((block) => ('text' in block ? [block.text] : [])).join('\n\n')
+      : sourceDescription,
     fields,
     model: featureModel(feature.id),
+    story,
   };
 }

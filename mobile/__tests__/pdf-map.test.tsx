@@ -81,14 +81,20 @@ test('all real PDF layers compose with supplied trails; switches remove only the
     (f) => f.properties.landmark_kind === 'waterfall',
   )!;
   const details = featureDetails(data, waterfall.id)!;
-  expect(details.title).toBe('Waterfall');
+  // The bundled visitor story names the falls; the source map label stays visible.
+  expect(details.title).toBe('Cascade Falls');
+  expect(details.fields).toContainEqual({ label: 'Source label', value: 'Waterfall' });
   expect(details.fields).toContainEqual({ label: 'Symbol type', value: 'waterfall' });
   expect(details.fields.find((f) => f.label === 'My Maps annotation')?.value).toContain(
     'View trail details',
   );
   expect(JSON.stringify(details)).not.toContain('<img');
   const spring = data.collection.features.find((f) => f.properties.source_name === 'Spring')!;
-  expect(featureDetails(data, spring.id)?.title).toBe('Spring (My Maps annotation)');
+  expect(featureDetails(data, spring.id)?.title).toBe('Springhouse');
+  expect(featureDetails(data, spring.id)?.fields).toContainEqual({
+    label: 'Source label',
+    value: 'Spring (My Maps annotation)',
+  });
   expect(
     pressedFeatureId(data, [{ id: waterfall.id }, { id: data.collection.features[0].id }]),
   ).toBe(waterfall.id);
@@ -120,4 +126,12 @@ test('chooser exposes all context kinds; applying water visibility preserves the
     ),
   ).toBe(false);
   expect(router.back).not.toHaveBeenCalled();
+  // Storied landmarks are labelled with their story titles on the map.
+  const names = source.children
+    .filter((child) => typeof child !== 'string')
+    .find((layer) => layer.props.id === 'gis-landmark-names')!;
+  const field = JSON.stringify(names.props.layout['text-field']);
+  expect(field).toContain('"Springhouse"');
+  expect(field).toContain('"Cascade Falls"');
+  expect(field).toContain('["get","name"]');
 });

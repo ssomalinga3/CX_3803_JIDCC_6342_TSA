@@ -14,6 +14,7 @@ import { replaceLayers } from '../src/db/gis-import.js';
 import { officialTrailLayer } from '../src/db/official-trails.js';
 import { createLayersRepository } from '../src/modules/gis/layers.repo.js';
 import { localDatabaseUrl } from '../scripts/local-config.mjs';
+import { ensureUnrelatedLayer, UNRELATED_LAYER } from './unrelated-layer.js';
 
 const snapshot = JSON.parse(
   readFileSync(new URL('../../data/cascade-springs-gis/trails.geojson', import.meta.url), 'utf8'),
@@ -117,6 +118,7 @@ integration('supplied trails → PostGIS → API', () => {
   const app = createApp({ layers: createLayersRepository(() => url) });
   const get = () => request(app).get('/api/v1/layers/cascade-map-trails/features');
   beforeAll(async () => {
+    await ensureUnrelatedLayer(url);
     await importSourceMap(url, legacy);
   });
   afterEach(async () => {
@@ -141,7 +143,7 @@ integration('supplied trails → PostGIS → API', () => {
   it('replaces old sections and stale IDs, replays concurrently with legacy writers, and preserves other layers', async () => {
     const landmarks = (await request(app).get('/api/v1/layers/cascade-map-landmarks/features'))
       .body;
-    const unrelated = (await request(app).get('/api/v1/layers/demo-boundaries/features')).body;
+    const unrelated = (await request(app).get(`/api/v1/layers/${UNRELATED_LAYER}/features`)).body;
     await withDatabase(url, (db) =>
       db.execute(
         sql`INSERT INTO gis_feature (feature_id, layer_id, geometry, properties) VALUES ('old-approximate-section', 'cascade-map-trails', ST_GeomFromText('LINESTRING(-84.48 33.715,-84.481 33.716)',4326), '{"name_assignment":"approximate"}')`,
@@ -156,7 +158,7 @@ integration('supplied trails → PostGIS → API', () => {
     expect((await request(app).get('/api/v1/layers/cascade-map-landmarks/features')).body).toEqual(
       landmarks,
     );
-    expect((await request(app).get('/api/v1/layers/demo-boundaries/features')).body).toEqual(
+    expect((await request(app).get(`/api/v1/layers/${UNRELATED_LAYER}/features`)).body).toEqual(
       unrelated,
     );
     // A conversion that excludes a newly nonpublic segment removes the stale public row.

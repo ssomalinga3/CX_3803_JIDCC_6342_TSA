@@ -45,7 +45,7 @@ nvm use
 corepack enable
 pnpm install --frozen-lockfile
 pnpm backend:setup
-pnpm --dir backend db:seed
+pnpm --dir backend db:import:source
 pnpm backend:dev
 ```
 
@@ -145,8 +145,9 @@ limited to development; simulator/emulator addressing depends on the target.
 
 The first migration enables PostGIS; the second creates generic `gis_layer` /
 `gis_feature` tables following the resolved D-12 decision. Run
-`pnpm --dir backend db:seed` for repeatable, clearly labeled synthetic trails,
-boundaries and landmarks. See the [mobile GIS handoff](GIS-HANDOFF.md) for
+`pnpm --dir backend db:import:source` to load the supplied Cascade Springs GIS
+(repeatable). Synthetic demo fixtures were removed; migration
+`0005_remove-demo-gis` deletes any that remain. See the [mobile GIS handoff](GIS-HANDOFF.md) for
 layer IDs, map extent, requests/responses and laptop LAN addressing. There is no
 destructive development reset command.
 

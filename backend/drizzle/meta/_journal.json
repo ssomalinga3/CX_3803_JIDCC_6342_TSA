@@ -36,6 +36,13 @@
       "when": 1795124169752,
       "tag": "0004_notification-delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796342400000,
+      "tag": "0005_remove-demo-gis",
+      "breakpoints": true
     }
   ]
 }

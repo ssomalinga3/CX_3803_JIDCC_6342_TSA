@@ -34,6 +34,7 @@ import { FeatureDetailSheet } from '@/components/feature-detail-sheet';
 import { OffTrailWarning } from '@/components/off-trail-warning';
 import { featureDetails, pressedFeatureId } from '@/data/feature-details';
 import { modelMarkerImages, modelMarkerStyle } from '@/data/feature-models';
+import { storyLabelField } from '@/data/feature-stories';
 import type { GisSnapshot } from '@/data/gis';
 import { DEFAULT_BASEMAP } from '@/data/basemaps';
 import { useBasemapLoad } from '@/hooks/use-basemap-load';
@@ -151,6 +152,11 @@ export default function PreserveMap() {
   // Features with a 3D model get a badge with its miniature instead of a dot.
   const markers = useMemo(
     () => modelMarkerStyle(snapshot?.collection.features.map((feature) => feature.id) ?? []),
+    [snapshot],
+  );
+  // Landmarks with a visitor story show its title on the map.
+  const landmarkLabel = useMemo(
+    () => storyLabelField(snapshot?.collection.features.map((feature) => feature.id) ?? []),
     [snapshot],
   );
   const fittedSnapshot = useRef<typeof snapshot>(undefined);
@@ -639,7 +645,7 @@ export default function PreserveMap() {
                 ['==', ['typeof', ['get', 'name']], 'string'],
               ]}
               layout={{
-                'text-field': ['get', 'name'],
+                'text-field': landmarkLabel,
                 'text-font': ['Noto Sans Regular'],
                 'text-size': 12,
                 // Model badges are larger than the dots, so their names sit lower.
@@ -1019,7 +1025,7 @@ export default function PreserveMap() {
           {!is3d && snapshot && (
             <>
               <Text style={styles.gisTitle}>
-                {snapshot.isDemo ? 'Demo GIS' : 'Public GIS'} · {snapshot.layers.length}{' '}
+                Public GIS · {snapshot.layers.length}{' '}
                 {snapshot.layers.length === 1 ? 'layer' : 'layers'} ·{' '}
                 {snapshot.collection.features.length}{' '}
                 {snapshot.collection.features.length === 1 ? 'feature' : 'features'}

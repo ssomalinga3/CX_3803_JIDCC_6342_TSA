@@ -51,7 +51,7 @@ export const disclaimers: readonly Disclaimer[] = [
   {
     id: 'not-for-navigation',
     title: 'Not for navigation',
-    body: 'Map shapes, including any synthetic or demo geometry, are for orientation only. Do not rely on them for navigation, safety, or emergency routing.',
+    body: 'Map shapes are for orientation only. Do not rely on them for navigation, safety, or emergency routing.',
   },
   {
     id: 'location-privacy',

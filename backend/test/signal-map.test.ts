@@ -17,6 +17,7 @@ import { importPdfMap, readPdfMap } from '../src/db/pdf-map.js';
 import { importOfficialTrails, readOfficialTrails } from '../src/db/official-trails.js';
 import { createLayersRepository } from '../src/modules/gis/layers.repo.js';
 import { localDatabaseUrl } from '../scripts/local-config.mjs';
+import { ensureUnrelatedLayer, UNRELATED_LAYER } from './unrelated-layer.js';
 const snapshot = readSignalMap();
 const legacy = JSON.parse(
   readFileSync(new URL('../../data/cascade-springs/features.geojson', import.meta.url), 'utf8'),
@@ -88,6 +89,7 @@ integration('signal observations through atomic imports, PostGIS and public read
   const expected = [...snapshot.features].sort((a, b) => a.id.localeCompare(b.id));
   const all = () => Promise.all(sourceMapLayers.map(async (l) => (await get(l.layerId)).body));
   beforeAll(async () => {
+    await ensureUnrelatedLayer(url);
     await importSourceMap(url, legacy);
   });
   test('round-trips exact class/pixel/source metadata and GeoJSON coordinates', async () => {
@@ -116,7 +118,7 @@ integration('signal observations through atomic imports, PostGIS and public read
   test('a late signal identity conflict rolls back both signal-only and full-source replacement', async () => {
     const id = snapshot.features.at(-1)!.id;
     await withDatabase(url, (db) =>
-      db.execute(sql`UPDATE gis_feature SET layer_id='demo-boundaries' WHERE feature_id=${id}`),
+      db.execute(sql`UPDATE gis_feature SET layer_id=${UNRELATED_LAYER} WHERE feature_id=${id}`),
     );
     const before = await all();
     try {

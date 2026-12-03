@@ -16,8 +16,5 @@ export function visibleGis(snapshot: GisSnapshot, hidden: ReadonlySet<string>): 
     featureLayers: new Map(
       features.map((feature) => [feature.id, snapshot.featureLayers.get(feature.id)!]),
     ),
-    isDemo:
-      layers.some((layer) => layer.isDemo) ||
-      features.some((feature) => feature.properties.isDemo === true),
   };
 }

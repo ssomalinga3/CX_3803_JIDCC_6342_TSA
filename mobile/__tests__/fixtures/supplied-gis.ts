@@ -58,5 +58,5 @@ export function suppliedSnapshot(): GisSnapshot {
       }),
     ),
   };
-  return { layers, collection, featureLayers, bounds: collectionBounds(collection), isDemo: false };
+  return { layers, collection, featureLayers, bounds: collectionBounds(collection) };
 }

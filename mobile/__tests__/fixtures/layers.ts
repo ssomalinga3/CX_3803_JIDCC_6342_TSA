@@ -57,6 +57,5 @@ export function layersSnapshot(): GisSnapshot {
       ],
     },
     bounds: [-84.48, 33.72, -84.47, 33.73],
-    isDemo: false,
   };
 }
