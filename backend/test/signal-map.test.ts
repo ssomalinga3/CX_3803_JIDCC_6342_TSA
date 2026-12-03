@@ -25,7 +25,7 @@ const legacy = JSON.parse(
 
 test('preserves the reviewed five classes and source pixels without claiming units or readings', () => {
   expect(snapshot.features).toHaveLength(677);
-  expect(sourceMapLayers).toHaveLength(10);
+  expect(sourceMapLayers).toHaveLength(11);
   for (const c of signalContract.classes)
     expect(snapshot.features.filter((f) => f.properties.signal_class === c.label)).toHaveLength(
       c.recovered_count,

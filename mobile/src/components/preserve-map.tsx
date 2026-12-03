@@ -33,8 +33,8 @@ import { gisLayerProps, terrainLayerProps, deviceLocationLayerProps } from '@/da
 import { FeatureDetailSheet } from '@/components/feature-detail-sheet';
 import { OffTrailWarning } from '@/components/off-trail-warning';
 import { featureDetails, pressedFeatureId } from '@/data/feature-details';
-import { modelMarkerImages, modelMarkerStyle } from '@/data/feature-models';
 import { storyLabelField } from '@/data/feature-stories';
+import { mapMarkerImages, mapMarkerStyle } from '@/data/map-markers';
 import type { GisSnapshot } from '@/data/gis';
 import { DEFAULT_BASEMAP } from '@/data/basemaps';
 import { useBasemapLoad } from '@/hooks/use-basemap-load';
@@ -149,9 +149,9 @@ export default function PreserveMap() {
     () => (snapshot ? trailPresentation(snapshot.collection) : undefined),
     [snapshot],
   );
-  // Features with a 3D model get a badge with its miniature instead of a dot.
+  // Features with a 3D model, or a story photo, get a round badge instead of a dot.
   const markers = useMemo(
-    () => modelMarkerStyle(snapshot?.collection.features.map((feature) => feature.id) ?? []),
+    () => mapMarkerStyle(snapshot?.collection.features.map((feature) => feature.id) ?? []),
     [snapshot],
   );
   // Landmarks with a visitor story show its title on the map.
@@ -309,7 +309,7 @@ export default function PreserveMap() {
             minZoom={MIN_ZOOM}
             maxZoom={MAX_ZOOM}
           />
-          <Images images={modelMarkerImages} />
+          <Images images={mapMarkerImages} />
           <GeoJSONSource
             id="public-gis"
             testID="public-gis-source"

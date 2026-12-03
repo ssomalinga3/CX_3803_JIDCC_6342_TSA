@@ -37,6 +37,20 @@ Content lives in [`mobile/src/data/feature-stories.ts`](../../mobile/src/data/fe
 keyed by the stable source feature ID (the same suffix match as
 `feature-models.ts`). Image metadata lives in
 [`mobile/src/data/poi-media.json`](../../mobile/src/data/poi-media.json).
+On the map, a point whose story has a photo and no 3D model shows a round
+photo badge, a thumbnail of its lead photo, in place of the plain dot (the
+Springhouse and Boilerhouse keep their 3D-model badges). Badges live in
+`mobile/assets/poi-markers/`, are made with `tools/model-orbit/make_marker.py`
+from the bundled photo, and are wired in `mobile/src/data/map-markers.ts`; a
+test fails if a photo story lacks one:
+
+```sh
+uv run --locked --project tools/gis python tools/model-orbit/make_marker.py \
+  mobile/assets/poi/cascade-falls.webp mobile/assets/poi-markers/cascade-falls-marker 0.62 0.5 0.5
+uv run --locked --project tools/gis python tools/model-orbit/make_marker.py \
+  mobile/assets/poi/frog-pond.webp mobile/assets/poi-markers/frog-pond-marker 0.34 0.51 0.55
+```
+
 On the map, a storied landmark is labelled with its story title, so the
 marker reads “Springhouse” rather than “Spring (My Maps annotation)”
 (`storyLabelField` in `feature-stories.ts`, a MapLibre `match` on feature ID
@@ -125,9 +139,9 @@ Deliberately not used:
 
 ## Unresolved gaps for review
 
-- **Image reuse and credits.** The Conservancy is the project client, but no
-  written approval for these specific images or credit wording was found.
-  Confirm before release.
+- **Image reuse and credits.** Resolved December 3, 2026: the project team
+  works for the Conservancy, so its website text and images are the client's
+  own material. Keep the credits as written.
 - **Boilerhouse photo match.** The website does not caption `IMG_3206`. It is
   matched visually to the RTAB-Map boilerhouse (board walls over
   concrete-block corners, metal flue, graffiti) and to its location near the

@@ -95,7 +95,10 @@ export function featureDetails(snapshot: GisSnapshot, id: string): FeatureDetail
     ['Signal class', properties.signal_class],
     [
       'Positioning',
-      properties.feature_kind === 'signal_observation' ? properties.positioning : undefined,
+      properties.feature_kind === 'signal_observation' ||
+      properties.source_dataset === 'csnc-interpretive-points'
+        ? properties.positioning
+        : undefined,
     ],
   ];
   for (const [label, value] of attributes) {

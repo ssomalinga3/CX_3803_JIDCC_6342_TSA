@@ -7,7 +7,11 @@ a metadata-free WebP to mobile/assets/poi/. The archive itself stays outside the
 repository.
 
     uv run --locked --project tools/gis python tools/poi-media/prepare_media.py \
-        --archive ~/Downloads/cascadespringsnature.org-archive-2026-12-02
+        --archive ~/Downloads/cascadespringsnature.org-archive-2026-12-02 \
+        --commons ~/Downloads/poi-commons
+
+Entries whose source collection is "wikimedia-commons" are public-domain files
+downloaded from their recorded Wikimedia Commons URL into the --commons folder.
 
 --check verifies the recorded source hashes (when --archive is given) and that
 every bundled image exists with the recorded dimensions, without writing.
@@ -65,18 +69,21 @@ def prepare(entry: dict, source: Path) -> Image.Image:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--archive", type=Path, help="root of the local website archive")
+    parser.add_argument("--commons", type=Path, help="folder of downloaded Wikimedia Commons files")
     parser.add_argument("--check", action="store_true", help="verify without writing")
     args = parser.parse_args()
-    if not args.check and args.archive is None:
-        parser.error("--archive is required unless --check is given")
+    if not args.check and (args.archive is None or args.commons is None):
+        parser.error("--archive and --commons are required unless --check is given")
+    roots = {"conservancy-website-archive": args.archive, "wikimedia-commons": args.commons}
 
     manifest = json.loads(MANIFEST.read_text())
     errors: list[str] = []
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for entry in manifest["media"]:
         out = OUTPUT / entry["file"]
-        if args.archive is not None:
-            source = args.archive / entry["source"]["archivePath"]
+        root = roots[entry["source"].get("collection", "conservancy-website-archive")]
+        if root is not None:
+            source = root / entry["source"]["archivePath"]
             if not source.is_file():
                 errors.append(f"{entry['id']}: missing {source}")
                 continue

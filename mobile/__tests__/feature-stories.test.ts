@@ -6,15 +6,22 @@ import {
   storyLabelField,
 } from '@/data/feature-stories';
 import type { GisSnapshot } from '@/data/gis';
+import { featureModel } from '@/data/feature-models';
+import { mapMarkerImages, mapMarkerStyle, photoMarkerIds } from '@/data/map-markers';
 import poiMedia from '@/data/poi-media.json';
 
 const { readFileSync, existsSync } = jest.requireActual<{
   readFileSync: (path: string, encoding: string) => string;
   existsSync: (path: string) => boolean;
 }>('node:fs');
-const pdfMap = JSON.parse(readFileSync('../data/cascade-springs-gis/pdf-map.geojson', 'utf8'));
+const read = (file: string) =>
+  JSON.parse(readFileSync(`../data/cascade-springs-gis/${file}`, 'utf8')).features;
 type SourceFeature = GisSnapshot['collection']['features'][number];
-const sourceFeatures: SourceFeature[] = pdfMap.features;
+// The supplied map's landmarks plus the curated interpretive points.
+const sourceFeatures: SourceFeature[] = [
+  ...read('pdf-map.geojson'),
+  ...read('interpretive-points.geojson'),
+];
 
 const layer = {
   layerId: 'cascade-map-landmarks',
@@ -42,6 +49,7 @@ test('stories match current landmark IDs and leave marker geometry unchanged', (
   const ids = new Set(sourceFeatures.map((feature) => feature.id));
   expect([...featureStories.keys()].sort()).toEqual([
     'cascade-map-a5fbda05ca7ec64e',
+    'csnc-interpretive-battle-of-utoy-creek',
     'csnp-pdf-poi-boilerhouse',
     'csnp-pdf-poi-waterfall',
     'csnp-pdf-poi-wildlife-frog-pond',
@@ -128,12 +136,22 @@ test('every image is a bundled, credited copy with alt text, caption and its ori
   for (const entry of poiMedia.media) {
     expect(used.has(entry.id)).toBe(true);
     expect(existsSync(`assets/poi/${entry.file}`)).toBe(true);
-    expect(entry.source.url).toMatch(/^https:\/\/cascadespringsnature\.org\/wp-content\/uploads\//);
-    expect(entry.source.page).toMatch(/^https:\/\/cascadespringsnature\.org\//);
     expect(entry.source.sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(entry.credit).toMatch(/Cascade Springs Nature (Conservancy|Preserve)/);
-    // Archive paths are relative; the archive itself stays outside the repository.
-    expect(entry.source.archivePath).toMatch(/^site\//);
+    if ('collection' in entry.source && entry.source.collection === 'wikimedia-commons') {
+      // Outside images must be public domain and say so in the credit.
+      expect('license' in entry && entry.license).toMatch(/^Public domain/);
+      expect(entry.credit).toMatch(/Public domain/);
+      expect(entry.source.url).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+      expect(entry.source.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    } else {
+      expect(entry.source.url).toMatch(
+        /^https:\/\/cascadespringsnature\.org\/wp-content\/uploads\//,
+      );
+      expect(entry.source.page).toMatch(/^https:\/\/cascadespringsnature\.org\//);
+      expect(entry.credit).toMatch(/Cascade Springs Nature (Conservancy|Preserve)/);
+      // Archive paths are relative; the archive itself stays outside the repository.
+      expect(entry.source.archivePath).toMatch(/^site\//);
+    }
   }
 });
 
@@ -146,7 +164,48 @@ test('map labels use story titles for storied landmarks and source names elsewhe
   for (let i = 2; i < field.length - 1; i += 2) pairs.set(field[i] as string, field[i + 1]);
   expect(pairs.get(`${layer.layerId}/cascade-map-a5fbda05ca7ec64e`)).toBe('Springhouse');
   expect(pairs.get(`${layer.layerId}/csnp-pdf-poi-waterfall`)).toBe('Cascade Falls');
-  expect(pairs.size).toBe(4);
+  expect(pairs.size).toBe(5);
   expect([...pairs.values()].join(' ')).not.toMatch(/My Maps annotation/);
   expect(storyLabelField([`${layer.layerId}/csnp-pdf-poi-quarry`])).toEqual(['get', 'name']);
+});
+
+test('points with a story photo get a photo badge; 3D-model points keep their model badge', () => {
+  const ids = landmarks.map((feature) => String(feature.id));
+  const withPhoto = [...featureStories]
+    .filter(([id, story]) =>
+      [story.lead, ...story.sections.map((section) => section.blocks)]
+        .flat()
+        .some((block) => 'image' in block),
+    )
+    .map(([id]) => id)
+    .filter((id) => !featureModel(`${layer.layerId}/${id}`));
+  expect([...photoMarkerIds].sort()).toEqual(withPhoto.sort());
+  const style = mapMarkerStyle(ids);
+  const match = style.image as unknown as unknown[];
+  const pairs = new Map<unknown, unknown>();
+  for (let i = 2; i < match.length - 1; i += 2) pairs.set(match[i], match[i + 1]);
+  const at = (id: string) => pairs.get(`${layer.layerId}/${id}`);
+  expect(at('csnp-pdf-poi-waterfall')).toBe('photo-marker:csnp-pdf-poi-waterfall');
+  expect(at('csnp-pdf-poi-wildlife-frog-pond')).toBe(
+    'photo-marker:csnp-pdf-poi-wildlife-frog-pond',
+  );
+  expect(at('csnp-pdf-poi-boilerhouse')).toBe('model-marker:csnp-pdf-poi-boilerhouse');
+  expect(at('cascade-map-a5fbda05ca7ec64e')).toBe('model-marker:cascade-map-a5fbda05ca7ec64e');
+  expect(at('csnp-pdf-poi-quarry')).toBeUndefined();
+  expect(style.ids).toHaveLength(5);
+  for (const name of pairs.values()) expect(mapMarkerImages[name as string]).toBeDefined();
+});
+
+test('the Battle of Utoy Creek point is a cited interpretive point with its positioning shown', () => {
+  const battle = details('csnc-interpretive-battle-of-utoy-creek');
+  expect(battle.title).toBe('Battle of Utoy Creek');
+  expect(battle.model).toBeUndefined();
+  expect(battle.description).toMatch(/^In August 1864/);
+  const positioning = battle.fields.find((field) => field.label === 'Positioning');
+  expect(positioning?.value).toMatch(/not a surveyed battle line/);
+  expect(battle.fields.map((field) => field.label)).not.toContain('Source label');
+  const images = [battle.story!.lead, ...battle.story!.sections.map((s) => s.blocks)]
+    .flat()
+    .flatMap((block) => ('image' in block ? [block.image.id] : []));
+  expect(images).toEqual(['utoy-creek-battlefield-map', 'utoy-creek-1864-map']);
 });

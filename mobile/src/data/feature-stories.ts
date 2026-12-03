@@ -25,6 +25,8 @@ const mediaSources: Record<MediaId, ImageRequireSource> = {
   'ravine-before': require('../../assets/poi/ravine-before.webp'),
   'frog-pond': require('../../assets/poi/frog-pond.webp'),
   'trail-map-2020-springs': require('../../assets/poi/trail-map-2020-springs.webp'),
+  'utoy-creek-battlefield-map': require('../../assets/poi/utoy-creek-battlefield-map.webp'),
+  'utoy-creek-1864-map': require('../../assets/poi/utoy-creek-1864-map.webp'),
 };
 
 export type StoryImage = {
@@ -347,6 +349,79 @@ const stories = new Map<string, FeatureStory>([
       ],
       resources: [],
       readMore: 'https://cascadespringsnature.org/frog-pond-spring-restoration/',
+    },
+  ],
+  [
+    // A curated interpretive point (data/cascade-springs-gis/interpretive-points.geojson).
+    'csnc-interpretive-battle-of-utoy-creek',
+    {
+      title: 'Battle of Utoy Creek',
+      lead: [
+        text(
+          'In August 1864, Union and Confederate armies fought across this ground. Confederate troops dug in along the wooded ridge south of Cascade Road, and faint traces of their earthworks still run along the ridge trail here.',
+        ),
+        text(
+          'The battle was part of the Atlanta campaign. Union General William T. Sherman was trying to reach the railroad at East Point that supplied Atlanta.',
+        ),
+        image(
+          'utoy-creek-battlefield-map',
+          'Topographic map of southwest Atlanta with a black outline for the battlefield study area and a red outline for the core area. Cascade Springs Nature Preserve is labelled inside the red outline, near its left side.',
+          'A 2010 National Park Service map of the Utoy Creek battlefield. The preserve, labelled at the left, lies entirely inside the red battlefield core area, where the main fighting took place.',
+        ),
+      ],
+      sections: [
+        {
+          heading: 'What to look for',
+          blocks: [
+            text(
+              'Long, shallow ditches and low mounds that follow the hillside below the ridge trail. These are worn-down rifle pits and trenches. Wider hollows on high points may mark artillery positions.',
+            ),
+            text(
+              'A 2016 historical marker near the parking lot describes the fighting here. Two older state markers stand on Cascade Avenue at the northeast corner of the preserve.',
+            ),
+            text(
+              'Please leave the ground as you find it. Digging or using metal detectors to hunt for relics destroys what is left of the site.',
+            ),
+          ],
+        },
+        {
+          heading: 'History',
+          blocks: [
+            text(
+              'On August 6, 1864, Union troops of General John Schofield’s army attacked south from Sandtown Road, today’s Cascade Road. General William Bate’s Confederate division, including Kentucky’s “Orphan Brigade”, held the ridge behind felled trees and log barricades and drove the assault back with heavy Union losses.',
+            ),
+            text(
+              'Bate pulled back only after other Union troops came around his left flank from the direction of Cascade Springs. Union forces then dug in nearby and stayed until late August.',
+            ),
+            text(
+              'The battle was inconclusive. The railroad stayed in Confederate hands for the moment, and Sherman turned to a siege of Atlanta. Sources give different casualty counts, but all put Union losses well above Confederate losses.',
+            ),
+            text(
+              'This marker stands on the ridge trail, near where trail guides describe surviving earthworks. It marks the area, not a single surveyed position.',
+            ),
+          ],
+        },
+        {
+          heading: 'Reading the 1864 map',
+          blocks: [
+            image(
+              'utoy-creek-1864-map',
+              'Hand-drawn 1864 map in brown ink with red and blue lines of entrenchments, scattered farm names, mills and roads, and a blue-lined road labelled Sandtown Road running diagonally across the lower half.',
+              'Part of an 1864 U.S. Army engineers’ map of the siege of Atlanta. Union lines are drawn in red and Confederate lines in blue; Sandtown Road, now Cascade Road, runs diagonally across the lower half. It shows how close the two lines were, but it predates today’s streets, so use it as a picture of the battle, not a guide to this spot.',
+            ),
+          ],
+        },
+      ],
+      resources: [
+        {
+          label: 'Utoy Creek on the American Battlefield Trust website',
+          url: 'https://www.battlefields.org/learn/civil-war/battles/utoy-creek',
+          note: 'Optional external resource. A short account of the battle and its place in the Atlanta campaign, from a national battlefield preservation group.',
+        },
+      ],
+      // The Conservancy's history section (About page) covers the land's past;
+      // it has no page dedicated to the battle.
+      readMore: 'https://cascadespringsnature.org/about/',
     },
   ],
 ]);

@@ -112,6 +112,7 @@ try {
         ['cascade-terrain-supplied', 29],
         ['cascade-terrain-usgs', 33],
         ['cascade-cell-signal', 677],
+        ['cascade-interpretive-points', 1],
       ]) {
         const response = await fetch(`${base}/api/v1/layers/${id}/features`);
         assert.equal(response.status, 200);

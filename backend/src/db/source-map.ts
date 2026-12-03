@@ -4,6 +4,7 @@ import { officialTrailLayer, readOfficialTrails } from './official-trails.js';
 import { pdfMapLayers, pdfMapReplacements, readPdfMap } from './pdf-map.js';
 import { terrainLayers, terrainReplacements, readTerrainMap } from './terrain-map.js';
 import { signalLayer, readSignalMap } from './signal-map.js';
+import { interpretiveLayer, readInterpretivePoints } from './interpretive-points.js';
 
 export const sourceMapUrl = 'https://www.google.com/maps/d/viewer?mid=1Q5BTcAcUwxp9Y320UwsszoCLO0k';
 export const sourceMapLayers: readonly ImportLayerSpec[] = [
@@ -11,6 +12,7 @@ export const sourceMapLayers: readonly ImportLayerSpec[] = [
   ...pdfMapLayers,
   ...terrainLayers,
   signalLayer,
+  interpretiveLayer,
 ];
 
 /** Validate the dataset-specific ingestion contract before opening a transaction. */
@@ -76,5 +78,6 @@ export async function importSourceMap(connectionString: string, value: unknown):
     ...pdfMapReplacements(readPdfMap()),
     ...terrainReplacements(readTerrainMap()),
     { layer: signalLayer, collection: readSignalMap() },
+    { layer: interpretiveLayer, collection: readInterpretivePoints() },
   ]);
 }

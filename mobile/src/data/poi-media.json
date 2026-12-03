@@ -91,6 +91,38 @@
         "page": "https://cascadespringsnature.org/explore/map-1-22-2020/",
         "wordpressMediaId": 1496
       }
+    },
+    {
+      "id": "utoy-creek-battlefield-map",
+      "file": "utoy-creek-battlefield-map.webp",
+      "width": 1080,
+      "height": 826,
+      "crop": [0, 0, 1, 1],
+      "credit": "Map: American Battlefield Protection Program, National Park Service, 2010. Public domain (U.S. government work), via Wikimedia Commons.",
+      "license": "Public domain (PD-USGov)",
+      "source": {
+        "collection": "wikimedia-commons",
+        "archivePath": "utoy-creek-abpp-battlefield-map-2010.jpg",
+        "sha256": "30ebc8b6ab7e9c08860f432554c1f9315cb4320c98ee650bbc9fe9105f75a206",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Utoy_Creek_Battlefield_Georgia.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Utoy_Creek_Battlefield_Georgia.jpg"
+      }
+    },
+    {
+      "id": "utoy-creek-1864-map",
+      "file": "utoy-creek-1864-map.webp",
+      "width": 1080,
+      "height": 901,
+      "crop": [0, 0, 1, 1],
+      "credit": "Map: O. M. Poe and E. Molitor, U.S. Engineer Bureau, 1864 (detail of the siege of Atlanta map, Library of Congress). Public domain, via Wikimedia Commons.",
+      "license": "Public domain (PD-US-expired)",
+      "source": {
+        "collection": "wikimedia-commons",
+        "archivePath": "utoy-creek-federal-positions-poe-1864.jpg",
+        "sha256": "de387e68809e9395995e76b2363caf1e8b8d0db1442f76095686083fdb07a5fb",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Battle_of_Utoy_Creek_area.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Battle_of_Utoy_Creek_area.jpg"
+      }
     }
   ]
 }

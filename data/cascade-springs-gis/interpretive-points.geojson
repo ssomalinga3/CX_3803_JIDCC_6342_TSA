@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "csnc-interpretive-battle-of-utoy-creek",
+      "geometry": { "type": "Point", "coordinates": [-84.476688, 33.716438] },
+      "properties": {
+        "name": "Battle of Utoy Creek",
+        "feature_kind": "landmark",
+        "landmark_kind": "historical_site",
+        "isDemo": false,
+        "source_dataset": "csnc-interpretive-points",
+        "positioning": "Placed at the Google Maps historical place “Battle of Utoy Creek Ga Aug 6, 1864” (plus code PG8F+H8 Atlanta), about 20 m from the Battle Ridge Trail. An interpretive location, not a surveyed battle line or earthwork.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Battle_of_Utoy_Creek",
+          "https://cascadespringsnature.org/3d-flip-book/cascade-springs-an-atlanta-urban-spa-by-russel-a-zaring/",
+          "https://plus.codes/865QPG8F+H8"
+        ]
+      }
+    }
+  ]
+}

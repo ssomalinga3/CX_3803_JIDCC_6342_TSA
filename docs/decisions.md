@@ -20,8 +20,9 @@ with a tappable link to the original page. External resources open only on
 tap. This settles the content source for history text on these points (part of
 D-05) without changing pillars, layers or marker positions. Four points have
 stories; the others keep their existing details until sources support them.
-Still open: written confirmation of image reuse and credits, the boilerhouse
-photo match, and whether the 2020 map's “Pump House” is the boilerhouse. See
+The owner confirmed the team works for the Conservancy, so its website text
+and images are the client's own material (credits kept). Still open: the
+boilerhouse photo match, and whether the 2020 map's “Pump House” is the boilerhouse. See
 [sources, media and gaps](development/poi-stories.md).
 
 ## Report email transport (November 30, 2026)
