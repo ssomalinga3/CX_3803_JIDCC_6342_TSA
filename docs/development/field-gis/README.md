@@ -14,15 +14,15 @@ Start the local backend and migrate its PostGIS database as described in the
 [local startup guide](../local-startup.md). From the workspace root, run:
 
 ```sh
-pnpm --dir backend db:import:field atlanta-park-boundary
+pnpm --dir backend db:import:field atlanta-npu
 ```
 
 The slug maps to a WGS84 GeoJSON file in `data/field-gis/`. This explicit command
 validates geometry and display fields, then atomically replaces only the
 named layer and its features. Repeat the command to apply an updated extract.
-The example refreshes the existing `cascade-map-boundary` layer with the City
-polygon. The selected source-map import also refreshes that boundary along with
-the project-supplied layers. Other field snapshots each have a separate layer ID.
+Field snapshots each have a separate layer ID. The City boundary is the
+exception and updates the existing `cascade-map-boundary` layer. The selected
+source-map import also refreshes it with the project-supplied layers.
 
 The existing mobile GIS snapshot cache stores these public vectors after a
 successful refresh. Offline basemap coverage depends on the selected basemap.

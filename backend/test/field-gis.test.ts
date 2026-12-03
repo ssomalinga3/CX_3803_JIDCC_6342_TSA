@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
 import { parseFieldGis, readCityParkBoundary } from '../src/db/field-gis.js';
 
 const layer = {
@@ -75,5 +77,20 @@ test('publishes the City snapshot as the existing preserve layer using its exist
   expect(collection.features[0]?.properties).not.toHaveProperty('color');
   expect(() => parseFieldGis('atlanta-park-boundary', snapshot())).toThrow(
     'Invalid City park boundary snapshot',
+  );
+});
+
+test('keeps both planning units intersecting the preserve in the source snapshot', () => {
+  const extract = JSON.parse(
+    readFileSync(new URL('../../data/field-gis/atlanta-npu.geojson', import.meta.url), 'utf8'),
+  );
+  const { layer, collection } = parseFieldGis('atlanta-npu', extract);
+  expect(layer).toMatchObject({
+    layerId: 'cascade-field-atlanta-npu',
+    layerType: 'field_context',
+    geometryType: 'MultiPolygon',
+  });
+  expect(collection.features.map((feature) => feature.properties.name)).toEqual(
+    expect.arrayContaining(['NPU I', 'NPU R']),
   );
 });
