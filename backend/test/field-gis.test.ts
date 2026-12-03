@@ -73,6 +73,7 @@ test('publishes the City snapshot as the existing preserve layer using its exist
   expect(collection.features[0]?.properties).toMatchObject({
     feature_kind: 'boundary',
     boundary_kind: 'preserve',
+    isDemo: false,
   });
   expect(collection.features[0]?.properties).not.toHaveProperty('color');
   expect(() => parseFieldGis('atlanta-park-boundary', snapshot())).toThrow(

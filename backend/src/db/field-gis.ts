@@ -116,7 +116,7 @@ export function parseFieldGis(slugName: string, data: unknown) {
       id: `${layerId}/${feature.id}`,
       geometry: feature.geometry as FeatureCollection['features'][number]['geometry'],
       properties: isPreserveBoundary
-        ? { feature_kind: 'boundary', boundary_kind: 'preserve', name, description }
+        ? { feature_kind: 'boundary', boundary_kind: 'preserve', name, description, isDemo: false }
         : { feature_kind: 'field_context', name, description, color, opacity, map_label },
     });
   }
