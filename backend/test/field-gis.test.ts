@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
 import { parseFieldGis } from '../src/db/field-gis.js';
 
 const layer = {
@@ -56,5 +58,20 @@ test('rejects a mismatched or invalid geometry, invalid paint and empty input', 
   );
   expect(() => parseFieldGis('parks', { ...snapshot(), features: [] })).toThrow(
     'Invalid field GIS collection',
+  );
+});
+
+test('keeps both planning units intersecting the preserve in the source snapshot', () => {
+  const extract = JSON.parse(
+    readFileSync(new URL('../../data/field-gis/atlanta-npu.geojson', import.meta.url), 'utf8'),
+  );
+  const { layer, collection } = parseFieldGis('atlanta-npu', extract);
+  expect(layer).toMatchObject({
+    layerId: 'cascade-field-atlanta-npu',
+    layerType: 'field_context',
+    geometryType: 'MultiPolygon',
+  });
+  expect(collection.features.map((feature) => feature.properties.name)).toEqual(
+    expect.arrayContaining(['NPU I', 'NPU R']),
   );
 });
