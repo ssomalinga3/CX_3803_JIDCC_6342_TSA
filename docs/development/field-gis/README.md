@@ -12,7 +12,7 @@ Start the local backend and migrate its PostGIS database as described in the
 [local startup guide](../local-startup.md). From the workspace root, run:
 
 ```sh
-pnpm --dir backend db:import:field atlanta-park-boundary
+pnpm --dir backend db:import:field atlanta-npu
 ```
 
 The slug maps to a WGS84 GeoJSON file in `data/field-gis/`. This explicit command
