@@ -1,6 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
 import type { FeatureCollection } from '../modules/gis/types.js';
 import { replaceLayers, type ImportLayerSpec } from './gis-import.js';
 
+const cityParkBoundarySlug = 'atlanta-park-boundary';
+export const retiredParkBoundaryLayerIds = ['cascade-field-atlanta-park-boundary'] as const;
+export const preserveBoundaryLayerId = 'cascade-map-boundary';
 const geometryTypes = new Set(['MultiPolygon', 'MultiLineString', 'Point']);
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -74,7 +79,11 @@ export function parseFieldGis(slugName: string, data: unknown) {
     throw new Error('Invalid field GIS metadata');
   }
 
-  const layerId = `cascade-field-${slugName}`;
+  const isPreserveBoundary = slugName === cityParkBoundarySlug;
+  if (isPreserveBoundary && (geometryType !== 'MultiPolygon' || data.features.length !== 1)) {
+    throw new Error('Invalid City park boundary snapshot');
+  }
+  const layerId = isPreserveBoundary ? preserveBoundaryLayerId : `cascade-field-${slugName}`;
   const features: FeatureCollection['features'] = [];
   for (const feature of data.features) {
     if (
@@ -107,15 +116,17 @@ export function parseFieldGis(slugName: string, data: unknown) {
       type: 'Feature',
       id: `${layerId}/${feature.id}`,
       geometry: feature.geometry as FeatureCollection['features'][number]['geometry'],
-      properties: {
-        feature_kind: 'field_context',
-        name,
-        description,
-        color,
-        opacity,
-        map_label,
-        ...(line_style === 'dashed' ? { line_style } : {}),
-      },
+      properties: isPreserveBoundary
+        ? { feature_kind: 'boundary', boundary_kind: 'preserve', name, description, isDemo: false }
+        : {
+            feature_kind: 'field_context',
+            name,
+            description,
+            color,
+            opacity,
+            map_label,
+            ...(line_style === 'dashed' ? { line_style } : {}),
+          },
     });
   }
   const layer: ImportLayerSpec = {
@@ -123,13 +134,26 @@ export function parseFieldGis(slugName: string, data: unknown) {
     name,
     description,
     source,
-    layerType: 'field_context',
+    layerType: isPreserveBoundary ? 'boundary' : 'field_context',
     geometryType: geometryType as ImportLayerSpec['geometryType'],
   };
   const collection: FeatureCollection = { type: 'FeatureCollection', features };
   return { layer, collection };
 }
 
+export function readCityParkBoundary() {
+  const snapshot = readFileSync(
+    new URL('../../../data/field-gis/atlanta-park-boundary.geojson', import.meta.url),
+    'utf8',
+  );
+  return parseFieldGis(cityParkBoundarySlug, JSON.parse(snapshot));
+}
+
 export async function importFieldGis(connection: string, slugName: string, data: unknown) {
-  await replaceLayers(connection, 5, [parseFieldGis(slugName, data)]);
+  const replacement = parseFieldGis(slugName, data);
+  if (slugName === cityParkBoundarySlug) {
+    await replaceLayers(connection, 2, [replacement], retiredParkBoundaryLayerIds);
+  } else {
+    await replaceLayers(connection, 5, [replacement]);
+  }
 }

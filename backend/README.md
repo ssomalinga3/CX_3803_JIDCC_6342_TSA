@@ -15,7 +15,7 @@ cloud object check with cleanup). Email uses the same AWS credentials through th
 SES API (`reports:deliver --send`); neither photo check sends a notification.
 
 Current GIS selection: `pnpm --dir backend db:import:source` atomically imports
-36 supplied trails, 33 PDF/context features, 62 terrain features and 677 approximate
+36 supplied trails, the City preserve boundary, 32 PDF context features, 62 terrain features and 677 approximate
 signal samples across ten layers. `db:import:trails`, `db:import:pdf`,
 `db:import:terrain` and `db:import:signal` replace their own layers only; legacy
 `db:import:boundary` selects the six PDF/context layers. All writers share the
