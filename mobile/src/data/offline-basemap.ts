@@ -31,11 +31,22 @@ function onError(pack: OfflinePack) {
 }
 
 const starting = new Map<string, Promise<OfflinePackStatus>>();
+const operations = new Map<string, Promise<unknown>>();
+
+function serialize<T>(style: string, operation: () => Promise<T>): Promise<T> {
+  const task = (operations.get(style) ?? Promise.resolve()).catch(() => {}).then(operation);
+  operations.set(style, task);
+  const finished = () => {
+    if (operations.get(style) === task) operations.delete(style);
+  };
+  void task.then(finished, finished);
+  return task;
+}
 
 export function downloadBasemap(style: string): Promise<OfflinePackStatus> {
   const pending = starting.get(style);
   if (pending) return pending;
-  const request = start(style).finally(() => {
+  const request = serialize(style, () => start(style)).finally(() => {
     if (starting.get(style) === request) starting.delete(style);
   });
   starting.set(style, request);
@@ -64,10 +75,14 @@ async function start(style: string): Promise<OfflinePackStatus> {
   return pack.status();
 }
 
-export async function removeBasemap(style: string): Promise<void> {
-  const pack = await findPack(style);
-  if (pack) {
-    await OfflineManager.deletePack(pack.id);
-    OfflineManager.removeListener(pack.id);
-  }
+export function removeBasemap(style: string): Promise<void> {
+  // A later download must start after removal, not join the start being removed.
+  starting.delete(style);
+  return serialize(style, async () => {
+    const pack = await findPack(style);
+    if (pack) {
+      await OfflineManager.deletePack(pack.id);
+      OfflineManager.removeListener(pack.id);
+    }
+  });
 }
