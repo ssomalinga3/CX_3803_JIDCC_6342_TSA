@@ -11,6 +11,11 @@ import {
   readPdfMap,
   validatePdfMap,
 } from '../src/db/pdf-map.js';
+import {
+  importFieldGis,
+  readCityParkBoundary,
+  retiredParkBoundaryLayerIds,
+} from '../src/db/field-gis.js';
 import { importBoundaryMap } from '../src/db/boundary-map.js';
 import { importSourceMap } from '../src/db/source-map.js';
 import { importOfficialTrails, readOfficialTrails } from '../src/db/official-trails.js';
@@ -21,11 +26,18 @@ const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta
 const snapshot = readPdfMap();
 const legacy = read('../../data/cascade-springs/features.geojson');
 const boundary = read('../../data/cascade-springs/approximate-boundary.geojson');
+const city = read('../../data/field-gis/atlanta-park-boundary.geojson');
+const archiveBoundary = snapshot.features.find(
+  (feature) => feature.properties.feature_kind === 'boundary',
+)!;
+const [retiredBoundaryId] = retiredParkBoundaryLayerIds;
 
-test('assigns every reviewed feature once, including same-geometry context layers and reconciled landmarks', () => {
+test('selects the City boundary and assigns all reviewed PDF context and landmarks once', () => {
   const replacements = pdfMapReplacements(validatePdfMap(snapshot));
   expect(replacements.map((r) => r.collection.features.length)).toEqual([1, 2, 2, 3, 3, 22]);
   expect(replacements.flatMap((r) => r.collection.features).map((f) => f.id)).toHaveLength(33);
+  expect(replacements[0]).toEqual(readCityParkBoundary());
+  expect(replacements[0]!.collection.features[0]!.geometry).not.toEqual(archiveBoundary.geometry);
   const landmarks = replacements[5]!.collection.features;
   expect(landmarks.filter((f) => f.id.startsWith('csnp-pdf-poi-'))).toHaveLength(15);
   expect(landmarks.filter((f) => f.properties.landmark_kind === 'waterfall')).toHaveLength(1);
@@ -93,6 +105,7 @@ integration('selected PDF map → PostGIS → public API', () => {
         expect.objectContaining({
           layerId: layer.layerId,
           layerType: layer.layerType,
+          source: layer.source,
           pillar: null,
           isDemo: false,
         }),
@@ -109,21 +122,41 @@ integration('selected PDF map → PostGIS → public API', () => {
         sql`SELECT count(*)::int AS count FROM gis_feature WHERE feature_id LIKE 'csnp-pdf-%' AND ST_IsValid(geometry) AND ST_SRID(geometry)=4326`,
       ),
     );
-    expect(result.rows[0]).toEqual({ count: 26 });
+    expect(result.rows[0]).toEqual({ count: 25 });
   });
-  test('legacy replay and mixed concurrent writers cannot downgrade the boundary or landmarks; stale rows removed', async () => {
+  test('legacy replay and concurrent imports keep the City boundary and landmarks and retire the draft overlay', async () => {
     const unrelated = (await get(UNRELATED_LAYER)).body;
     await withDatabase(url, (db) =>
-      db.execute(
-        sql`INSERT INTO gis_feature (feature_id,layer_id,geometry) VALUES ('old-guessed-boundary','cascade-map-boundary',ST_GeomFromText('POINT(0 0)',4326))`,
-      ),
+      db.transaction(async (tx) => {
+        await tx.execute(sql`DELETE FROM gis_feature WHERE layer_id = 'cascade-map-boundary'`);
+        await tx.execute(
+          sql`INSERT INTO gis_feature (feature_id, layer_id, geometry, properties) VALUES (
+            ${archiveBoundary.id}, 'cascade-map-boundary',
+            ST_SetSRID(ST_GeomFromGeoJSON(${JSON.stringify(archiveBoundary.geometry)}), 4326),
+            ${JSON.stringify(archiveBoundary.properties)}::jsonb
+          )`,
+        );
+        await tx.execute(
+          sql`INSERT INTO gis_layer (layer_id, name, description, layer_type, source, is_public)
+              VALUES (${retiredBoundaryId}, 'Draft City boundary', 'Draft overlay', 'field_context', 'City', true)`,
+        );
+        await tx.execute(
+          sql`INSERT INTO gis_feature (feature_id, layer_id, geometry)
+              VALUES ('draft-city-boundary', ${retiredBoundaryId}, ST_GeomFromText('POINT(0 0)',4326))`,
+        );
+      }),
     );
     await Promise.all([
       importPdfMap(url, snapshot),
       importBoundaryMap(url, boundary),
       importSourceMap(url, legacy),
+      importFieldGis(url, 'atlanta-park-boundary', city),
       importOfficialTrails(url, readOfficialTrails()),
     ]);
+    expect((await get(retiredBoundaryId)).status).toBe(404);
+    expect((await request(app).get('/api/v1/layers')).body.layers).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ layerId: retiredBoundaryId })]),
+    );
     for (const { layer, collection } of pdfMapReplacements(snapshot)) {
       expect((await get(layer.layerId)).body.features).toEqual(
         [...collection.features].sort((a, b) => a.id.localeCompare(b.id)),
