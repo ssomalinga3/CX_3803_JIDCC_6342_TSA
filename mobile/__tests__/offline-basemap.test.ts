@@ -130,3 +130,74 @@ it('resumes an interrupted download in the original pack', async () => {
   expect(existing.resume).toHaveBeenCalledTimes(1);
   expect(manager.createPack).not.toHaveBeenCalled();
 });
+
+it('removes a pack even when removal is requested before creation finishes', async () => {
+  const packs: OfflinePack[] = [];
+  let completeCreation!: () => void;
+  let creationStarted!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    completeCreation = resolve;
+  });
+  const entered = new Promise<void>((resolve) => {
+    creationStarted = resolve;
+  });
+  manager.getPacks.mockImplementation(async () => [...packs]);
+  manager.createPack.mockImplementation(async () => {
+    creationStarted();
+    await gate;
+    const created = pack('active');
+    packs.push(created);
+    return created;
+  });
+  manager.deletePack.mockImplementation(async (id) => {
+    packs.splice(
+      packs.findIndex((entry) => entry.id === id),
+      1,
+    );
+  });
+  const downloading = downloadBasemap(style);
+  await entered;
+  const removing = removeBasemap(style);
+  completeCreation();
+  await Promise.all([downloading, removing]);
+  expect(manager.deletePack).toHaveBeenCalledWith('saved');
+  expect(manager.removeListener).toHaveBeenCalledWith('saved');
+  await expect(basemapStatus(style)).resolves.toBeUndefined();
+});
+
+it('starts a new pack after a pending removal instead of reusing the deleted pack', async () => {
+  const existing = pack('complete');
+  let finishDeletion!: () => void;
+  let deletionStarted!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    finishDeletion = resolve;
+  });
+  const entered = new Promise<void>((resolve) => {
+    deletionStarted = resolve;
+  });
+  let packs = [existing];
+  manager.getPacks.mockImplementation(async () => [...packs]);
+  manager.deletePack.mockImplementation(async () => {
+    deletionStarted();
+    await gate;
+    packs = [];
+  });
+  manager.createPack.mockResolvedValue(pack('active'));
+  const removing = removeBasemap(style);
+  await entered;
+  const downloading = downloadBasemap(style);
+  finishDeletion();
+  const [, status] = await Promise.all([removing, downloading]);
+  expect(status.state).toBe('active');
+  expect(manager.createPack).toHaveBeenCalledTimes(1);
+});
+
+it('can retry removal after a native deletion failure', async () => {
+  manager.getPacks.mockResolvedValue([pack('complete')]);
+  manager.deletePack.mockRejectedValueOnce(new Error('Storage unavailable'));
+  await expect(removeBasemap(style)).rejects.toThrow('Storage unavailable');
+  expect(manager.removeListener).not.toHaveBeenCalled();
+  await expect(removeBasemap(style)).resolves.toBeUndefined();
+  expect(manager.deletePack).toHaveBeenCalledTimes(2);
+  expect(manager.removeListener).toHaveBeenCalledTimes(1);
+});
