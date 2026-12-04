@@ -1,5 +1,6 @@
 import type { FeatureCollection } from '../modules/gis/types.js';
 import { replaceLayers, type ImportLayerSpec } from './gis-import.js';
+import { retiredParkBoundaryLayerIds } from './field-gis.js';
 import { officialTrailLayer, readOfficialTrails } from './official-trails.js';
 import { pdfMapLayers, pdfMapReplacements, readPdfMap } from './pdf-map.js';
 import { terrainLayers, terrainReplacements, readTerrainMap } from './terrain-map.js';
@@ -71,10 +72,15 @@ export function validateSourceMap(value: unknown): FeatureCollection {
 /** Replace all selected source layers atomically; unrelated and demo data stay intact. */
 export async function importSourceMap(connectionString: string, value: unknown): Promise<void> {
   validateSourceMap(value); // Archive validation only; legacy values cannot downgrade selected data.
-  await replaceLayers(connectionString, 2, [
-    { layer: officialTrailLayer, collection: readOfficialTrails() },
-    ...pdfMapReplacements(readPdfMap()),
-    ...terrainReplacements(readTerrainMap()),
-    { layer: signalLayer, collection: readSignalMap() },
-  ]);
+  await replaceLayers(
+    connectionString,
+    2,
+    [
+      { layer: officialTrailLayer, collection: readOfficialTrails() },
+      ...pdfMapReplacements(readPdfMap()),
+      ...terrainReplacements(readTerrainMap()),
+      { layer: signalLayer, collection: readSignalMap() },
+    ],
+    retiredParkBoundaryLayerIds,
+  );
 }

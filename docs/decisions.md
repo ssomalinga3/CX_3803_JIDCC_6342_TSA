@@ -408,3 +408,11 @@ No provider accounts or keys were supplied or activated. Keyed candidates remain
 disabled under the existing zero-charge gate; no paid plan, account signup,
 server cache or offline coverage is inferred. Preserve the separate offline
 prototype as an explicit configured source. See the [implementation record](development/basemap-options.md).
+
+## December 3, 2026 — D-05 City preserve boundary replacement
+
+The project owner selected the City of Atlanta Parks polygon as the source for
+the existing preserve boundary. Preserve the `cascade-map-boundary` layer ID,
+visibility defaults and purple styling. Source and legacy import commands select
+the City polygon, and the georeferenced PDF extraction retains the former
+polygon as source evidence. See the [boundary source and verification](development/field-gis/atlanta-park-boundary.md).
