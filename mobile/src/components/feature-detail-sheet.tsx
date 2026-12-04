@@ -10,9 +10,11 @@ import { useTheme } from '@/hooks/use-theme';
 export function FeatureDetailSheet({
   details,
   onClose,
+  onViewBattlefield,
 }: {
   details: FeatureDetails;
   onClose: () => void;
+  onViewBattlefield?: () => void;
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -56,7 +58,7 @@ export function FeatureDetailSheet({
             <ModelViewer model={details.model} onDraggingChange={setOrbiting} />
           ) : null}
           {details.story ? (
-            <FeatureStoryBody story={details.story} />
+            <FeatureStoryBody story={details.story} onViewBattlefield={onViewBattlefield} />
           ) : (
             <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
               <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>

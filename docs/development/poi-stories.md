@@ -58,6 +58,8 @@ that falls back to the source name). Existing landmarks retain their geometry,
 source labels, attribution and 3D models. The Battle of Utoy Creek is imported as a separate public landmark
 layer alongside the supplied map. Its full positioning note appears under
 Map details. See the [interpretive point record](../../data/cascade-springs-gis/INTERPRETIVE-POINTS.md).
+When the [battlefield layer](field-gis/utoy-battlefield.md) is available,
+**View battlefield** in the battle story enables it and frames both NPS boundaries.
 
 ## Points changed
 

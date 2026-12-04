@@ -88,7 +88,7 @@ export function parseFieldGis(slugName: string, data: unknown) {
     ) {
       throw new Error('Invalid field GIS feature');
     }
-    const { name, description, color, opacity, map_label } = feature.properties;
+    const { name, description, color, opacity, map_label, line_style } = feature.properties;
     if (
       !text(name, 160) ||
       !text(description, 500) ||
@@ -98,7 +98,8 @@ export function parseFieldGis(slugName: string, data: unknown) {
       !Number.isFinite(opacity) ||
       opacity < 0 ||
       opacity > 0.65 ||
-      !(map_label === '' || text(map_label, 80))
+      !(map_label === '' || text(map_label, 80)) ||
+      (line_style !== undefined && line_style !== 'dashed')
     ) {
       throw new Error('Invalid field GIS feature properties');
     }
@@ -106,7 +107,15 @@ export function parseFieldGis(slugName: string, data: unknown) {
       type: 'Feature',
       id: `${layerId}/${feature.id}`,
       geometry: feature.geometry as FeatureCollection['features'][number]['geometry'],
-      properties: { feature_kind: 'field_context', name, description, color, opacity, map_label },
+      properties: {
+        feature_kind: 'field_context',
+        name,
+        description,
+        color,
+        opacity,
+        map_label,
+        ...(line_style === 'dashed' ? { line_style } : {}),
+      },
     });
   }
   const layer: ImportLayerSpec = {

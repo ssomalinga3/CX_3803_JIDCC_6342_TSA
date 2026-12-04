@@ -74,10 +74,16 @@ test('ground fills cannot cover trails/markers and labels stay above geometry', 
     'gis-boundary-outline',
     'gis-field-fill',
     'gis-field-lines',
+    'gis-field-dashed-lines',
     'gis-signal-samples',
   ]) {
     expect(ids.indexOf(lower)).toBeLessThan(ids.indexOf('gis-trail-casing'));
   }
+  expect(
+    rendered.find((layer) => layer.props.id === 'gis-field-dashed-lines')?.props.paint,
+  ).toMatchObject({
+    'line-dasharray': [3, 2],
+  });
   expect(ids.indexOf('gis-landmarks')).toBeGreaterThan(ids.indexOf('gis-unnamed-connections'));
   expect(ids.indexOf('gis-elevation-labels')).toBeGreaterThan(ids.indexOf('gis-landmarks'));
   expect(ids.indexOf('gis-trail-names')).toBeGreaterThan(ids.indexOf('gis-elevation-labels'));

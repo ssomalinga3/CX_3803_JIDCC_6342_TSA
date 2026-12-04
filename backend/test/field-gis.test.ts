@@ -75,3 +75,31 @@ test('keeps both planning units intersecting the preserve in the source snapshot
     expect.arrayContaining(['NPU I', 'NPU R']),
   );
 });
+
+test('imports both public NPS Utoy Creek boundaries with distinct display styles', () => {
+  const extract = JSON.parse(
+    readFileSync(new URL('../../data/field-gis/utoy-battlefield.geojson', import.meta.url), 'utf8'),
+  );
+  const { layer, collection } = parseFieldGis('utoy-battlefield', extract);
+  expect(layer).toMatchObject({
+    layerId: 'cascade-field-utoy-battlefield',
+    layerType: 'field_context',
+    geometryType: 'MultiPolygon',
+    source: expect.stringContaining('National Park Service'),
+  });
+  expect(collection.features).toEqual([
+    expect.objectContaining({
+      id: 'cascade-field-utoy-battlefield/ga019-core',
+      properties: expect.objectContaining({ name: 'Battlefield core area', opacity: 0.16 }),
+    }),
+    expect.objectContaining({
+      id: 'cascade-field-utoy-battlefield/ga019-study',
+      properties: expect.objectContaining({ name: 'Battlefield study area', line_style: 'dashed' }),
+    }),
+  ]);
+  expect(collection.features[0]?.properties).not.toHaveProperty('line_style');
+  extract.features[1].properties.line_style = 'unrecognized';
+  expect(() => parseFieldGis('utoy-battlefield', extract)).toThrow(
+    'Invalid field GIS feature properties',
+  );
+});

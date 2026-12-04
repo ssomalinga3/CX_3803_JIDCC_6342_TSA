@@ -1,3 +1,4 @@
+import { BATTLEFIELD_LAYER_ID } from '@/data/battlefield';
 import { featureModel, type FeatureModel } from '@/data/feature-models';
 import { featureStory, type FeatureStory } from '@/data/feature-stories';
 import type { GisSnapshot } from '@/data/gis';
@@ -44,7 +45,9 @@ export function featureText(value: unknown, limit = 4000): string {
     .slice(0, limit);
 }
 
-function priority(feature: GisFeature): number {
+function priority(snapshot: GisSnapshot, feature: GisFeature): number {
+  // Regional battlefield areas surround the preserve and should yield to local features.
+  if (snapshot.featureLayers.get(feature.id)?.layerId === BATTLEFIELD_LAYER_ID) return 7;
   if (feature.properties.feature_kind === 'signal_observation') return 1.5;
   if (feature.properties.feature_kind === 'elevation_band') return 3;
   if (feature.properties.feature_kind === 'hillshade') return 6;
@@ -67,7 +70,8 @@ export function pressedFeatureId(snapshot: GisSnapshot, hits: unknown): string |
   );
   return snapshot.collection.features
     .filter((feature) => ids.has(feature.id))
-    .sort((a, b) => priority(a) - priority(b) || a.id.localeCompare(b.id))[0]?.id;
+    .sort((a, b) => priority(snapshot, a) - priority(snapshot, b) || a.id.localeCompare(b.id))[0]
+    ?.id;
 }
 
 export function featureDetails(snapshot: GisSnapshot, id: string): FeatureDetails | undefined {
