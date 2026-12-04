@@ -132,6 +132,73 @@ export function LayerSelectionScreen() {
         <Text style={[styles.description, { color: theme.textSecondary }]}>
           Changes appear on your map immediately.
         </Text>
+        <View collapsable={false} style={styles.section}>
+          <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
+            Map appearance
+          </Text>
+          <View style={[styles.surface, { backgroundColor: theme.background }]}>
+            <BasemapChoice />
+            <View style={styles.mapView}>
+              <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
+                Map view
+              </Text>
+              <View style={[styles.choiceRow, stackChoices && styles.stackedChoices]}>
+                {(['2d', '3d'] as const).map((mode) => (
+                  <RadioChoice
+                    key={mode}
+                    label={mode === '2d' ? '2D map' : '3D terrain'}
+                    accessibilityLabel={mode === '2d' ? 'Use 2D map' : 'Use 3D terrain map'}
+                    hint="Replaces the map immediately and keeps your location preference"
+                    checked={mapMode === mode}
+                    onPress={() => chooseMapMode(mode)}
+                  />
+                ))}
+              </View>
+              <Text style={[styles.description, { color: theme.textSecondary }]}>
+                3D shows your base map on USGS terrain, preserve trails and your location when
+                enabled. Other GIS layer choices apply to 2D.
+              </Text>
+            </View>
+          </View>
+          {OFFLINE_STYLE && (Platform.OS === 'android' || Platform.OS === 'ios') && (
+            <OfflineBasemapControls mapStyle={OFFLINE_STYLE} disabled={optionsDisabled} />
+          )}
+        </View>
+        {layers.length > 0 && (
+          <View collapsable={false} style={styles.section}>
+            <View style={styles.sectionHeading}>
+              <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
+                Presets
+              </Text>
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[styles.description, { color: theme.textSecondary }]}
+              >
+                {customized
+                  ? `Customized from ${activePreset.label}`
+                  : `${activePreset.label} active`}
+              </Text>
+            </View>
+            <View style={[styles.choiceRow, stackChoices && styles.stackedChoices]}>
+              {layerPresets.map((option) => (
+                <RadioChoice
+                  key={option.id}
+                  label={option.label}
+                  accessibilityLabel={`Use ${option.label} preset`}
+                  hint={`${option.description} Updates your map immediately.`}
+                  checked={preset === option.id && !customized}
+                  disabled={optionsDisabled}
+                  onPress={() => applyChoices(option.id, hiddenForPreset(layers, option.id))}
+                />
+              ))}
+            </View>
+            <Text style={[styles.description, { color: theme.textSecondary }]}>
+              {customized
+                ? 'Choose a starting set, then adjust any layer.'
+                : activePreset.description}
+            </Text>
+          </View>
+        )}
         {/* Stable native wrappers avoid reparenting rows when 3D disables their controls. */}
         <View collapsable={false} style={styles.section}>
           <View style={styles.sectionHeading}>
@@ -189,9 +256,18 @@ export function LayerSelectionScreen() {
           {snapshot && layers.length === 0 && (
             <Text style={{ color: theme.textSecondary }}>No public GIS layers available.</Text>
           )}
-          {(commonLayers.length > 0 || moreLayers.length > 0) && (
+          {layers.length > 0 && (
             <View style={[styles.surface, { backgroundColor: theme.background }]}>
               {commonLayers.map(renderLayer)}
+              {terrainLayers.length > 0 && (
+                <ElevationChoice
+                  layers={terrainLayers}
+                  hidden={hidden}
+                  source={terrainSource}
+                  disabled={optionsDisabled}
+                  onChange={(next, source) => applyChoices(preset, next, source)}
+                />
+              )}
               {moreLayers.length > 0 && (
                 <DisclosureRow
                   label="More layers"
@@ -202,82 +278,6 @@ export function LayerSelectionScreen() {
               )}
               {moreLayersExpanded && moreLayers.map(renderLayer)}
             </View>
-          )}
-        </View>
-        {layers.length > 0 && (
-          <View collapsable={false} style={styles.section}>
-            <View style={styles.sectionHeading}>
-              <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
-                Presets
-              </Text>
-              <Text
-                accessibilityLiveRegion="polite"
-                style={[styles.description, { color: theme.textSecondary }]}
-              >
-                {customized
-                  ? `Customized from ${activePreset.label}`
-                  : `${activePreset.label} active`}
-              </Text>
-            </View>
-            <View style={[styles.choiceRow, stackChoices && styles.stackedChoices]}>
-              {layerPresets.map((option) => (
-                <RadioChoice
-                  key={option.id}
-                  label={option.label}
-                  accessibilityLabel={`Use ${option.label} preset`}
-                  hint={`${option.description} Updates your map immediately.`}
-                  checked={preset === option.id && !customized}
-                  disabled={optionsDisabled}
-                  onPress={() => applyChoices(option.id, hiddenForPreset(layers, option.id))}
-                />
-              ))}
-            </View>
-            <Text style={[styles.description, { color: theme.textSecondary }]}>
-              {customized
-                ? 'Choose a starting set, then adjust any layer.'
-                : activePreset.description}
-            </Text>
-          </View>
-        )}
-        <View collapsable={false} style={styles.section}>
-          <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
-            Map appearance
-          </Text>
-          <View style={[styles.surface, { backgroundColor: theme.background }]}>
-            <BasemapChoice />
-            <View style={styles.mapView}>
-              <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
-                Map view
-              </Text>
-              <View style={[styles.choiceRow, stackChoices && styles.stackedChoices]}>
-                {(['2d', '3d'] as const).map((mode) => (
-                  <RadioChoice
-                    key={mode}
-                    label={mode === '2d' ? '2D map' : '3D terrain'}
-                    accessibilityLabel={mode === '2d' ? 'Use 2D map' : 'Use 3D terrain map'}
-                    hint="Replaces the map immediately and keeps your location preference"
-                    checked={mapMode === mode}
-                    onPress={() => chooseMapMode(mode)}
-                  />
-                ))}
-              </View>
-              <Text style={[styles.description, { color: theme.textSecondary }]}>
-                3D shows your base map on USGS terrain, preserve trails and your location when
-                enabled. Other GIS layer choices apply to 2D.
-              </Text>
-            </View>
-            {terrainLayers.length > 0 && (
-              <ElevationChoice
-                layers={terrainLayers}
-                hidden={hidden}
-                source={terrainSource}
-                disabled={optionsDisabled}
-                onChange={(next, source) => applyChoices(preset, next, source)}
-              />
-            )}
-          </View>
-          {OFFLINE_STYLE && (Platform.OS === 'android' || Platform.OS === 'ios') && (
-            <OfflineBasemapControls mapStyle={OFFLINE_STYLE} disabled={optionsDisabled} />
           )}
         </View>
       </ScrollView>

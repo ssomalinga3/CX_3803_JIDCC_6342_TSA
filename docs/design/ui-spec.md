@@ -167,20 +167,20 @@ and [acceptance paths](user-flows.md#public-layer-selection-acceptance-j6-19).
 
 ### Compact layer picker (J6-81)
 
-**Layers** starts with the selected count, followed by trails, the preserve
-boundary, and landmark and interpretive-point switches. **More layers** shows
-the selection count for other overlays and opens their independent switches,
-descriptions, source credits and supplied pillar badges. HTTPS addresses in
-source credits are tappable and open the browser while keeping picker choices.
-Elevation counts once and has a single switch in Map appearance.
+**Map appearance** is first, with the current base map provider and style and
+the 2D/3D map view choices. **Presets** follows, with the active Visitor, Staff
+or Researcher choice or “Customized from …” next to all three options.
 
-**Presets** shows the active Visitor, Staff or Researcher choice or “Customized
-from …” next to all three preset options. **Map appearance** starts with
-**Base map** and its current provider and style. It also contains the 2D/3D
-radio choices, the Elevation switch and the current elevation source when
-available. Base map and Elevation source lists start collapsed and stay open
-after a choice. When 3D is selected, saved 2D layer, preset and elevation
-controls are read-only and Base map remains selectable.
+**Layers** shows the selected count, followed by trails, the preserve boundary,
+landmarks, interpretive points and Elevation. Elevation counts once and has a
+single switch with its current source shown below. **More layers** shows the
+selection count for additional overlays and opens their independent switches,
+descriptions, source credits and supplied pillar badges. HTTPS addresses in
+source credits open the browser and retain picker choices.
+
+Base map and Elevation source start collapsed and stay open after a choice.
+When 3D is selected, saved 2D layer, preset and elevation controls are
+read-only and Base map remains selectable.
 
 Done stays in the safe-area header. Text wraps and rows grow, and preset and
 map view options stack when larger text or a narrow viewport needs the space.
@@ -197,11 +197,11 @@ request GIS or location. [J6-81](https://gatech-team-f1s41wh9.atlassian.net/brow
 The matched comparison used Visitor, OpenFreeMap Standard and 22 layer choices
 from 23 GIS records, including Battle of Utoy Creek. Before, both platforms
 showed Base map, presets and the first optional layers. Common switches were
-further down and Map view came after the full list. After, both show the four
-common switches, More layers, the count, presets, Base map and the 2D/3D choices
-before scrolling. The default collapsed view ends at the elevation source,
-just below the first screen. At larger text, common rows wrap and preset
-choices stack. Scroll to reach Map appearance.
+further down and Map view came after the full list. After, both show Base map,
+the 2D/3D choices, presets, the selected count and all four common switches
+before scrolling. A short scroll reaches the end at the collapsed More layers
+row, below Elevation source. At larger text, the map view and preset options
+stack. Scroll to reach Layers and its wrapping switches.
 
 | Simulator | Default text | Larger text |
 | --- | --- | --- |

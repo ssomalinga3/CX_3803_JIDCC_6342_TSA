@@ -189,9 +189,9 @@ test('prioritizes common layers and preserves optional layer metadata and contro
   expect(
     screen
       .getAllByRole('header')
-      .slice(0, 4)
+      .slice(0, 5)
       .map((item) => item.props.children),
-  ).toEqual(['Choose GIS Layers', 'Layers', 'Presets', 'Map appearance']);
+  ).toEqual(['Choose GIS Layers', 'Map appearance', 'Map view', 'Presets', 'Layers']);
   expect(screen.getByRole('switch', { name: 'Show Preserve trails' })).toBeChecked();
   expect(screen.getByText('3 of 4 layers selected')).toBeOnTheScreen();
   expect(screen.getByText('Visitor active')).toBeOnTheScreen();

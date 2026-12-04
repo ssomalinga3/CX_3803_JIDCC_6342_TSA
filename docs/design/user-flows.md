@@ -100,8 +100,9 @@ remain separate from public feature details.
 ### Compact picker acceptance (J6-81)
 
 1. Start with Visitor on a normal text-size phone and the full public catalog.
-   Open **Choose GIS Layers**. Before scrolling, confirm the common switches,
-   selected layer count, active preset and current Base map are visible. Open
+   Open **Choose GIS Layers**. Confirm the current Base map and map view are at
+   the top, Presets is next, and Layers shows its selected count and common
+   switches. Open
    **More layers** and check that optional switches, descriptions, source
    credits and any supplied badges are reachable. Open a source link, then
    return to the picker and confirm the disclosure and selections remain.
@@ -109,8 +110,8 @@ remain separate from public feature details.
    preset summary, close with Done or native Back and reopen. Confirm the
    changed switch and browsing camera are retained without a GIS request or
    location prompt. The More layers disclosure starts collapsed on reopening.
-3. Expand Base map and Elevation source under **Map appearance**. Select an
-   option in each and verify the list stays open. Collapse it and confirm the
+3. Expand Base map under **Map appearance** and Elevation source under
+   **Layers**. Select an option in each and verify its list stays open. Collapse it and confirm the
    current value is visible. Switch to 3D and verify Base map stays usable while
    the 2D layer, preset and elevation controls are disabled. Return to 2D and
    confirm those choices are restored.
