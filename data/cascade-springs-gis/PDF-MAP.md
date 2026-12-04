@@ -24,7 +24,7 @@ pnpm --dir backend db:import:boundary
 ```
 
 `db:import:source` replaces the selected layers, including 36 supplied trail
-segments, one City park boundary and 32 PDF context and landmark features.
+segments, one City park boundary and 23 PDF context and landmark features.
 `db:import:pdf` replaces the boundary and five PDF context layers. The legacy
 `db:import:boundary` validates its archived input and selects those same layers.
 The archived PDF boundary remains in the reviewed source extraction for
@@ -49,7 +49,7 @@ loopback database and replays all selected/legacy commands.
 | `cascade-map-natural-areas` | natural_area | Polygon      |                   2 |
 | `cascade-map-roads`         | road         | Polygon      |                   3 |
 | `cascade-map-buildings`     | building     | Polygon      |                   3 |
-| `cascade-map-landmarks`     | landmark     | Point        |                  22 |
+| `cascade-map-landmarks`     | landmark     | Point        |                  13 |
 
 The boundary now comes from the [City Parks inventory](../../docs/development/field-gis/atlanta-park-boundary.md). The PDF context counts represent connected extracted polygons after union, not counts of source GIS
 objects or paint commands. Water polygons retain the reviewed South Utoy Creek and Turkeyfoot Creek names.
@@ -155,12 +155,35 @@ URL. The other seven retain their own original geometry and information:
 | `6f880ce21f4df6fe` | Right on Springs Trail  | Retained historical direction annotation                           |
 | `a5fbda05ca7ec64e` | Spring                  | Over 100 m from PDF Frog Pond / Spring; no inferred physical match |
 
-Thus 15 PDF symbols + seven unmatched annotations produce **22 displayed
+Thus 15 PDF symbols + seven unmatched annotations produce **22 archived
 landmark features**, with one known physical waterfall marker. The two spring
 references may describe one place; the distinction and positioning uncertainty
 are explicit in the existing Disclaimers tab. No second physical spring is
 asserted. Source HTML remains inert; details display sanitized text and never
 load linked photos.
+
+### Public landmark selection
+
+The public layer includes 13 of the 22 archived points. Five My Maps notes
+(Trail Junction, Park boundary / fence, Right at trail junction, Left on Terrace
+Trail, and Right on Springs Trail), three unnamed rock outcrops, and Old Building
+are excluded. Trailhead and the Springhouse source annotation are still published.
+The Specimen tree stays published pending identification by the Conservancy.
+The separate Battle of Utoy Creek layer brings the total to 14 public landmark
+points across these two layers.
+
+The [publication filter](../../backend/src/modules/gis/landmark-publication.ts)
+uses the landmark layer ID and stable feature IDs. The three replacement commands
+omit the points on import, and the public API filters any older database rows
+before a reimport. Mobile applies the same selection when opening a saved
+snapshot. The original source files and reconciled GeoJSON retain all source
+records.
+
+The Visitor map showed 51 features across four visible layers with location
+off on existing development clients, against a loopback API still serving all
+22 archived points in the supplied layer. An automated cache replay covers
+opening an older saved snapshot. See the [iOS 26.3 screenshot](../../docs/images/landmark-curation/ios-visitor-map.jpg)
+and [Android 16 screenshot](../../docs/images/landmark-curation/android-visitor-map.jpg).
 
 ## Difficulty, color and presentation
 

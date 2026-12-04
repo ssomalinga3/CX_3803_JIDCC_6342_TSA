@@ -15,8 +15,9 @@ cloud object check with cleanup). Email uses the same AWS credentials through th
 SES API (`reports:deliver --send`); neither photo check sends a notification.
 
 Current GIS selection: `pnpm --dir backend db:import:source` atomically imports
-36 supplied trails, the City preserve boundary, 32 PDF context features, 62 terrain features and 677 approximate
-signal samples across ten layers. `db:import:trails`, `db:import:pdf`,
+36 supplied trails, the City preserve boundary, 23 PDF context and landmark features,
+62 terrain features, curated interpretive points and 677 approximate
+signal samples across eleven layers. `db:import:trails`, `db:import:pdf`,
 `db:import:terrain` and `db:import:signal` replace their own layers only; legacy
 `db:import:boundary` selects the six PDF/context layers. All writers share the
 selected-source advisory lock. See the [signal handoff](../data/cascade-springs-gis/SIGNAL.md)
@@ -231,7 +232,7 @@ References: [Express on Workers](https://developers.cloudflare.com/workers/tutor
 ## Import the supplied Cascade Springs map
 
 After migrations, run `pnpm --dir backend db:import:source` from the workspace
-root. This repeatable transaction selects all ten source layers (808 features);
+root. This repeatable transaction selects all eleven source layers;
 demo seeding is separate. To include selected data in Worker checks, use
 `GIS_SOURCE_MAP=1 pnpm backend:check`. See the
 [PDF extraction and selected import guide](../data/cascade-springs-gis/PDF-MAP.md).

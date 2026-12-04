@@ -1,5 +1,14 @@
 # Open decisions and source reconciliation
 
+## December 3, 2026 — D-05 public landmark selection
+
+The owner requested the nine proposed cuts from the visitor map. The
+[public landmark selection](../data/cascade-springs-gis/PDF-MAP.md#public-landmark-selection)
+removes five My Maps route notes, three unnamed rock outcrops, and Old Building
+from the public map, while preserving their original source records. Confirm
+the Specimen tree's identity with the Conservancy before changing its label or
+publication.
+
 ## December 3, 2026 — synthetic demo GIS removed
 
 The owner directed that the synthetic test GIS data (the “Demo area” box, demo

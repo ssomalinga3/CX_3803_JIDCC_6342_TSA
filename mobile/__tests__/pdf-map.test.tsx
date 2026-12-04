@@ -21,43 +21,51 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 async function snapshot() {
-  const layers = kinds.map((kind) => ({
-    layerId: kind,
-    name: kind,
-    layerType: kind,
-    description: '',
-    source: 'Supplied sources',
-    pillar: null,
-    isDemo: false,
-    featuresUrl: `/api/v1/layers/${kind}/features`,
-  }));
+  const layers = kinds.map((kind) => {
+    const layerId = kind === 'landmark' ? 'cascade-map-landmarks' : kind;
+    return {
+      layerId,
+      name: kind,
+      layerType: kind,
+      description: '',
+      source: 'Supplied sources',
+      pillar: null,
+      isDemo: false,
+      featuresUrl: `/api/v1/layers/${layerId}/features`,
+    };
+  });
   const mockFetch = jest.fn();
-  mockFetch.mockImplementation(async (input: string) => ({
-    ok: true,
-    json: async () =>
-      String(input).endsWith('/layers')
-        ? { layers }
-        : {
-            type: 'FeatureCollection',
-            features: [...trails.features, ...context.features].filter(
-              (f) => f.properties.feature_kind === String(input).split('/').at(-2),
-            ),
-          },
-  }));
+  mockFetch.mockImplementation(async (input: string) => {
+    if (input.endsWith('/layers')) return { ok: true, json: async () => ({ layers }) };
+    const layer = layers.find(({ featuresUrl }) => input.endsWith(featuresUrl))!;
+    return {
+      ok: true,
+      json: async () => ({
+        type: 'FeatureCollection',
+        features: [...trails.features, ...context.features].filter(
+          (f) => f.properties.feature_kind === layer.layerType,
+        ),
+      }),
+    };
+  });
   globalThis.fetch = mockFetch;
   return loadPublicGis('https://example.com/api/v1', new AbortController().signal);
 }
 test('all real PDF layers compose with supplied trails; switches remove only their assigned features', async () => {
   const data = await snapshot();
-  expect(data.collection.features).toHaveLength(69);
+  expect(data.collection.features).toHaveLength(60);
+  expect(data.featureLayers.has('cascade-map-landmarks/csnp-pdf-poi-old-building')).toBe(false);
   expect(trailPresentation(data.collection).legend).toHaveLength(10);
   for (const kind of kinds) {
-    const filtered = visibleGis(data, new Set([kind]));
+    const filtered = visibleGis(
+      data,
+      new Set([data.layers.find((layer) => layer.layerType === kind)!.layerId]),
+    );
     expect(filtered.collection.features.every((f) => f.properties.feature_kind !== kind)).toBe(
       true,
     );
     expect(filtered.collection.features.length).toBe(
-      69 - data.collection.features.filter((f) => f.properties.feature_kind === kind).length,
+      60 - data.collection.features.filter((f) => f.properties.feature_kind === kind).length,
     );
     expect(trailPresentation(filtered.collection).legend).toHaveLength(kind === 'trail' ? 0 : 10);
   }
@@ -118,7 +126,7 @@ test('chooser exposes all context kinds; applying water visibility preserves the
   expect(screen.getAllByRole('switch')).toHaveLength(7);
   expect(screen.getByText('Building footprints from the supplied map.')).toBeOnTheScreen();
   await fireEvent(screen.getByRole('switch', { name: 'Show water' }), 'valueChange', false);
-  expect(screen.getByText('Public GIS · 6 layers · 67 features')).toBeOnTheScreen();
+  expect(screen.getByText('Public GIS · 6 layers · 58 features')).toBeOnTheScreen();
   expect(mockFitBounds).toHaveBeenCalledTimes(calls);
   const source = screen.getByTestId('public-gis-source');
   expect(

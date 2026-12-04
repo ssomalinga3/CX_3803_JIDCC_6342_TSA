@@ -157,15 +157,16 @@ See the [implemented field, publication and import contract](../data/cascade-spr
 
 The [selected layer/identity contract](../data/cascade-springs-gis/PDF-MAP.md#layer-and-identity-handoff)
 adds water, natural-area, road and building polygons, replaces the guessed boundary,
-and returns 22 reconciled landmark/source-annotation points. The complete selected
-map has seven layers/69 features. Routes, public access, bbox intersection and cache
+and publishes 13 of the 22 archived landmark/source-annotation points. The seven
+trail and PDF-derived layers have 60 published features. The separate Battle of
+Utoy Creek layer adds one landmark. Routes, public access, bbox intersection and cache
 headers use the existing endpoints unchanged. `building` is a new logical feature
 kind; `road` also supports polygon footprints.
 
 PDF properties retain `source_dataset`, `source_file`, `source_sha256`,
 `source_group`, `source_paths` or `source_symbol`/page anchor/bbox, and positioning
 limits. Waterfall retains the complete old My Maps feature in inert
-`source_annotations`. Unmatched annotations keep original IDs, coordinates and
+`source_annotations`. Published My Maps annotations keep original IDs, coordinates and
 HTML with explicit source labels. Clients must render descriptions as text and
 never execute source markup or fetch linked media. Difficulty remains unchanged
 by owner decision; no PDF fallback or safety semantics are added.

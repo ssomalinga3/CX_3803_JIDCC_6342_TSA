@@ -103,7 +103,7 @@ try {
       assert.ok(layers.some((layer) => layer.layerId === 'cascade-map-trails' && !layer.isDemo));
       for (const [id, count] of [
         ['cascade-map-trails', 36],
-        ['cascade-map-landmarks', 22],
+        ['cascade-map-landmarks', 13],
         ['cascade-map-boundary', 1],
         ['cascade-map-water', 2],
         ['cascade-map-natural-areas', 2],

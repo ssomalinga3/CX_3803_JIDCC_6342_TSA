@@ -32,14 +32,30 @@ const archiveBoundary = snapshot.features.find(
 )!;
 const [retiredBoundaryId] = retiredParkBoundaryLayerIds;
 
-test('selects the City boundary and assigns all reviewed PDF context and landmarks once', () => {
+test('selects the City boundary and publishes each retained PDF context feature once', () => {
   const replacements = pdfMapReplacements(validatePdfMap(snapshot));
-  expect(replacements.map((r) => r.collection.features.length)).toEqual([1, 2, 2, 3, 3, 22]);
-  expect(replacements.flatMap((r) => r.collection.features).map((f) => f.id)).toHaveLength(33);
+  expect(replacements.map((r) => r.collection.features.length)).toEqual([1, 2, 2, 3, 3, 13]);
+  expect(replacements.flatMap((r) => r.collection.features).map((f) => f.id)).toHaveLength(24);
   expect(replacements[0]).toEqual(readCityParkBoundary());
   expect(replacements[0]!.collection.features[0]!.geometry).not.toEqual(archiveBoundary.geometry);
   const landmarks = replacements[5]!.collection.features;
-  expect(landmarks.filter((f) => f.id.startsWith('csnp-pdf-poi-'))).toHaveLength(15);
+  const publishedIds = new Set(landmarks.map((f) => f.id));
+  expect(
+    snapshot.features
+      .filter((f) => f.geometry.type === 'Point' && !publishedIds.has(f.id))
+      .map((f) => f.properties.name)
+      .sort(),
+  ).toEqual([
+    'Left on Terrace Trail (My Maps annotation)',
+    'Old Building',
+    'Park boundary / fence (My Maps annotation)',
+    'Right at trail junction (My Maps annotation)',
+    'Right on Springs Trail (My Maps annotation)',
+    'Rock outcrop (east)',
+    'Rock outcrop (south)',
+    'Rock outcrop (west)',
+    'Trail Junction (My Maps annotation)',
+  ]);
   expect(landmarks.filter((f) => f.properties.landmark_kind === 'waterfall')).toHaveLength(1);
   expect(
     landmarks.find((f) => f.properties.landmark_kind === 'waterfall')!.properties
@@ -122,7 +138,7 @@ integration('selected PDF map → PostGIS → public API', () => {
         sql`SELECT count(*)::int AS count FROM gis_feature WHERE feature_id LIKE 'csnp-pdf-%' AND ST_IsValid(geometry) AND ST_SRID(geometry)=4326`,
       ),
     );
-    expect(result.rows[0]).toEqual({ count: 25 });
+    expect(result.rows[0]).toEqual({ count: 21 });
   });
   test('legacy replay and concurrent imports keep the City boundary and landmarks and retire the draft overlay', async () => {
     const unrelated = (await get(UNRELATED_LAYER)).body;
@@ -144,8 +160,21 @@ integration('selected PDF map → PostGIS → public API', () => {
           sql`INSERT INTO gis_feature (feature_id, layer_id, geometry)
               VALUES ('draft-city-boundary', ${retiredBoundaryId}, ST_GeomFromText('POINT(0 0)',4326))`,
         );
+        await tx.execute(
+          sql`INSERT INTO gis_feature (feature_id, layer_id, geometry)
+              VALUES ('csnp-pdf-poi-old-building', 'cascade-map-landmarks', ST_GeomFromText('POINT(-84.48 33.717)',4326))`,
+        );
       }),
     );
+    const landmarkUrl = '/api/v1/layers/cascade-map-landmarks/features';
+    for (const suffix of ['', '?bbox=-84.485,33.711,-84.474,33.721']) {
+      const result = await request(app).get(landmarkUrl + suffix);
+      expect(result.status).toBe(200);
+      expect(result.body.features).toHaveLength(13);
+      expect(result.body.features).not.toContainEqual(
+        expect.objectContaining({ id: 'csnp-pdf-poi-old-building' }),
+      );
+    }
     await Promise.all([
       importPdfMap(url, snapshot),
       importBoundaryMap(url, boundary),
@@ -164,6 +193,11 @@ integration('selected PDF map → PostGIS → public API', () => {
     }
     expect((await get(UNRELATED_LAYER)).body).toEqual(unrelated);
     expect((await get('cascade-map-trails')).body.features).toEqual(readOfficialTrails().features);
+    const stale = await withDatabase(url, (db) =>
+      db.execute(sql`SELECT feature_id FROM gis_feature
+        WHERE feature_id IN (${archiveBoundary.id}, 'csnp-pdf-poi-old-building')`),
+    );
+    expect(stale.rows).toEqual([]);
   });
   test('rolls back every context layer and metadata if a late polygon fails topology', async () => {
     const before = await Promise.all(pdfMapLayers.map(async (l) => (await get(l.layerId)).body));
@@ -188,9 +222,7 @@ integration('selected PDF map → PostGIS → public API', () => {
   });
   test('rolls back trails and all context on a retained annotation identity conflict', async () => {
     const before = (await get('cascade-map-trails')).body;
-    const id = snapshot.features.find(
-      (f) => f.properties.landmark_kind === 'source_annotation',
-    )!.id;
+    const id = 'cascade-map-a5fbda05ca7ec64e'; // Springhouse source annotation
     await withDatabase(url, (db) =>
       db.execute(sql`UPDATE gis_feature SET layer_id=${UNRELATED_LAYER} WHERE feature_id=${id}`),
     );
