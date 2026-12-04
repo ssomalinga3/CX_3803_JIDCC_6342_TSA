@@ -170,8 +170,9 @@ and [acceptance paths](user-flows.md#public-layer-selection-acceptance-j6-19).
 **Layers** starts with the selected count, followed by trails, the preserve
 boundary, and landmark and interpretive-point switches. **More layers** shows
 the selection count for other overlays and opens their independent switches,
-descriptions, source credits and supplied pillar badges. Elevation counts once
-and has a single switch in Map appearance.
+descriptions, source credits and supplied pillar badges. HTTPS addresses in
+source credits are tappable and open the browser while keeping picker choices.
+Elevation counts once and has a single switch in Map appearance.
 
 **Presets** shows the active Visitor, Staff or Researcher choice or “Customized
 from …” next to all three preset options. **Map appearance** starts with

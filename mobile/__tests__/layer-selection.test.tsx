@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
+import * as WebBrowser from 'expo-web-browser';
 
 import PreserveMap from '@/components/preserve-map';
 import { LayerSelectionScreen } from '@/components/layer-selection-screen';
@@ -175,7 +176,7 @@ test('prioritizes common layers and preserves optional layer metadata and contro
     layerType: 'field_context',
     name: 'Optional field study',
     description: 'Mapped extent of the field study.',
-    source: 'Example public source · https://example.org/study',
+    source: 'Example public source · https://example.org/study · javascript:example',
     pillar: 'Social' as const,
   };
   const snapshot = { ...original, layers: [optional, ...original.layers] };
@@ -199,11 +200,23 @@ test('prioritizes common layers and preserves optional layer metadata and contro
   expect(screen.queryByRole('switch', { name: 'Show Optional field study' })).not.toBeOnTheScreen();
 
   const user = userEvent.setup();
+  const openBrowser = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({
+    type: WebBrowser.WebBrowserResultType.OPENED,
+  });
   await user.press(more());
   expect(more()).toBeExpanded();
   expect(screen.getByText(optional.description)).toBeOnTheScreen();
-  expect(screen.getByText(optional.source)).toBeOnTheScreen();
+  expect(screen.getByText('Example public source')).toBeOnTheScreen();
+  expect(screen.getByText('javascript:example')).toBeOnTheScreen();
   expect(screen.getByText('Social')).toBeOnTheScreen();
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+  expect(openBrowser).not.toHaveBeenCalled();
+  await user.press(
+    screen.getByRole('link', { name: 'Source for Optional field study: example.org' }),
+  );
+  expect(openBrowser).toHaveBeenCalledWith('https://example.org/study', expect.any(Object));
+  expect(more()).toBeExpanded();
+  expect(screen.getByRole('switch', { name: 'Show Optional field study' })).not.toBeChecked();
   await fireEvent(
     screen.getByRole('switch', { name: 'Show Optional field study' }),
     'valueChange',

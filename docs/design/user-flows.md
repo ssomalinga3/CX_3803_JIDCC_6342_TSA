@@ -103,7 +103,8 @@ remain separate from public feature details.
    Open **Choose GIS Layers**. Before scrolling, confirm the common switches,
    selected layer count, active preset and current Base map are visible. Open
    **More layers** and check that optional switches, descriptions, source
-   credits and any supplied badges are reachable.
+   credits and any supplied badges are reachable. Open a source link, then
+   return to the picker and confirm the disclosure and selections remain.
 2. Toggle a common or optional layer. Check the section count and customized
    preset summary, close with Done or native Back and reopen. Confirm the
    changed switch and browsing camera are retained without a GIS request or

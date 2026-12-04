@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { openExternalPage } from '@/components/feature-story';
 import { OfflineBasemapControls } from '@/components/offline-basemap-controls';
 import { basemapProviderDescriptions, basemaps } from '@/data/basemaps';
 import { featureText } from '@/data/feature-details';
@@ -88,7 +89,7 @@ export function LayerSelectionScreen() {
         key={layer.layerId}
         name={name}
         description={description}
-        source={hasSource ? featureText(layer.source, 300) : undefined}
+        source={hasSource ? featureText(layer.source, 500) : undefined}
         pillar={pillar}
         enabled={!hidden.has(layer.layerId)}
         disabled={optionsDisabled}
@@ -307,9 +308,7 @@ function LayerRow({
       <View style={styles.rowCopy}>
         <Text style={[styles.name, { color: theme.text }]}>{name}</Text>
         <Text style={[styles.description, { color: theme.textSecondary }]}>{description}</Text>
-        {source ? (
-          <Text style={[styles.description, { color: theme.textSecondary }]}>{source}</Text>
-        ) : null}
+        {source ? <LayerSource source={source} layerName={name} /> : null}
         {pillar && (
           <Text
             style={[styles.badge, { color: theme.text, backgroundColor: theme.backgroundElement }]}
@@ -329,6 +328,47 @@ function LayerRow({
       />
     </View>
   );
+}
+
+function sourceWebsite(text: string): URL | undefined {
+  if (!text.startsWith('https://')) return;
+  try {
+    const url = new URL(text);
+    if (url.protocol === 'https:' && url.hostname && !url.username && !url.password) return url;
+  } catch {
+    // A malformed source remains readable in the picker.
+  }
+}
+
+function LayerSource({ source, layerName }: { source: string; layerName: string }) {
+  const theme = useTheme();
+  // Only explicit HTTPS URLs in the displayed credit can open a browser.
+  // Treat HTML, app schemes and URLs with embedded credentials as plain text.
+  const parts = source.split(/(https:\/\/[^\s<>"·]+)/gi);
+  return parts.map((part, index) => {
+    const text = part.trim().replace(/^·\s*|\s*·$/g, '');
+    if (!text) return null;
+    const url = sourceWebsite(text);
+    if (!url) {
+      return (
+        <Text key={index} style={[styles.description, { color: theme.textSecondary }]}>
+          {text}
+        </Text>
+      );
+    }
+    return (
+      <Pressable
+        key={index}
+        accessibilityRole="link"
+        accessibilityLabel={`Source for ${layerName}: ${url.hostname}`}
+        accessibilityHint="Opens the source in a browser"
+        onPress={() => void openExternalPage(url.href)}
+        style={({ pressed }) => [styles.sourceLink, pressed && styles.pressed]}
+      >
+        <Text style={[styles.description, styles.sourceLinkText]}>{text}</Text>
+      </Pressable>
+    );
+  });
 }
 
 function DisclosureRow({
@@ -650,6 +690,8 @@ const styles = StyleSheet.create({
   },
   rowCopy: { flex: 1, gap: 2 },
   switch: { minHeight: minimumTarget, minWidth: minimumTarget },
+  sourceLink: { minHeight: minimumTarget, minWidth: minimumTarget, justifyContent: 'center' },
+  sourceLinkText: { color: accent, textDecorationLine: 'underline' },
   badge: {
     fontSize: 12,
     paddingHorizontal: 8,
