@@ -35,6 +35,19 @@ because the three large presentation lights are hidden there. For that moodier
 look, bake with
 `LIGHTS_OFF="Soft afternoon key,Open sky fill,Soft canopy rim"`.
 
+## App icon
+
+The [icon scene](../../data/rtab-map/springhouse/cascade-springs-springhouse-app-icon.blend)
+renders frame 528 of the water animation from a close orthographic camera. It
+mirrors the intact side of the approach across the stair centerline and uses
+a thin terrain shell. Softer presentation lights keep the stone arch and roof
+legible at launcher size. The scene is stored with Git LFS.
+
+Expo uses `mobile/assets/images/icon.png` for iOS and the padded foreground,
+background and single-color artwork in `android-icon-*.png` for Android. The web
+favicon uses the same render. Native icon updates require a rebuild. See the
+[launcher mask previews](../images/springhouse-app-icon-preview.png).
+
 ## Animated water
 
 Transmissive, view-dependent water that changes shape can't be baked into a

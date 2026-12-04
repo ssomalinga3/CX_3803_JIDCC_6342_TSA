@@ -9,7 +9,7 @@ try {
   );
   await importSourceMap(localDatabaseUrl(), data);
   console.log(
-    'Cascade Springs selected sources imported (trails, PDF map layers, terrain, signal observations, and interpretive points; safe to rerun).',
+    'Cascade Springs selected sources imported (trails, City preserve boundary, PDF context, terrain, signal observations, and interpretive points; safe to rerun).',
   );
 } catch {
   console.error('Source map import failed. Check the snapshot, PostGIS and migrations.');

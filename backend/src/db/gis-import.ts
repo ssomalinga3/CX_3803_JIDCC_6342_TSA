@@ -20,7 +20,8 @@ export interface ImportLayerSpec {
  * Shared import mechanics for the file-backed GIS datasets (source map, boundary,
  * and any future dataset). Serializes concurrent imports on a per-dataset advisory
  * lock, then transactionally replaces only the given layers' features: upsert layer
- * metadata, delete stale features, and insert the explicitly selected collection. Any invalid
+ * metadata, delete stale features, and insert the explicitly selected collection. Superseded
+ * layer IDs can be retired in the same transaction. Any invalid
  * geometry rolls back the whole replacement; unrelated layers are untouched.
  *
  * Callers own validation and the layer specs; this owns the transaction shape so the
@@ -30,11 +31,14 @@ export async function replaceLayers(
   connectionString: string,
   lockKey: number,
   replacements: readonly { layer: ImportLayerSpec; collection: FeatureCollection }[],
+  retiredLayerIds: readonly string[] = [],
 ): Promise<void> {
   const layerIds = new Set<string>();
   const featureIds = new Set<string>();
   for (const { layer, collection } of replacements) {
-    if (layerIds.has(layer.layerId)) throw new Error('Duplicate replacement layer');
+    if (layerIds.has(layer.layerId) || retiredLayerIds.includes(layer.layerId)) {
+      throw new Error('Conflicting replacement layer');
+    }
     layerIds.add(layer.layerId);
     for (const feature of collection.features) {
       if (featureIds.has(feature.id) || feature.geometry.type !== layer.geometryType)
@@ -45,6 +49,10 @@ export async function replaceLayers(
   await withDatabase(connectionString, (db) =>
     db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(6342, ${lockKey})`);
+      for (const id of retiredLayerIds) {
+        await tx.execute(sql`DELETE FROM gis_feature WHERE layer_id = ${id}`);
+        await tx.execute(sql`DELETE FROM gis_layer WHERE layer_id = ${id}`);
+      }
       for (const { layer, collection } of replacements) {
         const metadata = {
           layerId: layer.layerId,

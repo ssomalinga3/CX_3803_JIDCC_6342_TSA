@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { parseFieldGis } from '../src/db/field-gis.js';
+import { parseFieldGis, readCityParkBoundary } from '../src/db/field-gis.js';
 
 const layer = {
   name: 'City park boundaries',
@@ -58,6 +58,26 @@ test('rejects a mismatched or invalid geometry, invalid paint and empty input', 
   );
   expect(() => parseFieldGis('parks', { ...snapshot(), features: [] })).toThrow(
     'Invalid field GIS collection',
+  );
+});
+
+test('publishes the City snapshot as the existing preserve layer using its existing style', () => {
+  const { layer, collection } = readCityParkBoundary();
+  expect(layer).toMatchObject({
+    layerId: 'cascade-map-boundary',
+    layerType: 'boundary',
+    geometryType: 'MultiPolygon',
+    source: expect.stringContaining('City of Atlanta Parks GIS'),
+  });
+  expect(collection.features).toHaveLength(1);
+  expect(collection.features[0]?.properties).toMatchObject({
+    feature_kind: 'boundary',
+    boundary_kind: 'preserve',
+    isDemo: false,
+  });
+  expect(collection.features[0]?.properties).not.toHaveProperty('color');
+  expect(() => parseFieldGis('atlanta-park-boundary', snapshot())).toThrow(
+    'Invalid City park boundary snapshot',
   );
 });
 

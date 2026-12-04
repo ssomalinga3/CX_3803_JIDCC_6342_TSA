@@ -3,16 +3,21 @@ import { URL } from 'node:url';
 import { cascadeLandmarksLayerId, isRetiredLandmark } from '../modules/gis/landmark-publication.js';
 import type { FeatureCollection, Position } from '../modules/gis/types.js';
 import { replaceLayers, type ImportLayerSpec } from './gis-import.js';
+import {
+  preserveBoundaryLayerId,
+  readCityParkBoundary,
+  retiredParkBoundaryLayerIds,
+} from './field-gis.js';
 
 const layerDefinitions: readonly [string, string, string, 'Point' | 'Polygon'][] = [
-  ['boundary', 'cascade-map-boundary', 'Preserve boundary', 'Polygon'],
+  ['boundary', preserveBoundaryLayerId, 'Preserve boundary', 'Polygon'],
   ['water', 'cascade-map-water', 'Water', 'Polygon'],
   ['natural_area', 'cascade-map-natural-areas', 'Natural areas', 'Polygon'],
   ['road', 'cascade-map-roads', 'Road footprints', 'Polygon'],
   ['building', 'cascade-map-buildings', 'Building footprints', 'Polygon'],
   ['landmark', cascadeLandmarksLayerId, 'Landmarks and source annotations', 'Point'],
 ];
-export const pdfMapLayers: readonly ImportLayerSpec[] = layerDefinitions.map(
+const pdfArchiveLayers: readonly ImportLayerSpec[] = layerDefinitions.map(
   ([layerType, layerId, name, geometryType]) => ({
     layerId,
     name: `Cascade Springs ${name.toLowerCase()}`,
@@ -23,6 +28,12 @@ export const pdfMapLayers: readonly ImportLayerSpec[] = layerDefinitions.map(
     isDemo: false,
   }),
 );
+const pdfContextLayers = pdfArchiveLayers.filter((layer) => layer.layerType !== 'boundary');
+export const pdfMapLayers: readonly ImportLayerSpec[] = [
+  readCityParkBoundary().layer,
+  ...pdfContextLayers,
+];
+
 const sourceGroups: Record<string, string> = {
   boundary: 'Park Boundaries',
   water: 'Bodies of Water',
@@ -87,7 +98,7 @@ export function validatePdfMap(value: unknown): FeatureCollection {
       throw new Error('Invalid PDF map feature');
     ids.add(f.id);
     const p = f.properties;
-    const layer = pdfMapLayers.find((l) => l.layerType === p.feature_kind);
+    const layer = pdfArchiveLayers.find((l) => l.layerType === p.feature_kind);
     if (
       !layer ||
       f.geometry.type !== layer.geometryType ||
@@ -148,7 +159,7 @@ export function validatePdfMap(value: unknown): FeatureCollection {
         throw new Error('Invalid PDF polygon ring');
     }
   }
-  for (const layer of pdfMapLayers) {
+  for (const layer of pdfArchiveLayers) {
     if (!value.features.some((f) => f.properties.feature_kind === layer.layerType))
       throw new Error('Missing PDF layer assignment');
   }
@@ -165,18 +176,29 @@ export function readPdfMap(): FeatureCollection {
   );
 }
 export function pdfMapReplacements(collection: FeatureCollection) {
-  return pdfMapLayers.map((layer) => ({
-    layer,
-    collection: {
-      type: 'FeatureCollection' as const,
-      features: collection.features.filter(
-        (f) =>
-          f.properties.feature_kind === layer.layerType && !isRetiredLandmark(layer.layerId, f.id),
-      ),
-    },
-  }));
+  return [
+    readCityParkBoundary(),
+    ...pdfMapLayers
+      .filter((layer) => layer.layerType !== 'boundary')
+      .map((layer) => ({
+        layer,
+        collection: {
+          type: 'FeatureCollection' as const,
+          features: collection.features.filter(
+            (f) =>
+              f.properties.feature_kind === layer.layerType &&
+              !isRetiredLandmark(layer.layerId, f.id),
+          ),
+        },
+      })),
+  ];
 }
 /** All writers of the selected map/boundary/landmark data share source lock (6342,2). */
 export async function importPdfMap(connectionString: string, value: unknown): Promise<void> {
-  await replaceLayers(connectionString, 2, pdfMapReplacements(validatePdfMap(value)));
+  await replaceLayers(
+    connectionString,
+    2,
+    pdfMapReplacements(validatePdfMap(value)),
+    retiredParkBoundaryLayerIds,
+  );
 }

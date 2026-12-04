@@ -1,5 +1,14 @@
 # Cascade Springs stone springhouse
 
+## App icon scene
+
+[cascade-springs-springhouse-app-icon.blend](cascade-springs-springhouse-app-icon.blend)
+is the presentation scene for the app icon. It opens at frame 528 with the
+icon camera active. The approach mirrors the intact side of the survey model.
+An 8 cm terrain shell gives the model a floating edge, and the larger key light
+softens shadows. The original water-loop project remains the source for model
+bakes and the interactive viewer.
+
 ## Spring flow loop
 
 Open [cascade-springs-springhouse-water-loop.blend](cascade-springs-springhouse-water-loop.blend)
