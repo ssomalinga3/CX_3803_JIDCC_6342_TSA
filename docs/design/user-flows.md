@@ -86,6 +86,12 @@ For release verification, exercise the normal and exception paths on iOS, then t
    Map details and read the full positioning caveat. Points without a story
    keep the plain sheet.
 
+6. With the battlefield layer available, open the Battle of Utoy Creek story and
+   tap **View battlefield**. Confirm the sheet closes, the 2D map frames both
+   historical boundaries and location stays off. Disable the layer in **Choose
+   GIS Layers** and confirm the camera stays put. With an older saved snapshot
+   that lacks the layer, the original maps still appear in the story.
+
 Implementation evidence and explicit device/design limits are recorded in
 [feature details](../development/feature-details.md) and
 [point-of-interest stories](../development/poi-stories.md). Proximity prompts

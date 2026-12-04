@@ -36,5 +36,8 @@ Each extract is a FeatureCollection with a `layer` object holding its name,
 description, agency/source URL and geometry type. A layer uses one geometry
 type, stable source-derived IDs, and only the properties needed for maps and
 feature details. The import validates the extract and enforces a 1.5 MB file
-limit. Follow the per-layer notes for the source, mapping extent and any
+limit. Field boundaries can opt into `line_style: "dashed"` for an outline with no
+fill. Follow the per-layer notes for the source, mapping extent and any
 simplification or clipping.
+
+- [Battle of Utoy Creek](utoy-battlefield.md)

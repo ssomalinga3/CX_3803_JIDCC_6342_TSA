@@ -82,6 +82,11 @@ assets with alt text, caption and credit. External pages open only on tap. See
 request or location permission is needed to open details. Selection is discarded
 when Map loses focus or the public snapshot changes/becomes unavailable.
 
+The Battle of Utoy Creek story shows **View battlefield** when the public overlay
+is available. It enables the layer and frames the core and study areas in 2D.
+The layer is off by default and has an independent switch in **Choose GIS Layers**.
+See the [battlefield overlay](../development/field-gis/utoy-battlefield.md).
+
 The draft uses the app's existing theme, rounded cards and native modal styling.
 Figma could not be fetched in this session and browser/Chrome access was
 unavailable or denied; exact alignment with the live design remains for owner
