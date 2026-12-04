@@ -47,6 +47,48 @@ test('restores provenance and feature identity only for the matching API', () =>
   expect(readPublicGisCache('https://other.example.com/api/v1')).toBeUndefined();
 });
 
+test('restores an older cache without bringing back retired landmark pins', () => {
+  const landmarks = {
+    ...layer,
+    layerId: 'cascade-map-landmarks',
+    layerType: 'landmark',
+    featuresUrl: '/api/v1/layers/cascade-map-landmarks/features',
+  };
+  const geometry = { type: 'Point', coordinates: [-84.48, 33.72] };
+  const retiredId = 'csnp-pdf-poi-old-building';
+  const retainedId = 'csnp-pdf-poi-specimen-tree';
+  // Write the record as saved by the older app, before snapshot filtering.
+  files.set(
+    'public-gis-a.json',
+    JSON.stringify({
+      version: 1,
+      revision: 1,
+      apiUrl: api,
+      savedAt: 123,
+      layers: [landmarks, layer],
+      collections: [
+        {
+          type: 'FeatureCollection',
+          features: [retiredId, retainedId].map((id) => ({
+            type: 'Feature',
+            id,
+            geometry,
+            properties: {},
+          })),
+        },
+        collection,
+      ],
+    }),
+  );
+  const restored = readPublicGisCache(api);
+  expect(restored?.savedAt).toBe(123);
+  expect(restored?.snapshot.collection.features.map((f) => f.id)).toEqual([
+    `${landmarks.layerId}/${retainedId}`,
+    `${layer.layerId}/${collection.features[0].id}`,
+  ]);
+  expect(restored?.snapshot.featureLayers.has(`${landmarks.layerId}/${retiredId}`)).toBe(false);
+});
+
 test('retains the last complete snapshot after an interrupted replacement', () => {
   const replacement = assembleGisSnapshot([], []);
   savePublicGisCache(api, snapshot);

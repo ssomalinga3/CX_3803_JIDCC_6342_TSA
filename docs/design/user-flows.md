@@ -86,6 +86,11 @@ For release verification, exercise the normal and exception paths on iOS, then t
    Map details and read the full positioning caveat. Points without a story
    keep the plain sheet.
 
+6. Reopen the map with networking off and a snapshot saved before
+   [landmark curation](../../data/cascade-springs-gis/PDF-MAP.md#public-landmark-selection).
+   The nine retired pins have no markers or detail sheets. Trailhead and all
+   five story pins remain available if present in the saved snapshot.
+
 Implementation evidence and explicit device/design limits are recorded in
 [feature details](../development/feature-details.md) and
 [point-of-interest stories](../development/poi-stories.md). Proximity prompts

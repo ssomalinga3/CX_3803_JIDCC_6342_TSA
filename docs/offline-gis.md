@@ -66,8 +66,9 @@ With maps preloaded, disable networking and verify pan/zoom, trail visibility, a
 
 On Android and iOS, the app saves a complete, validated public GIS response in
 app-private storage. The cache is scoped to the configured API URL and retains
-feature IDs and source metadata. Loading a saved cache drops any demo-flagged
-layer or feature left by an older version. It alternates between two files,
+feature IDs and source metadata. Loading a saved cache drops demo-flagged data
+and [retired landmark pins](../data/cascade-springs-gis/PDF-MAP.md#public-landmark-selection).
+The app alternates between two files,
 each capped at 4 MiB, so a failed or interrupted write can leave the previous
 complete copy available.
 

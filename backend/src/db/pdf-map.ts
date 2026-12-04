@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
+import { cascadeLandmarksLayerId, isRetiredLandmark } from '../modules/gis/landmark-publication.js';
 import type { FeatureCollection, Position } from '../modules/gis/types.js';
 import { replaceLayers, type ImportLayerSpec } from './gis-import.js';
 
@@ -9,7 +10,7 @@ const layerDefinitions: readonly [string, string, string, 'Point' | 'Polygon'][]
   ['natural_area', 'cascade-map-natural-areas', 'Natural areas', 'Polygon'],
   ['road', 'cascade-map-roads', 'Road footprints', 'Polygon'],
   ['building', 'cascade-map-buildings', 'Building footprints', 'Polygon'],
-  ['landmark', 'cascade-map-landmarks', 'Landmarks and source annotations', 'Point'],
+  ['landmark', cascadeLandmarksLayerId, 'Landmarks and source annotations', 'Point'],
 ];
 export const pdfMapLayers: readonly ImportLayerSpec[] = layerDefinitions.map(
   ([layerType, layerId, name, geometryType]) => ({
@@ -168,7 +169,10 @@ export function pdfMapReplacements(collection: FeatureCollection) {
     layer,
     collection: {
       type: 'FeatureCollection' as const,
-      features: collection.features.filter((f) => f.properties.feature_kind === layer.layerType),
+      features: collection.features.filter(
+        (f) =>
+          f.properties.feature_kind === layer.layerType && !isRetiredLandmark(layer.layerId, f.id),
+      ),
     },
   }));
 }

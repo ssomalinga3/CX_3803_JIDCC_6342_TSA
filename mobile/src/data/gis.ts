@@ -5,6 +5,7 @@ import type {
   Layer,
   LayerCatalog,
 } from '../../../backend/src/modules/gis/types';
+import { isRetiredLandmark } from '../../../backend/src/modules/gis/landmark-publication';
 import { validateTerrainAssets } from '@/data/terrain';
 import { validateSignalFeatures } from '@/data/signal';
 
@@ -201,7 +202,8 @@ export function assembleGisSnapshot(
     type: 'FeatureCollection',
     features: collections.flatMap((data, i) =>
       data.features.flatMap((feature) => {
-        if (feature.properties.isDemo === true) return [];
+        if (feature.properties.isDemo === true || isRetiredLandmark(layers[i].layerId, feature.id))
+          return [];
         const id = `${layers[i].layerId}/${feature.id}`;
         if (featureLayers.has(id)) throw new Error('Ambiguous GIS feature identity');
         featureLayers.set(id, layers[i]);

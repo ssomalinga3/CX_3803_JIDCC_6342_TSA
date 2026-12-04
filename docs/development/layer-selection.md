@@ -8,7 +8,7 @@ and [acceptance paths](../design/user-flows.md#public-layer-selection-acceptance
 define the behavior. No dependency, native configuration, API or schema change
 is required.
 
-**Current dataset:** PR 3 selects seven layers/69 features; the counts below are
+**Historical dataset:** PR 3 selected seven layers/69 features; the counts below are
 historical verification evidence. See [PDF map integration](../../data/cascade-springs-gis/PDF-MAP.md).
 
 The [current presets contract](layer-presets.md) supersedes the historical

@@ -1,6 +1,7 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { withDatabase } from '../../db/client.js';
 import { gisLayer } from '../../db/schema.js';
+import { isRetiredLandmark } from './landmark-publication.js';
 import type { Geometry, LayersRepository } from './types.js';
 
 // Hyperdrive connectionString must be read during a request, never at Worker startup.
@@ -50,7 +51,10 @@ export function createLayersRepository(connectionString: () => string): LayersRe
         return {
           type: 'FeatureCollection',
           features: result.rows.flatMap((row) =>
-            row.feature_id !== null && row.geometry !== null && row.properties !== null
+            row.feature_id !== null &&
+            row.geometry !== null &&
+            row.properties !== null &&
+            !isRetiredLandmark(layerId, row.feature_id)
               ? [
                   {
                     type: 'Feature' as const,
