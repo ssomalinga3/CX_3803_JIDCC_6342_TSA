@@ -1,8 +1,16 @@
 // Dedicated local test entry point. Never registered in the application Worker.
 import { randomUUID, randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
+import { httpServerHandler } from 'cloudflare:node';
+import { waitUntil } from 'cloudflare:workers';
 import { createPhotoService, type StoredPhoto } from '../../src/modules/reports/photo-storage.js';
-import { PhotoError } from '../../src/modules/reports/photo-errors.js';
+import { PhotoError, PHOTO_LIMITS } from '../../src/modules/reports/photo-errors.js';
+import {
+  createSesEmailAdapter,
+  createSesEmailClient,
+} from '../../src/modules/reports/ses-email.js';
 import { S3Client } from '@aws-sdk/client-s3';
+import { FetchHttpHandler } from '@smithy/fetch-http-handler';
 import {
   createS3PhotoStore,
   type S3PhotoConfig,
@@ -60,8 +68,75 @@ function sdkStore() {
   return { store: createS3PhotoStore(config, client), objects };
 }
 
+const emailConfig = {
+  region: 'us-east-2',
+  accessKeyId: 'TESTACCESSKEY',
+  secretAccessKey: 'test-secret-not-a-real-credential',
+  sender: 'reports@example.test',
+};
+let emailResult = 'pending';
+
+async function sendMaximumSizeEmail() {
+  const client = createSesEmailClient(emailConfig);
+  const handler = client.config.requestHandler;
+  if (!(handler instanceof FetchHttpHandler)) throw new Error('Expected the fetch transport');
+  const fakeFetch: typeof fetch = async (input, init) => {
+    const body = await new Request(input, init).text();
+    const minimumLength = PHOTO_LIMITS.count * 4 * Math.ceil(PHOTO_LIMITS.bytes / 3);
+    if (
+      body.length < minimumLength ||
+      !body.includes('"ContentDisposition":"INLINE"') ||
+      !body.includes('report-photo-3@cascade-springs')
+    ) {
+      return Response.json({ message: 'Synthetic attachment payload mismatch' }, { status: 400 });
+    }
+    return Response.json({ MessageId: 'synthetic' });
+  };
+  handler.updateHttpClientConfig('customFetch', fakeFetch);
+  const adapter = createSesEmailAdapter(
+    emailConfig,
+    {
+      async get() {
+        return {
+          bytes: Buffer.alloc(PHOTO_LIMITS.bytes, 1),
+          contentType: 'image/jpeg',
+          ownerDigest: '',
+          sourceSha256: '',
+          sha256: '',
+          width: 1,
+          height: 1,
+        };
+      },
+    },
+    AbortSignal.timeout(20_000),
+    client,
+  );
+  emailResult = await adapter.send({
+    notificationId: randomUUID(),
+    observationId: randomUUID(),
+    attemptId: randomUUID(),
+    recipient: 'recipient@example.test',
+    categoryId: 'dev-environmental',
+    note: null,
+    capturedAt: new Date(),
+    acceptedAt: new Date(),
+    location: { reason: 'not_shared' },
+    attempts: 1,
+    photoKeys: Array.from({ length: PHOTO_LIMITS.count }, () => randomUUID()),
+  });
+}
+
+createServer((_request, response) => {
+  response.end('accepted');
+  waitUntil(sendMaximumSizeEmail());
+}).listen(3000);
+const http = httpServerHandler({ port: 3000 });
+
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    if (path === '/email') return http.fetch!(request, env, ctx);
+    if (path === '/email-result') return new Response(emailResult);
     if (request.method === 'GET') return new Response('photo-test');
     const objects = new Map<string, StoredPhoto>();
     const sdk = request.headers.get('x-photo-store') === 's3' ? sdkStore() : undefined;
@@ -118,4 +193,4 @@ export default {
       );
     }
   },
-};
+} satisfies ExportedHandler;

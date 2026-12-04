@@ -20,9 +20,9 @@
       "observability": {
         "enabled": false,
       },
-      // Sends due report notifications; disabled until REPORT_EMAIL_FROM is set.
+      // Recovers due report notifications left by immediate delivery.
       "triggers": {
-        "crons": ["*/5 * * * *"],
+        "crons": ["* * * * *"],
       },
       "hyperdrive": [
         {

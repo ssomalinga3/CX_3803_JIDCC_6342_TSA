@@ -4,7 +4,10 @@ import { PhotoError, PHOTO_LIMITS } from './photo-errors.js';
 import { reportMultipart } from './report-multipart.js';
 import type { ReportSubmissionService } from './submissions.js';
 
-export function reportsRouter(service: ReportSubmissionService): Router {
+export function reportsRouter(
+  service: ReportSubmissionService,
+  onAccepted?: (observationId: string) => void,
+): Router {
   const router = Router();
   router.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -54,6 +57,12 @@ export function reportsRouter(service: ReportSubmissionService): Router {
           status: 'accepted',
           accepted_at: result.receipt.acceptedAt.toISOString(),
         });
+        // The outbox is committed. An authorized replay can also wake pending work.
+        try {
+          onAccepted?.(result.receipt.observationId);
+        } catch {
+          // The scheduled dispatcher will pick it up if the wakeup fails.
+        }
       } catch (error) {
         const known = error instanceof ReportError || error instanceof PhotoError;
         const code = known ? error.code : 'REPORT_UNAVAILABLE',

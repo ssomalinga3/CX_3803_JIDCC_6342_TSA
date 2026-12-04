@@ -30,11 +30,13 @@ Main CI passed. Native/device checks were not rerun.
 
 ## Hosted email delivery (November 30, 2026)
 
-A production cron trigger (`*/5 * * * *` in `wrangler.jsonc`) runs the Worker's
-`scheduled` handler, which sends up to ten due custom-recipient notifications per
-run through the SES API v2, using the same claim, lease and outcome rules as
-`reports:deliver --send`. It reuses the `AWS_REGION`, `AWS_ACCESS_KEY_ID` and
-`AWS_SECRET_ACCESS_KEY` Worker secrets, so that IAM user needs the SES send grant.
+The Worker starts a background dispatch for each accepted custom report. The
+production cron trigger (`* * * * *` in `wrangler.jsonc`) sweeps pending work every
+minute. Both paths send up to ten notifications per run through SES API v2 and
+share the same claim, lease and outcome rules as `reports:deliver --send`. Email
+uses the existing private `S3_BUCKET` and AWS credentials. The IAM user needs SES
+send and `s3:GetObject` on `report-photos/`. The runtime role uses its existing
+`SELECT` grant on `observation_image` to find the report's photos.
 
 Delivery stays off until the sender is set, which is also the switch to turn it
 off again without a redeploy:
@@ -52,9 +54,8 @@ outbox. Claiming uses `SELECT … FOR UPDATE`, which also requires it:
 GRANT UPDATE ON public.report_notification TO "cascade-springs-api";
 ```
 
-Review pending rows before enabling: every due notification is sent on the next
-run. Each run logs one line of outcome counts (never recipients or content); view
-it with `pnpm --dir backend exec wrangler tail --env production`.
+Review pending rows before enabling. Each active run logs one line of outcome
+counts. View it with `pnpm --dir backend exec wrangler tail --env production`.
 
 Deployed November 30, 2026 from branch `feat/hosted-report-email-cron` (`3a24acd`,
 stacked on PRs #69 and #70, not yet on `main`). Continuous deployment is off,
@@ -77,6 +78,22 @@ schedule. Steps, in order:
 Rollback: `wrangler rollback 0c7417b5-4596-49de-b1ac-af9d75d74bbd --env production`
 restores the November 19 Worker without the schedule; the additive migration and
 grant can stay.
+
+## Production inline email verification (December 4, 2026)
+
+Worker version `34f12123-765f-4a82-8032-b45ace604127` was built from the live
+`b7fd8660c9fc` base plus the immediate-delivery and inline-photo patch. Its
+one-minute sweep was registered without a database migration or credential
+change. Before and after deployment, the hosted smoke check passed with 23
+public GIS layers and 1,532 features.
+
+One synthetic custom report contained a PNG and targeted one owner-approved
+address. The API returned HTTP 201, and the Worker logged `delivered=1` on the
+submission request. The outbox recorded one notification, one attempt and SES
+acceptance 1.14 seconds after report acceptance. Inbox rendering was not checked.
+
+Version `daa4f1d6-2c02-48c1-84e5-c59dbe10f8f0` is the rollback target for this
+deployment. Its five-minute cron can be restored from the base configuration.
 
 ## Hosted resources
 

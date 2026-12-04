@@ -1,7 +1,9 @@
-import { SendEmailCommand, SESv2Client } from '@aws-sdk/client-sesv2';
+import { SendEmailCommand, SESv2Client, type Attachment } from '@aws-sdk/client-sesv2';
 import { FetchHttpHandler } from '@smithy/fetch-http-handler';
 import type { DeliveryOutcome, EmailAdapter } from './notification-delivery.js';
-import { renderReportEmail } from './report-email.js';
+import { renderReportEmail, reportPhotoContentId } from './report-email.js';
+import { PHOTO_LIMITS } from './photo-errors.js';
+import type { S3PhotoStore } from './s3-photo-store.js';
 
 export type SesEmailConfig = {
   region: string;
@@ -51,6 +53,9 @@ export function createSesEmailClient(config: SesEmailConfig): SESv2Client {
     requestHandler: new FetchHttpHandler({ requestTimeout: 30_000 }),
     // The durable outbox owns retries; hidden SDK retries could send a message twice.
     maxAttempts: 1,
+    // View the existing bytes without copying them before base64 encoding.
+    base64Encoder: (bytes) =>
+      Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64'),
     logger: { debug() {}, info() {}, warn() {}, error() {} },
   });
 }
@@ -101,11 +106,35 @@ export function sesOutcome(error: unknown, sender: string): DeliveryOutcome {
 
 export function createSesEmailAdapter(
   config: SesEmailConfig,
+  photos: Pick<S3PhotoStore, 'get'>,
+  signal?: AbortSignal,
   client: Pick<SESv2Client, 'send'> = createSesEmailClient(config),
 ): EmailAdapter {
   return {
     async send(work) {
-      const email = renderReportEmail(work);
+      if (work.photoKeys.length > PHOTO_LIMITS.count) return 'failed';
+      const attachments: Attachment[] = [];
+      try {
+        for (const key of work.photoKeys) {
+          signal?.throwIfAborted();
+          const photo = await photos.get(key, signal);
+          if (!photo) return 'retry';
+          const ext = photo.contentType === 'image/png' ? 'png' : 'jpg';
+          attachments.push({
+            FileName: `report-photo-${attachments.length + 1}.${ext}`,
+            ContentType: photo.contentType,
+            ContentDisposition: 'INLINE',
+            ContentId: reportPhotoContentId(attachments.length),
+            ContentTransferEncoding: 'BASE64',
+            RawContent: photo.bytes,
+          });
+        }
+        signal?.throwIfAborted();
+      } catch {
+        // SES has not been called yet, so an attachment read can be retried safely.
+        return 'retry';
+      }
+      const email = renderReportEmail(work, attachments.length);
       try {
         await client.send(
           new SendEmailCommand({
@@ -121,9 +150,11 @@ export function createSesEmailAdapter(
                 },
                 // Lets an operator match a provider-side message to its outbox row.
                 Headers: [{ Name: 'X-Cascade-Notification-Id', Value: work.notificationId }],
+                ...(attachments.length ? { Attachments: attachments } : {}),
               },
             },
           }),
+          { abortSignal: signal },
         );
         return 'delivered';
       } catch (error) {

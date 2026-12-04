@@ -1,5 +1,15 @@
 # Open decisions and source reconciliation
 
+## December 4, 2026 — prompt email with full report content
+
+The project owner requested a send attempt on report acceptance and selected
+inline attachments for report photos. The Worker uses the durable custom-recipient
+outbox for both immediate and scheduled delivery. Each listed recipient gets a
+separate message with the visitor-reviewed report content, including capture time,
+shared GPS coordinates or the reason location is absent, and the sanitized photos.
+See [report delivery](development/report-notifications.md).
+
+
 ## December 3, 2026 — D-05 public landmark selection
 
 The owner requested the nine proposed cuts from the visitor map. The

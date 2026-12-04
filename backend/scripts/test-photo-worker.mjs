@@ -107,8 +107,18 @@ try {
   const invalid = await fetch(base, { method: 'POST', body: '<svg>spoof</svg>' });
   assert.equal(invalid.status, 415);
   assert.deepEqual(await invalid.json(), { error: 'UNSUPPORTED_PHOTO' });
+  const email = await fetch(`${base}/email`, { signal: AbortSignal.timeout(5000) });
+  assert.equal(await email.text(), 'accepted');
+  const deadline = Date.now() + 10_000;
+  let emailResult = 'pending';
+  while (emailResult === 'pending' && Date.now() < deadline) {
+    const response = await fetch(`${base}/email-result`, { signal: AbortSignal.timeout(2000) });
+    emailResult = await response.text();
+    if (emailResult === 'pending') await delay(100);
+  }
+  assert.equal(emailResult, 'delivered');
   console.log(
-    'Worker JPEG/PNG decode, sanitization, ownership, cleanup and AWS SDK signing checks passed.',
+    'Worker photo processing, AWS signing and maximum-size inline email after HTTP response passed.',
   );
 } finally {
   if (child.exitCode === null && child.signalCode === null) {

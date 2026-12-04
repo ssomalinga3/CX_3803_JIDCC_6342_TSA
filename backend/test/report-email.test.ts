@@ -1,6 +1,6 @@
 import {
   escapeHtml,
-  formatAcceptedAt,
+  formatReportTime,
   renderReportEmail,
   reportCategoryName,
 } from '../src/modules/reports/report-email.js';
@@ -9,7 +9,9 @@ const work = {
   observationId: '7d4c2f1e-0b9a-4c8d-9e6f-1a2b3c4d5e6f',
   categoryId: 'dev-environmental',
   note: 'Fallen tree across the boardwalk',
+  capturedAt: new Date('2026-11-29T17:12:00Z'),
   acceptedAt: new Date('2026-11-30T20:04:00Z'),
+  location: { latitude: 33.7123456, longitude: -84.4712345 },
 };
 
 it('maps category IDs to readable names and keeps unknown IDs visible', () => {
@@ -17,11 +19,11 @@ it('maps category IDs to readable names and keeps unknown IDs visible', () => {
   expect(reportCategoryName('future-category')).toBe('future-category');
 });
 
-it('formats acceptance time in the preserve time zone, including daylight time', () => {
-  expect(formatAcceptedAt(new Date('2026-11-30T20:04:00Z'))).toBe(
+it('formats report times in the preserve time zone, including daylight time', () => {
+  expect(formatReportTime(new Date('2026-11-30T20:04:00Z'))).toBe(
     'November 30, 2026 at 3:04 PM EST',
   );
-  expect(formatAcceptedAt(new Date('2026-07-04T13:30:00Z'))).toBe('July 4, 2026 at 9:30 AM EDT');
+  expect(formatReportTime(new Date('2026-07-04T13:30:00Z'))).toBe('July 4, 2026 at 9:30 AM EDT');
 });
 
 it('shows the same report content in the plain-text and HTML parts', () => {
@@ -29,7 +31,9 @@ it('shows the same report content in the plain-text and HTML parts', () => {
   for (const value of [
     'A visitor sent this private report to you.',
     'Environmental observation (development)',
+    'November 29, 2026 at 12:12 PM EST',
     'November 30, 2026 at 3:04 PM EST',
+    'Latitude 33.7123456, longitude -84.4712345',
     'Fallen tree across the boardwalk',
     work.observationId,
   ]) {
@@ -71,9 +75,20 @@ it('says when there is no note', () => {
   }
 });
 
-it('loads no remote resources and carries no coordinates', () => {
+it.each([
+  ['permission_denied', 'Location permission denied'],
+  ['unavailable', 'Location unavailable'],
+  ['not_shared', 'Location not shared'],
+] as const)('shows %s without coordinates in both parts', (reason, description) => {
+  const email = renderReportEmail({ ...work, location: { reason } });
+  for (const part of [email.text, email.html]) {
+    expect(part).toContain(description);
+    expect(part).not.toMatch(/latitude|longitude/i);
+  }
+});
+
+it('loads no remote resources', () => {
   const { html } = renderReportEmail(work);
   expect(html).not.toMatch(/<img|<link|<script|url\(|src=|https?:\/\//i);
-  expect(html).not.toMatch(/latitude|longitude|coordinates/i);
   expect(html).toContain('max-width:600px');
 });

@@ -14,8 +14,11 @@ const work: NotificationWork = {
   recipient: 'private@example.test',
   categoryId: 'dev-environmental',
   note: 'private note',
+  capturedAt: new Date(),
   acceptedAt: new Date(),
+  location: { reason: 'not_shared' },
   attempts: 1,
+  photoKeys: [],
 };
 
 it('dispatches only claimed work and stores delivery separately from acceptance', async () => {
@@ -73,6 +76,20 @@ describe('dispatchDue', () => {
       stopped: 'limit',
     });
     expect(repository.claim).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves remaining notifications unclaimed when the background deadline expires', async () => {
+    const controller = new AbortController();
+    const repository = queue(2);
+    const send = jest.fn(async () => {
+      controller.abort();
+      return 'delivered' as const;
+    });
+    await expect(dispatchDue(repository, { send }, 10, controller.signal)).resolves.toEqual({
+      counts: { delivered: 1 },
+      stopped: 'deadline',
+    });
+    expect(repository.claim).toHaveBeenCalledTimes(1);
   });
 
   it('stops the run when the provider refuses the sender', async () => {

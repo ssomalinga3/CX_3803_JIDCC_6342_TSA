@@ -26,6 +26,13 @@ Custom-recipient mode is an access boundary, not just an email override. Exclude
 
 Persist the custom delivery mode and recipients with the report and its offline draft. Category defaults must not add staff recipients. Invalid/empty recipient lists or failed delivery retain private custom mode and require correction/retry; they must never trigger fallback delivery to the park.
 
+Report email sends a separate message to each explicitly listed address. The
+backend includes coordinates only when the submitted report has a shared
+location, and gives the recorded reason when location is absent. It attaches the
+sanitized photos linked to that report. Messages carry no S3 URL, object key,
+image access token, or other recipient addresses. Recipients can retain or forward
+their delivered copies. Location and message content stay out of delivery logs.
+
 ## Location and images
 
 - Request explicit device location permission before capturing GPS. The map remains interactive if permission is denied. Camera permission is needed for photo capture.
