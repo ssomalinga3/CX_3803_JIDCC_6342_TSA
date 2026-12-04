@@ -117,6 +117,7 @@ test('manual switches customize any preset, can hide everything, and preset sele
     .spyOn(PublicGis, 'usePublicGis')
     .mockReturnValue({ status: 'ready', snapshot: suppliedSnapshot(), retry: jest.fn() });
   await render(tree());
+  await userEvent.setup().press(screen.getByRole('button', { name: 'More layers' }));
   await fireEvent(
     screen.getByRole('switch', { name: 'Show Cell-signal observations' }),
     'valueChange',

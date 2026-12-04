@@ -136,7 +136,9 @@ test('one Elevation toggle selects one source immediately and preserves the came
   await userEvent.setup().press(screen.getByRole('button', { name: 'Choose elevation source' }));
   expect(screen.queryByText('Why they look similar')).not.toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Choose elevation source' })).toBeCollapsed();
-  expect(screen.getByText('Source: Supplied DTM')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Choose elevation source' })).toHaveTextContent(
+    /Supplied DTM/,
+  );
   await changeBasemap('USGS Topographic');
   expect(screen.getAllByTestId('terrain-supplied')).toHaveLength(1);
   expect(screen.queryByTestId('terrain-usgs')).not.toBeOnTheScreen();
@@ -165,13 +167,17 @@ test('leaving retains the source change and a disabled Elevation remembers its c
   await userEvent.setup().press(screen.getByRole('button', { name: 'Done choosing GIS layers' }));
   await view.rerender(tree(false));
   await view.rerender(tree());
-  expect(screen.getByText('Source: Supplied DTM')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Choose elevation source' })).toHaveTextContent(
+    /Supplied DTM/,
+  );
   await fireEvent(screen.getByRole('switch', { name: 'Show Elevation' }), 'valueChange', false);
   await userEvent.setup().press(screen.getByRole('button', { name: 'Choose elevation source' }));
   await userEvent.setup().press(screen.getByRole('radio', { name: 'Use Supplied DTM elevation' }));
   await view.rerender(tree(false));
   await view.rerender(tree());
-  expect(screen.getByText('Source: Supplied DTM')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Choose elevation source' })).toHaveTextContent(
+    /Supplied DTM/,
+  );
   expect(screen.getByRole('switch', { name: 'Show Elevation' })).not.toBeChecked();
   expect(screen.queryByTestId('terrain-supplied')).not.toBeOnTheScreen();
   await fireEvent(screen.getByRole('switch', { name: 'Show Elevation' }), 'valueChange', true);
@@ -200,7 +206,9 @@ test('refresh retains the chosen source and safely falls back when it is no long
   });
   await view.rerender(tree());
   expect(screen.getByTestId('terrain-usgs')).toBeOnTheScreen();
-  expect(screen.getByText('Source: USGS 3DEP')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Choose elevation source' })).toHaveTextContent(
+    /USGS 3DEP/,
+  );
   expect(screen.getByRole('radio', { name: 'Use USGS 3DEP elevation' })).toBeChecked();
   expect(screen.queryByRole('radio', { name: 'Use Supplied DTM elevation' })).not.toBeOnTheScreen();
   gis.mockReturnValue({ status: 'ready', snapshot: data, retry: jest.fn() });

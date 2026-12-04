@@ -2,11 +2,13 @@ import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-lib
 import { AccessibilityInfo, AppState } from 'react-native';
 
 import NativePreserveMap from '@/components/preserve-map';
+import { LayerSelectionScreen } from '@/components/layer-selection-screen';
+import { BATTLEFIELD_LAYER_ID, BATTLE_STORY_ID } from '@/data/battlefield';
+import { assembleGisSnapshot, type GisSnapshot } from '@/data/gis';
 import { MapGisProvider } from '@/hooks/map-gis-context';
 import * as Location from 'expo-location';
 import * as PublicGis from '@/hooks/use-public-gis';
 import { collection, layer } from './fixtures/gis';
-import type { GisSnapshot } from '@/data/gis';
 
 const { mockZoomTo, mockEaseTo, mockGetZoom, mockFitBounds } = jest.requireMock(
   '@maplibre/maplibre-react-native',
@@ -71,6 +73,106 @@ test('opens current GIS details without requesting GPS and dismisses back to map
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeEnabled();
     await pressFeature();
     expect(screen.getByText('Feature details')).toBeOnTheScreen();
+  } finally {
+    gis.mockRestore();
+  }
+});
+
+function battlefieldSnapshot(includeOverlay: boolean) {
+  const storyLayer = {
+    ...layer,
+    layerId: 'cascade-interpretive-points',
+    name: 'Interpretive landmarks',
+    layerType: 'landmark',
+  };
+  const story: GisSnapshot['collection'] = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        id: 'csnc-interpretive-battle-of-utoy-creek',
+        geometry: { type: 'Point', coordinates: [-84.4767, 33.7164] },
+        properties: { name: 'Battle of Utoy Creek', feature_kind: 'landmark' },
+      },
+    ],
+  };
+  if (!includeOverlay) return assembleGisSnapshot([storyLayer], [story]);
+  const battlefieldLayer = {
+    ...layer,
+    layerId: BATTLEFIELD_LAYER_ID,
+    name: 'Battle of Utoy Creek',
+    layerType: 'field_context',
+  };
+  const { readFileSync } = jest.requireActual<{
+    readFileSync: (path: string, encoding: string) => string;
+  }>('node:fs');
+  const battlefield: GisSnapshot['collection'] = JSON.parse(
+    readFileSync('../data/field-gis/utoy-battlefield.geojson', 'utf8'),
+  );
+  battlefield.features.forEach((feature) => {
+    feature.properties.feature_kind = 'field_context';
+  });
+  return assembleGisSnapshot([storyLayer, battlefieldLayer], [story, battlefield]);
+}
+
+test('opens the saved battlefield from its story and fits the full study area', async () => {
+  const snapshot = battlefieldSnapshot(true);
+  const gis = jest.spyOn(PublicGis, 'usePublicGis').mockReturnValue({
+    status: 'ready',
+    snapshot,
+    savedAt: Date.UTC(2026, 11, 3),
+    retry: jest.fn(),
+  });
+  const visibleFeatures = () => screen.getByTestId('public-gis-source').props.data.features;
+  const toggle = () => screen.getByRole('switch', { name: 'Show Battle of Utoy Creek' });
+  try {
+    await render(
+      <MapGisProvider>
+        <NativePreserveMap />
+        <LayerSelectionScreen />
+      </MapGisProvider>,
+    );
+    await fireEvent(screen.getByTestId('preserve-map'), 'didFinishRenderingMapFully');
+    await userEvent.setup().press(screen.getByRole('button', { name: 'More layers' }));
+    expect(toggle()).not.toBeChecked();
+    expect(visibleFeatures()).toHaveLength(1);
+    expect(mockFitBounds).not.toHaveBeenCalled();
+    await pressFeature(BATTLE_STORY_ID);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'View battlefield' }));
+    expect(screen.queryByText('Feature details')).not.toBeOnTheScreen();
+    expect(toggle()).toBeChecked();
+    expect(visibleFeatures()).toHaveLength(3);
+    expect(mockFitBounds).toHaveBeenCalledTimes(1);
+    const [west, south, east, north] = mockFitBounds.mock.calls[0][0];
+    expect(west).toBeCloseTo(-84.4955, 4);
+    expect(south).toBeCloseTo(33.6981, 4);
+    expect(east).toBeCloseTo(-84.4376, 4);
+    expect(north).toBeCloseTo(33.7384, 4);
+    expect(
+      screen.getByText('Battle of Utoy Creek · Shaded core area / dashed study area'),
+    ).toBeOnTheScreen();
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+    await fireEvent(toggle(), 'valueChange', false);
+    expect(visibleFeatures()).toHaveLength(1);
+    expect(mockFitBounds).toHaveBeenCalledTimes(1);
+  } finally {
+    gis.mockRestore();
+  }
+});
+
+test('leaves the original battle maps readable when the overlay is unavailable', async () => {
+  const gis = jest.spyOn(PublicGis, 'usePublicGis').mockReturnValue({
+    status: 'ready',
+    snapshot: battlefieldSnapshot(false),
+    retry: jest.fn(),
+  });
+  try {
+    await render(<PreserveMap />);
+    await fireEvent(screen.getByTestId('preserve-map'), 'didFinishRenderingMapFully');
+    await pressFeature(BATTLE_STORY_ID);
+    expect(screen.getByRole('header', { name: 'Battle of Utoy Creek' })).toBeOnTheScreen();
+    expect(screen.getByTestId('story-image-utoy-creek-1864-map')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'View battlefield' })).not.toBeOnTheScreen();
   } finally {
     gis.mockRestore();
   }

@@ -123,6 +123,7 @@ test('signal toggles apply immediately, keep the camera, avoid duplicate points 
   expect(screen.getByText('Public GIS · 3 layers · 735 features')).toBeOnTheScreen();
   for (const c of signalClasses)
     expect(screen.getByLabelText(`${c.label}: ${c.color_name}`)).toBeOnTheScreen();
+  await userEvent.setup().press(screen.getByRole('button', { name: 'More layers' }));
   await fireEvent(
     screen.getByRole('switch', { name: 'Show Cell-signal observations' }),
     'valueChange',

@@ -36,6 +36,7 @@ import { featureDetails, pressedFeatureId } from '@/data/feature-details';
 import { storyLabelField } from '@/data/feature-stories';
 import { mapMarkerImages, mapMarkerStyle } from '@/data/map-markers';
 import type { GisSnapshot } from '@/data/gis';
+import { BATTLEFIELD_LAYER_ID, BATTLE_STORY_ID, battlefieldBounds } from '@/data/battlefield';
 import { DEFAULT_BASEMAP } from '@/data/basemaps';
 import { useBasemapLoad } from '@/hooks/use-basemap-load';
 import { trailPresentation } from '@/data/trail-presentation';
@@ -60,6 +61,11 @@ const FIELD_CONTEXT: ['==', ['get', 'feature_kind'], 'field_context'] = [
   ['get', 'feature_kind'],
   'field_context',
 ];
+const DASHED_FIELD_LINE: ['==', ['get', 'line_style'], 'dashed'] = [
+  '==',
+  ['get', 'line_style'],
+  'dashed',
+];
 const EMPTY_GIS: GisSnapshot['collection'] = { type: 'FeatureCollection', features: [] };
 
 export default function PreserveMap() {
@@ -79,8 +85,16 @@ export default function PreserveMap() {
   }));
   const camera = useRef<CameraRef>(null);
   const map = useRef<MapRef>(null);
-  const { gis, visibleSnapshot, hidden, basemap, chooseBasemap, mapMode, chooseMapMode } =
-    useMapGis();
+  const {
+    gis,
+    visibleSnapshot,
+    hidden,
+    applyHidden,
+    basemap,
+    chooseBasemap,
+    mapMode,
+    chooseMapMode,
+  } = useMapGis();
   const is3d = mapMode === '3d';
   const [nativeBasemap, setNativeBasemap] = useState(basemap);
   if (!is3d && nativeBasemap !== basemap) setNativeBasemap(basemap);
@@ -164,6 +178,7 @@ export default function PreserveMap() {
   // Visibility changes must not refit the visitor's camera when the key shrinks.
   const originalSnapshot = gis.snapshot;
   const bounds = originalSnapshot?.bounds;
+  const battleBounds = useMemo(() => battlefieldBounds(originalSnapshot), [originalSnapshot]);
   const visibilityChanged = useRef(false);
   const fittedHidden = useRef(hidden);
   const previousBasemap = useRef(basemap);
@@ -257,6 +272,18 @@ export default function PreserveMap() {
       locationFollow.followWhenReady();
       location.enable();
     }
+  }
+  function viewBattlefield() {
+    if (!battleBounds || !camera.current) return;
+    visibilityChanged.current = true;
+    locationFollow.stop();
+    if (hidden.has(BATTLEFIELD_LAYER_ID)) {
+      const nextHidden = new Set(hidden);
+      nextHidden.delete(BATTLEFIELD_LAYER_ID);
+      applyHidden(nextHidden);
+    }
+    setSelection(undefined);
+    camera.current.fitBounds(battleBounds, { padding: locationPadding, duration: 300 });
   }
   async function zoomBy(delta: number) {
     try {
@@ -411,7 +438,12 @@ export default function PreserveMap() {
             <Layer
               {...gisLayerProps('gis-field-fill')}
               type="fill"
-              filter={['all', FIELD_CONTEXT, ['==', ['geometry-type'], 'Polygon']]}
+              filter={[
+                'all',
+                FIELD_CONTEXT,
+                ['==', ['geometry-type'], 'Polygon'],
+                ['!', DASHED_FIELD_LINE],
+              ]}
               paint={{
                 'fill-color': ['get', 'color'],
                 'fill-opacity': ['get', 'opacity'],
@@ -461,9 +493,20 @@ export default function PreserveMap() {
             <Layer
               {...gisLayerProps('gis-field-lines')}
               type="line"
-              filter={['all', FIELD_CONTEXT, ['!=', ['geometry-type'], 'Point']]}
+              filter={[
+                'all',
+                FIELD_CONTEXT,
+                ['!=', ['geometry-type'], 'Point'],
+                ['!', DASHED_FIELD_LINE],
+              ]}
               layout={{ 'line-cap': 'round', 'line-join': 'round' }}
               paint={{ 'line-color': ['get', 'color'], 'line-width': 2 }}
+            />
+            <Layer
+              {...gisLayerProps('gis-field-dashed-lines')}
+              type="line"
+              filter={['all', FIELD_CONTEXT, ['!=', ['geometry-type'], 'Point'], DASHED_FIELD_LINE]}
+              paint={{ 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [3, 2] }}
             />
             <Layer
               {...gisLayerProps('gis-signal-samples')}
@@ -1079,7 +1122,9 @@ export default function PreserveMap() {
                 .filter((layer) => layer.layerType === 'field_context')
                 .map((layer) => (
                   <Text key={layer.layerId} style={styles.note}>
-                    {layer.name}
+                    {layer.layerId === BATTLEFIELD_LAYER_ID
+                      ? 'Battle of Utoy Creek · Shaded core area / dashed study area'
+                      : layer.name}
                   </Text>
                 ))}
               {trails && <TrailLegend entries={trails.legend} />}
@@ -1089,7 +1134,13 @@ export default function PreserveMap() {
         </View>
       </MapPanel>
       {!is3d && details && (
-        <FeatureDetailSheet details={details} onClose={() => setSelection(undefined)} />
+        <FeatureDetailSheet
+          details={details}
+          onClose={() => setSelection(undefined)}
+          onViewBattlefield={
+            ready && battleBounds && selection?.id === BATTLE_STORY_ID ? viewBattlefield : undefined
+          }
+        />
       )}
     </View>
   );

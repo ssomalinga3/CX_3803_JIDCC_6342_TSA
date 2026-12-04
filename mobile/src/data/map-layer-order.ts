@@ -15,6 +15,7 @@ export const gisLayerOrder = [
   'gis-context-lines',
   'gis-boundary-outline',
   'gis-field-lines',
+  'gis-field-dashed-lines',
   'gis-signal-samples',
   'gis-trail-casing',
   'gis-trails',

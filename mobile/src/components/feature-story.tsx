@@ -70,7 +70,13 @@ function ExternalLinkRow({ label, url, note }: { label: string; url: string; not
 }
 
 /** The story's title card and sections, shown above the map attributes. */
-export function FeatureStoryBody({ story }: { story: FeatureStory }) {
+export function FeatureStoryBody({
+  story,
+  onViewBattlefield,
+}: {
+  story: FeatureStory;
+  onViewBattlefield?: () => void;
+}) {
   const theme = useTheme();
   return (
     <>
@@ -78,6 +84,20 @@ export function FeatureStoryBody({ story }: { story: FeatureStory }) {
         <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
           {story.title}
         </Text>
+        {onViewBattlefield ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Shows the historical battlefield areas on the map."
+            onPress={onViewBattlefield}
+            style={({ pressed }) => [
+              styles.battlefieldAction,
+              { backgroundColor: theme.background },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={[styles.actionText, { color: theme.text }]}>View battlefield</Text>
+          </Pressable>
+        ) : null}
         <Blocks blocks={story.lead} theme={theme} />
       </View>
       {story.sections.map((section) => (
@@ -128,6 +148,8 @@ const styles = StyleSheet.create({
   image: { width: '100%', borderRadius: 12 },
   caption: { fontSize: 14, lineHeight: 20 },
   credit: { fontSize: 12, lineHeight: 17 },
+  battlefieldAction: { minHeight: 48, justifyContent: 'center', padding: 12, borderRadius: 12 },
+  actionText: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
   link: { minHeight: 44, justifyContent: 'center', gap: 4 },
   pressed: { opacity: 0.5 },
   linkText: { color: '#007aff', fontSize: 16, fontWeight: '600', lineHeight: 22 },
