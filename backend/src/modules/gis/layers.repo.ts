@@ -1,4 +1,4 @@
-import { asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { withDatabase } from '../../db/client.js';
 import { gisLayer } from '../../db/schema.js';
 import type { Geometry, LayersRepository } from './types.js';
@@ -19,7 +19,8 @@ export function createLayersRepository(connectionString: () => string): LayersRe
             isDemo: gisLayer.isDemo,
           })
           .from(gisLayer)
-          .where(eq(gisLayer.isPublic, true))
+          // Demo-flagged rows are retired data and are never served.
+          .where(and(eq(gisLayer.isPublic, true), eq(gisLayer.isDemo, false)))
           .orderBy(asc(gisLayer.layerId));
         return {
           layers: rows.map((layer) => ({
@@ -42,7 +43,7 @@ export function createLayersRepository(connectionString: () => string): LayersRe
         }>(sql`
         SELECT f.feature_id, ST_AsGeoJSON(f.geometry, 15)::jsonb AS geometry, f.properties
         FROM gis_layer l LEFT JOIN gis_feature f ON f.layer_id = l.layer_id ${viewport}
-        WHERE l.layer_id = ${layerId} AND l.is_public = true
+        WHERE l.layer_id = ${layerId} AND l.is_public = true AND l.is_demo = false
         ORDER BY f.feature_id
       `);
         if (result.rows.length === 0) return null;

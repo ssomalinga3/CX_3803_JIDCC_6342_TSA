@@ -21,6 +21,7 @@ import { importSourceMap } from '../src/db/source-map.js';
 import { importOfficialTrails, readOfficialTrails } from '../src/db/official-trails.js';
 import { createLayersRepository } from '../src/modules/gis/layers.repo.js';
 import { localDatabaseUrl } from '../scripts/local-config.mjs';
+import { ensureUnrelatedLayer, UNRELATED_LAYER } from './unrelated-layer.js';
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const snapshot = readPdfMap();
 const legacy = read('../../data/cascade-springs/features.geojson');
@@ -94,6 +95,7 @@ integration('selected PDF map → PostGIS → public API', () => {
   const app = createApp({ layers: createLayersRepository(() => url) });
   const get = (id: string) => request(app).get(`/api/v1/layers/${id}/features`);
   beforeAll(async () => {
+    await ensureUnrelatedLayer(url);
     await importSourceMap(url, legacy);
   });
   test('round-trips all properties, rings, holes and membership through HTTP', async () => {
@@ -122,8 +124,8 @@ integration('selected PDF map → PostGIS → public API', () => {
     );
     expect(result.rows[0]).toEqual({ count: 25 });
   });
-  test('replaces the archived PDF boundary and retires the draft overlay through concurrent imports', async () => {
-    const demo = (await get('demo-boundaries')).body;
+  test('legacy replay and concurrent imports keep the City boundary and landmarks and retire the draft overlay', async () => {
+    const unrelated = (await get(UNRELATED_LAYER)).body;
     await withDatabase(url, (db) =>
       db.transaction(async (tx) => {
         await tx.execute(sql`DELETE FROM gis_feature WHERE layer_id = 'cascade-map-boundary'`);
@@ -160,7 +162,7 @@ integration('selected PDF map → PostGIS → public API', () => {
         [...collection.features].sort((a, b) => a.id.localeCompare(b.id)),
       );
     }
-    expect((await get('demo-boundaries')).body).toEqual(demo);
+    expect((await get(UNRELATED_LAYER)).body).toEqual(unrelated);
     expect((await get('cascade-map-trails')).body.features).toEqual(readOfficialTrails().features);
   });
   test('rolls back every context layer and metadata if a late polygon fails topology', async () => {
@@ -190,7 +192,7 @@ integration('selected PDF map → PostGIS → public API', () => {
       (f) => f.properties.landmark_kind === 'source_annotation',
     )!.id;
     await withDatabase(url, (db) =>
-      db.execute(sql`UPDATE gis_feature SET layer_id='demo-boundaries' WHERE feature_id=${id}`),
+      db.execute(sql`UPDATE gis_feature SET layer_id=${UNRELATED_LAYER} WHERE feature_id=${id}`),
     );
     try {
       await expect(importSourceMap(url, legacy)).rejects.toThrow();

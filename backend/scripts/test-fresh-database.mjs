@@ -28,8 +28,6 @@ try {
   for (const command of [
     'db:migrate',
     'db:migrate',
-    'db:seed',
-    'db:seed',
     'db:import:source',
     'db:import:source',
     'db:import:trails',
@@ -50,7 +48,7 @@ try {
     const result = spawnSync(invocation.file, invocation.args, { env, stdio: 'inherit' });
     if (result.status !== 0) throw new Error(`Fresh database check failed: ${command}`);
   }
-  console.log('Fresh database migration, replay, seed and HTTP checks passed.');
+  console.log('Fresh database migration, replay, import and HTTP checks passed.');
 } finally {
   try {
     if (created) await admin.query(`DROP DATABASE "${database}" WITH (FORCE)`);

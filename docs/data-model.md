@@ -77,16 +77,18 @@ seed identifiers and future dataset identifiers without depending on insertion o
 
 `gis_layer` has `layer_id`, `name`, `description`, `layer_type`, nullable `pillar`,
 `is_public` (default false), `source`, and `is_demo` (default false). A non-null
-pillar must be Human, Social, Environmental, or Economic. Demo fixtures leave
-pillar unset; production assignments remain D-05.
+pillar must be Human, Social, Environmental, or Economic; production assignments
+remain D-05. `is_demo` is a guard flag only: synthetic demo data was removed on
+December 3, 2026, migration `0005_remove-demo-gis` deletes any flagged rows, every
+importer writes false, and the API never serves a flagged layer.
 
 `gis_feature` has `feature_id`, required `layer_id` FK (no cascading deletion),
 required `geometry(Geometry,4326)`, and required JSON object `properties` (default
 `{}`). Geometry must be valid and nonempty. A GiST index covers geometry and a
 B-tree index covers the layer FK. Feature types and JSON attributes are flexible;
 production ingestion must define and validate dataset-specific properties under
-D-05. Demo trails carry illustrative `surface_type` values in properties rather
-than introducing trail-specific columns. This does not implement trail safety.
+D-05. Trail attributes such as `surface_type` live in properties rather than
+trail-specific columns. This does not implement trail safety.
 
 See the [handoff](../backend/GIS-HANDOFF.md) for fixture IDs, geometry types,
 extent, and the exact public contract. Reports and private recipient information

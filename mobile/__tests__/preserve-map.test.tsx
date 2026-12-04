@@ -42,7 +42,6 @@ function detailSnapshot(): GisSnapshot {
       ],
     },
     bounds: null,
-    isDemo: true,
   };
 }
 async function pressFeature(id = detailId) {
@@ -154,7 +153,6 @@ test('panel movement and content measurement preserve the native map and browsin
       featureLayers: new Map(),
       collection,
       bounds: [-84.48, 33.72, -84.47, 33.73],
-      isDemo: false,
     },
   });
   try {
@@ -221,7 +219,6 @@ test('approximate-name notice remains visible while browsing with denied locatio
         ],
       },
       bounds: null,
-      isDemo: false,
     },
   });
   jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValueOnce({

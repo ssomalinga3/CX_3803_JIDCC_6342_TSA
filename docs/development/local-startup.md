@@ -77,25 +77,27 @@ nvm use
 export COMPOSE_PROJECT_NAME=cascade-springs-local
 export CASCADE_DB_PORT=55434
 pnpm backend:setup
-pnpm --dir backend db:seed
+pnpm --dir backend db:import:source
 pnpm backend:dev --ip 127.0.0.1 --port 8787
 ```
 
 Keep the last command running. Setup generates Worker types, starts PostGIS,
-applies migrations, and checks a query through Drizzle. Seeding is repeatable.
-On later starts, repeat this block to apply any new migrations and fixtures.
+applies migrations, and checks a query through Drizzle. The import is repeatable.
+On later starts, repeat this block to apply any new migrations and data.
 No Cloudflare account or cloud deployment is needed.
 
-`db:seed` publishes the approximate preserve boundary (the `demo-boundaries`
-layer). After pulling a change to the seed fixtures, re-run `db:seed` against the
-same database the Worker reads (match `CASCADE_DB_PORT`) and reload the app.
+`db:import:source` publishes the supplied Cascade Springs GIS. After pulling a
+data change, re-run it against the same database the Worker reads (match
+`CASCADE_DB_PORT`) and reload the app. There is no synthetic demo seed: migration
+`0005_remove-demo-gis` deletes any demo rows left by older seeds, the API never
+serves demo-flagged layers, and the app drops them from saved caches.
 
 Before setup, review any existing `backend/.env` and shell overrides locally.
 Normally no backend environment file is needed. `DATABASE_URL` overrides the
 port-derived development URL; `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`
 overrides only the Worker's connection. Leave both unset for these defaults, so
-the API and migration/seed/check commands use the same database. Do not migrate
-or seed a remote database. Never paste credentials into this document.
+the API and migration/import/check commands use the same database. Do not migrate
+or import into a remote database. Never paste credentials into this document.
 
 ## 3. Terminal B: verify the live API
 
@@ -106,7 +108,7 @@ curl --fail --silent --show-error http://127.0.0.1:8787/api/v1/layers
 ```
 
 Expect health `status: ok`, readiness `status: ok` and `database: ok`, and a
-catalog containing `demo-boundaries`.
+catalog containing `cascade-map-boundary` and no demo layers.
 This executable smoke check asserts collection types and counts without printing
 geometry:
 
@@ -122,14 +124,15 @@ const get = async (path) => {
 };
 assert.deepEqual(await get('/ready'), { status: 'ok', database: 'ok' });
 const { layers } = await get('/api/v1/layers');
-for (const [id, type, count] of [['demo-boundaries', 'Polygon', 1]]) {
-  assert.ok(layers.some((layer) => layer.layerId === id && layer.isDemo));
+assert.ok(layers.every((layer) => layer.isDemo === false));
+for (const [id, type, count] of [['cascade-map-boundary', 'Polygon', 1]]) {
+  assert.ok(layers.some((layer) => layer.layerId === id));
   const collection = await get(`/api/v1/layers/${id}/features`);
   assert.equal(collection.type, 'FeatureCollection');
   assert.equal(collection.features.length, count);
   assert.ok(collection.features.every((feature) => feature.geometry.type === type));
 }
-console.log('PASS: PostGIS → Worker → demo boundary layer / 1 feature');
+console.log('PASS: PostGIS → Worker → preserve boundary layer / 1 feature');
 NODE
 ```
 

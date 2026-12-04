@@ -29,13 +29,31 @@ test('loads the catalog and resolves feature URLs against the origin, preserving
   const data = await loadPublicGis('http://localhost:8787/api/v1/', signal);
   expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
     'http://localhost:8787/api/v1/layers',
-    'http://localhost:8787/api/v1/layers/demo-trails/features',
+    'http://localhost:8787/api/v1/layers/fixture-trails/features',
   ]);
   expect(mockFetch.mock.calls.every(([, options]) => options.signal === signal)).toBe(true);
-  expect(data.collection.features[0].id).toBe('demo-trails/trail-1');
-  expect(data.featureLayers.get('demo-trails/trail-1')).toEqual(layer);
+  expect(data.collection.features[0].id).toBe('fixture-trails/trail-1');
+  expect(data.featureLayers.get('fixture-trails/trail-1')).toEqual(layer);
   expect(data.bounds).toEqual([-84.48, 33.72, -84.478, 33.722]);
-  expect(data.isDemo).toBe(true);
+});
+
+test('drops retired demo layers and demo-flagged features, from the network or a saved cache', async () => {
+  const demoLayer = { ...layer, layerId: 'demo-trails', isDemo: true };
+  const flagged = {
+    ...collection.features[0],
+    id: 'flagged',
+    properties: { ...collection.features[0].properties, isDemo: true },
+  };
+  const snapshot = assembleGisSnapshot(
+    [demoLayer, layer],
+    [collection, { type: 'FeatureCollection', features: [...collection.features, flagged] }],
+  );
+  expect(snapshot.layers).toEqual([layer]);
+  expect(snapshot.collection.features.map((feature) => feature.id)).toEqual([
+    'fixture-trails/trail-1',
+  ]);
+  expect([...snapshot.featureLayers.keys()]).toEqual(['fixture-trails/trail-1']);
+  expect(JSON.stringify(snapshot)).not.toMatch(/demo/);
 });
 
 test('empty catalogs and feature collections are valid empty results', async () => {
@@ -105,10 +123,10 @@ test('rejects duplicate IDs and non-object properties', () => {
 });
 
 test.each([
-  'https://other.example/api/v1/layers/demo-trails/features',
-  '//other.example/api/v1/layers/demo-trails/features',
+  'https://other.example/api/v1/layers/fixture-trails/features',
+  '//other.example/api/v1/layers/fixture-trails/features',
   '/api/v1/layers/another/features',
-  '/api/v1/layers/demo-trails/features?secret=1',
+  '/api/v1/layers/fixture-trails/features?secret=1',
 ])('rejects unexpected feature URL: %s', (url) => {
   expect(() =>
     featureUrl(apiBaseUrl('https://api.example/api/v1'), { ...layer, featuresUrl: url }),

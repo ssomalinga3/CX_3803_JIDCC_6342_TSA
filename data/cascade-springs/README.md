@@ -92,12 +92,11 @@ GIS_SOURCE_MAP=1 pnpm backend:check
 ```
 
 `test:fresh` needs an already running local PostGIS database. It creates an
-isolated temporary database, migrates twice, seeds twice, imports twice, exercises
+isolated temporary database, migrates twice, imports twice, exercises
 Jest integration and real Worker HTTP, then drops only its temporary database.
 CI imports the snapshot before integration and enables source Worker checks with
-`GIS_SOURCE_MAP=1`. For that optional check, run both `db:seed` and
-`db:import:source` on its target database; the default check still supports the
-original demo-only setup.
+`GIS_SOURCE_MAP=1`. For that optional check, run `db:import:source` on its target
+database first.
 Tests compare every GeoJSON coordinate/property with the KML conversion, validate
 malformed data, verify source round trips and bbox filtering through PostGIS/API,
 concurrent replay/stale cleanup, and transactional rollback. Native rendering,

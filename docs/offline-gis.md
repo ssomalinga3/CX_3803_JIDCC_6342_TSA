@@ -38,7 +38,7 @@ and real-backend reconnection acceptance remain separate from automated checks.
 | Report upload | Resume automatically on reconnect without lost or duplicate observations |
 | GIS refresh | Refresh local data from the server when connectivity returns |
 
-Do not imply that a first launch without downloaded data has a complete map. Proposed UX: show which content is available offline and preserve the last complete cache if a refresh fails. Offline 3D terrain and full historical-image downloads are not established requirements.
+Point-of-interest story text and selected images are bundled with the app and need no network ([stories](development/poi-stories.md)); their Read more links require a connection. Do not imply that a first launch without downloaded data has a complete map. Proposed UX: show which content is available offline and preserve the last complete cache if a refresh fails. Offline 3D terrain and full historical-image downloads are not established requirements.
 
 ## Proposed queue contract
 
@@ -66,7 +66,8 @@ With maps preloaded, disable networking and verify pan/zoom, trail visibility, a
 
 On Android and iOS, the app saves a complete, validated public GIS response in
 app-private storage. The cache is scoped to the configured API URL and retains
-feature IDs, source metadata, and demo flags. It alternates between two files,
+feature IDs and source metadata. Loading a saved cache drops any demo-flagged
+layer or feature left by an older version. It alternates between two files,
 each capped at 4 MiB, so a failed or interrupted write can leave the previous
 complete copy available.
 
@@ -127,11 +128,9 @@ it does not clear GIS snapshots, report drafts, photos or submission state.
 
 ## Current development API
 
-The [public GIS handoff](../backend/GIS-HANDOFF.md) provides three synthetic
-layers for rendering integration. They are not approved preserve datasets and
-must not be used for trail navigation or off-trail warnings. The API implements
-public reads and a 60-second HTTP freshness policy only; device caching,
-offline persistence/restart and refresh UX remain mobile work under D-06.
+The [public GIS handoff](../backend/GIS-HANDOFF.md) documents the local source
+import, public reads and cache policy. The app filters retired synthetic layers
+when assembling a snapshot, including data saved by earlier app versions.
 
 ## Supplied source snapshot (November 4, 2026)
 
@@ -146,8 +145,8 @@ The historical source record below describes the original import.
 
 The [Cascade Springs dataset](../data/cascade-springs/README.md) adds one sourced
 trail and eight landmarks through an explicit `db:import:source` command. It uses
-the existing public read API and native renderer. Demo fixtures remain optional
-and separate. The source has no polygon boundaries and is not approved trail
+the existing public read API and native renderer. (Synthetic demo fixtures were
+removed on December 3, 2026.) The source has no polygon boundaries and is not approved trail
 safety data. This import adds no offline persistence, caching or queue behavior.
 
 The [full-network reference](design/trail-network.md) records the later park-sign

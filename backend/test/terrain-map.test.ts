@@ -16,6 +16,7 @@ import { importPdfMap, readPdfMap } from '../src/db/pdf-map.js';
 import { importOfficialTrails, readOfficialTrails } from '../src/db/official-trails.js';
 import { createLayersRepository } from '../src/modules/gis/layers.repo.js';
 import { localDatabaseUrl } from '../scripts/local-config.mjs';
+import { ensureUnrelatedLayer, UNRELATED_LAYER } from './unrelated-layer.js';
 const snapshot = readTerrainMap();
 const legacy = JSON.parse(
   readFileSync(new URL('../../data/cascade-springs/features.geojson', import.meta.url), 'utf8'),
@@ -81,6 +82,7 @@ integration('two terrain sources through PostGIS and the public API', () => {
       a.id.localeCompare(b.id),
     );
   beforeAll(async () => {
+    await ensureUnrelatedLayer(url);
     await importSourceMap(url, legacy);
   });
   test('round-trips bands, units, placement, version and independent catalog membership', async () => {
@@ -132,7 +134,7 @@ integration('two terrain sources through PostGIS and the public API', () => {
   test('terrain identity conflicts roll back the combined source replacement', async () => {
     const id = snapshot.features.at(-1)!.id;
     await withDatabase(url, (db) =>
-      db.execute(sql`UPDATE gis_feature SET layer_id='demo-boundaries' WHERE feature_id=${id}`),
+      db.execute(sql`UPDATE gis_feature SET layer_id=${UNRELATED_LAYER} WHERE feature_id=${id}`),
     );
     const before = await Promise.all(
       ['cascade-map-trails', 'cascade-map-boundary', ...terrainLayers.map((l) => l.layerId)].map(

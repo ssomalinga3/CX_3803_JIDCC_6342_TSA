@@ -49,7 +49,7 @@ volume, and port rather than the backend worktree's default database on 55432:
 export COMPOSE_PROJECT_NAME=cascade-springs-integration
 export CASCADE_DB_PORT=55433
 pnpm backend:setup
-pnpm --dir backend db:seed
+pnpm --dir backend db:import:source
 pnpm backend:dev --ip 127.0.0.1 --port 8787
 ```
 

@@ -1,14 +1,14 @@
 import type { FeatureCollection, Layer } from '../../../backend/src/modules/gis/types';
 
 export const layer: Layer = {
-  layerId: 'demo-trails',
-  name: 'Synthetic demo trails',
+  layerId: 'fixture-trails',
+  name: 'Fixture trails',
   description: 'Not for navigation',
   layerType: 'trail',
   pillar: null,
   source: 'Test fixture',
-  isDemo: true,
-  featuresUrl: '/api/v1/layers/demo-trails/features',
+  isDemo: false,
+  featuresUrl: '/api/v1/layers/fixture-trails/features',
 };
 export const collection: FeatureCollection = {
   type: 'FeatureCollection',
@@ -16,7 +16,7 @@ export const collection: FeatureCollection = {
     {
       type: 'Feature',
       id: 'trail-1',
-      properties: { isDemo: true },
+      properties: { isDemo: false },
       geometry: {
         type: 'LineString',
         coordinates: [

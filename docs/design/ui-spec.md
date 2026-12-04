@@ -70,7 +70,15 @@ absent pillar/difficulty/surface/length values are omitted, not inferred.
 The sheet presents name, readable description, type, layer, available supported
 attributes and source attribution. Source HTML is converted to bounded native
 text; embedded images, links and scripts are not loaded or activated. Source
-URLs are inert text. Standing caveats remain in Disclaimers. No additional API
+URLs are inert text.
+
+Selected landmarks also carry a bundled visitor story (December 3, 2026). It
+replaces the plain description with a lead, photo and optional sections, keeps
+the source fields under **Map details**, labels the map marker with the story
+title, and ends with a tappable **Read more on
+the Cascade Springs Nature Conservancy website** link. Story images are local
+assets with alt text, caption and credit. External pages open only on tap. See
+[point-of-interest stories](../development/poi-stories.md). Standing caveats remain in Disclaimers. No additional API
 request or location permission is needed to open details. Selection is discarded
 when Map loses focus or the public snapshot changes/becomes unavailable.
 

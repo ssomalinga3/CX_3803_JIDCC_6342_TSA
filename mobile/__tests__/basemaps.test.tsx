@@ -73,7 +73,6 @@ test.each(['unconfigured', 'loading', 'error', 'empty'] as const)(
               featureLayers: new Map(),
               collection: { type: 'FeatureCollection', features: [] },
               bounds: null,
-              isDemo: false,
             },
           }
         : { status, retry },

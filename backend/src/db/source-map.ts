@@ -5,6 +5,7 @@ import { officialTrailLayer, readOfficialTrails } from './official-trails.js';
 import { pdfMapLayers, pdfMapReplacements, readPdfMap } from './pdf-map.js';
 import { terrainLayers, terrainReplacements, readTerrainMap } from './terrain-map.js';
 import { signalLayer, readSignalMap } from './signal-map.js';
+import { interpretiveLayer, readInterpretivePoints } from './interpretive-points.js';
 
 export const sourceMapUrl = 'https://www.google.com/maps/d/viewer?mid=1Q5BTcAcUwxp9Y320UwsszoCLO0k';
 export const sourceMapLayers: readonly ImportLayerSpec[] = [
@@ -12,6 +13,7 @@ export const sourceMapLayers: readonly ImportLayerSpec[] = [
   ...pdfMapLayers,
   ...terrainLayers,
   signalLayer,
+  interpretiveLayer,
 ];
 
 /** Validate the dataset-specific ingestion contract before opening a transaction. */
@@ -69,7 +71,7 @@ export function validateSourceMap(value: unknown): FeatureCollection {
   return collection;
 }
 
-/** Replace all selected source layers atomically; unrelated and demo data stay intact. */
+/** Replace the selected source layers atomically without changing unrelated layers. */
 export async function importSourceMap(connectionString: string, value: unknown): Promise<void> {
   validateSourceMap(value); // Archive validation only; legacy values cannot downgrade selected data.
   await replaceLayers(
@@ -80,6 +82,7 @@ export async function importSourceMap(connectionString: string, value: unknown):
       ...pdfMapReplacements(readPdfMap()),
       ...terrainReplacements(readTerrainMap()),
       { layer: signalLayer, collection: readSignalMap() },
+      { layer: interpretiveLayer, collection: readInterpretivePoints() },
     ],
     retiredParkBoundaryLayerIds,
   );

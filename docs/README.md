@@ -34,6 +34,7 @@ Cascade Springs Nature Conservancy Smart GIS: Mapping Atlanta's Ecological Core.
 | [Boilerhouse 3D model](development/boilerhouse-model.md) | Baked, interactive 3D boiler model in the feature sheet and how to rebake it |
 | [Springhouse 3D model](development/springhouse-model.md) | Baked, interactive 3D springhouse model at the Spring annotation and how to rebake it |
 | [3D model source archive](../data/rtab-map/README.md) | RTAB-Map captures, Blender project revisions and previews |
+| [Point-of-interest stories](development/poi-stories.md) | Offline Conservancy stories, photos and links in the feature sheet; sources, media and review gaps |
 | [Windows/Android startup](development/windows-android.md) | PowerShell prerequisites, EAS cloud build, Android Emulator, Metro, Worker and PostGIS |
 | [First task + agent plan](tasks/first-task-gis-layers.md) | First implementation task (scope/acceptance) and the [proposed plan](tasks/first-task-implementation-plan.md) |
 | [Supplied GIS integration plan](tasks/gis-data-integration-plan.md) | Source inventory, five stacked PRs, implementation pointers, acceptance checks, and fresh-agent handoffs |

@@ -17,7 +17,6 @@ const snapshot = {
   featureLayers: new Map(),
   collection,
   bounds: collectionBounds(collection),
-  isDemo: true,
 };
 beforeEach(() => {
   loadPublicGis.mockReset();

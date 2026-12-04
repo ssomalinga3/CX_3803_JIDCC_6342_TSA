@@ -96,6 +96,9 @@ The client retains a queued report until server acceptance is confirmed. Retry t
 - `GET /api/v1/layers` returns `{ "layers": [...] }` with public metadata only.
   Each entry has `layerId`, `name`, `description`, `layerType`, nullable `pillar`,
   `source`, `isDemo`, and origin-relative `featuresUrl`. Ordering is by layer ID.
+  `isDemo` is always `false`: synthetic demo data was removed on December 3, 2026,
+  and demo-flagged layers are never listed or served (their features requests
+  return the same 404 as an unknown layer).
 - `GET /api/v1/layers/{layerId}/features` returns an RFC 7946 GeoJSON
   FeatureCollection with string feature IDs, object properties, SRID 4326
   longitude/latitude coordinates, and deterministic feature-ID ordering.

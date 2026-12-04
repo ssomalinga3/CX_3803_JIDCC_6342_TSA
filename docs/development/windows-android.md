@@ -146,14 +146,12 @@ including tests and shutdown, so commands use the same database and volume.
 $env:COMPOSE_PROJECT_NAME = 'cascade-springs-local'
 $env:CASCADE_DB_PORT = '55434'
 pnpm backend:setup
-pnpm --dir backend db:seed
 pnpm --dir backend db:import:source
 pnpm --dir backend dev --ip 127.0.0.1 --port 8787
 ```
 
 `backend:setup` generates Worker types, starts PostGIS, applies migrations and
-checks the database. Seeding/import are repeatable. The seed is synthetic demo
-data; sourced map geometry and approximate boundaries retain their provenance
+checks the database. The import is repeatable. Sourced map geometry and approximate boundaries retain their provenance
 warnings and are not approved safety data. No GPS policy is established by setup.
 No `.env` is required for these local defaults. An existing `DATABASE_URL` or
 Hyperdrive connection override takes precedence: inspect your own configuration
