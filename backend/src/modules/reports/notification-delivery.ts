@@ -1,3 +1,5 @@
+import type { PreparedObservation } from './observations.repo.js';
+
 export type NotificationWork = {
   notificationId: string;
   observationId: string;
@@ -5,8 +7,11 @@ export type NotificationWork = {
   recipient: string;
   categoryId: string;
   note: string | null;
+  capturedAt: Date;
   acceptedAt: Date;
+  location: PreparedObservation['location'];
   attempts: number;
+  photoKeys: readonly string[];
 };
 
 /**
@@ -42,21 +47,22 @@ export async function deliverNext(
 
 export type DispatchSummary = {
   counts: Partial<Record<DeliveryOutcome, number>>;
-  stopped: 'empty' | 'unavailable' | 'limit';
+  stopped: 'empty' | 'unavailable' | 'limit' | 'deadline';
 };
 
 /**
  * Sends due work one notification at a time until the queue is empty, the provider
- * refuses the sender (so a configuration error cannot fail queued work) or the
- * per-run limit is reached.
+ * refuses the sender, or the per-run limit or deadline is reached.
  */
 export async function dispatchDue(
   repository: NotificationRepository,
   adapter: EmailAdapter,
   limit: number,
+  signal?: AbortSignal,
 ): Promise<DispatchSummary> {
   const counts: DispatchSummary['counts'] = {};
   for (let index = 0; index < limit; index += 1) {
+    if (signal?.aborted) return { counts, stopped: 'deadline' };
     const outcome = await deliverNext(repository, adapter);
     if (outcome === 'empty') return { counts, stopped: 'empty' };
     counts[outcome] = (counts[outcome] ?? 0) + 1;

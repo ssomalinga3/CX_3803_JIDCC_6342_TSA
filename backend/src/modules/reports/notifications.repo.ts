@@ -4,23 +4,31 @@ import { withDatabase } from '../../db/client.js';
 import { reportNotification } from '../../db/schema.js';
 import type { NotificationRepository, NotificationWork } from './notification-delivery.js';
 
+type ClaimedNotification = Omit<NotificationWork, 'acceptedAt' | 'capturedAt'> & {
+  acceptedAt: string;
+  capturedAt: string;
+};
+
 export function createNotificationRepository(
   connectionString: () => string,
+  observationId?: string,
 ): NotificationRepository {
   return {
     async claim() {
       return withDatabase(connectionString(), (db) =>
         db.transaction(async (tx) => {
-          // A crashed/expired sender may have reached SMTP. Keep it for operator reconciliation.
-          await tx
-            .update(reportNotification)
-            .set({ state: 'uncertain' })
-            .where(
-              and(
-                eq(reportNotification.state, 'sending'),
-                lt(reportNotification.leaseExpiresAt, sql`clock_timestamp()`),
-              ),
-            );
+          // Only the queue sweep reconciles expired leases. A crashed sender may have reached SES.
+          if (!observationId) {
+            await tx
+              .update(reportNotification)
+              .set({ state: 'uncertain' })
+              .where(
+                and(
+                  eq(reportNotification.state, 'sending'),
+                  lt(reportNotification.leaseExpiresAt, sql`clock_timestamp()`),
+                ),
+              );
+          }
           const attemptId = randomUUID();
           const result = await tx.execute(sql`
           WITH candidate AS (
@@ -28,6 +36,7 @@ export function createNotificationRepository(
             JOIN observation o ON o.observation_id = n.observation_id
             WHERE n.state = 'pending' AND n.next_attempt_at <= clock_timestamp()
               AND o.delivery_mode = 'custom' AND n.recipient = ANY(o.recipients)
+              ${observationId ? sql`AND n.observation_id = ${observationId}::uuid` : sql.empty()}
             ORDER BY n.created_at, n.notification_id
             FOR UPDATE OF n SKIP LOCKED LIMIT 1
           )
@@ -38,16 +47,23 @@ export function createNotificationRepository(
           WHERE n.notification_id = c.notification_id AND o.observation_id = n.observation_id
           RETURNING n.notification_id AS "notificationId", n.observation_id AS "observationId",
             n.attempt_id AS "attemptId", n.recipient, n.attempts,
-            o.category_id AS "categoryId", o.note, o.accepted_at AS "acceptedAt"
+            o.category_id AS "categoryId", o.note, o.accepted_at AS "acceptedAt",
+            o.captured_at AS "capturedAt",
+            CASE WHEN o.location IS NULL THEN json_build_object('reason', o.location_unavailable_reason)
+              ELSE json_build_object('latitude', ST_Y(o.location), 'longitude', ST_X(o.location))
+            END AS location,
+            ARRAY(SELECT i.object_key FROM observation_image i
+              WHERE i.observation_id = n.observation_id ORDER BY i.position) AS "photoKeys"
         `);
-          const row = result.rows[0] as Record<string, unknown> | undefined;
+          const row = result.rows[0] as ClaimedNotification | undefined;
           if (!row) return undefined;
           // Raw execute results bypass Drizzle column mapping, so timestamps arrive as text.
           // Throwing here rolls the claim back and leaves the notification pending.
-          const acceptedAt = new Date(String(row.acceptedAt));
-          if (Number.isNaN(acceptedAt.getTime()))
-            throw new Error('Invalid notification acceptance time');
-          return { ...(row as NotificationWork), attempts: Number(row.attempts), acceptedAt };
+          const acceptedAt = new Date(row.acceptedAt);
+          const capturedAt = new Date(row.capturedAt);
+          if (Number.isNaN(acceptedAt.getTime()) || Number.isNaN(capturedAt.getTime()))
+            throw new Error('Invalid notification timestamp');
+          return { ...row, attempts: Number(row.attempts), acceptedAt, capturedAt };
         }),
       );
     },
@@ -60,7 +76,7 @@ export function createNotificationRepository(
           .update(reportNotification)
           .set({
             state: released || retry ? 'pending' : outcome === 'retry' ? 'failed' : outcome,
-            // A release never reached the provider, so it does not count as an attempt.
+            // An unavailable provider did not accept the message, so it does not count as an attempt.
             ...(released ? { attempts: sql`${reportNotification.attempts} - 1` } : {}),
             nextAttemptAt: sql`clock_timestamp() + (${delaySeconds} * interval '1 second')`,
             deliveredAt: outcome === 'delivered' ? sql`clock_timestamp()` : null,

@@ -9,7 +9,6 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { FetchHttpHandler } from '@smithy/fetch-http-handler';
 import { checkDimensions, PhotoError, PHOTO_LIMITS } from './photo-errors.js';
 import { PHOTO_KEY, type PrivatePhotoStore, type StoredPhoto } from './photo-storage.js';
-import { readPhoto } from './photos.js';
 
 export type S3PhotoConfig = {
   region: string;
@@ -64,6 +63,7 @@ export function createS3PhotoClient(config: S3PhotoConfig): S3Client {
 }
 
 export interface S3PhotoStore extends PrivatePhotoStore {
+  get(key: string, signal?: AbortSignal): Promise<StoredPhoto | null>;
   /** Internal only: service must verify ownership before calling. Never persist this URL. */
   presignGet(key: string, lifetimeSeconds: number): Promise<string>;
 }
@@ -106,11 +106,13 @@ export function createS3PhotoStore(
         throw error;
       }
     },
-    async get(objectKey) {
+    async get(objectKey, signal) {
       let result;
+      const timeout = AbortSignal.timeout(15_000);
       try {
         result = await client.send(
           new GetObjectCommand({ Bucket: config.bucket, Key: key(objectKey) }),
+          { abortSignal: signal ? AbortSignal.any([signal, timeout]) : timeout },
         );
       } catch (error) {
         if (error instanceof Error && error.name === 'NoSuchKey') return null;
@@ -140,24 +142,28 @@ export function createS3PhotoStore(
         await result.Body.transformToWebStream().cancel();
         throw new PhotoError('PHOTO_STORAGE_UNAVAILABLE', 503);
       }
-      const body = result.Body;
-      const bytes = await readPhoto(
-        (async function* () {
-          const reader = body.transformToWebStream().getReader();
-          try {
-            for (;;) {
-              const item = await reader.read();
-              if (item.done) break;
-              yield item.value;
-            }
-          } finally {
-            await reader.cancel();
-            reader.releaseLock();
-          }
-        })(),
-      );
+      // The advertised length is bounded above. Fill one buffer without retaining the chunks.
+      const bytes = Buffer.allocUnsafe(result.ContentLength);
+      const reader = result.Body.transformToWebStream().getReader();
+      let size = 0;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (size + value.byteLength > bytes.length)
+            throw new PhotoError('PHOTO_STORAGE_UNAVAILABLE', 503);
+          bytes.set(value, size);
+          size += value.byteLength;
+        }
+      } finally {
+        try {
+          await reader.cancel();
+        } finally {
+          reader.releaseLock();
+        }
+      }
       if (
-        bytes.byteLength !== result.ContentLength ||
+        size !== bytes.length ||
         createHash('sha256').update(bytes).digest('hex') !== metadata.sha256
       ) {
         throw new PhotoError('PHOTO_STORAGE_UNAVAILABLE', 503);

@@ -13,6 +13,7 @@ export interface AppDependencies {
   layers?: LayersRepository;
   checkReadiness?: () => Promise<void>;
   reporting?: ReportSubmissionService;
+  onReportAccepted?: (observationId: string) => void;
 }
 
 export function createApp(dependencies: AppDependencies = {}): Express {
@@ -48,7 +49,8 @@ export function createApp(dependencies: AppDependencies = {}): Express {
   });
 
   app.use('/api/v1/layers', layersRouter(dependencies.layers));
-  if (dependencies.reporting) app.use('/api/v1', reportsRouter(dependencies.reporting));
+  if (dependencies.reporting)
+    app.use('/api/v1', reportsRouter(dependencies.reporting, dependencies.onReportAccepted));
 
   // Fallback 404 using the structured error envelope from docs/api.md.
   app.use((_req: Request, res: Response) => {

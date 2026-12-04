@@ -96,7 +96,10 @@ integration('custom report HTTP submission with real PostGIS', () => {
   const ids: string[] = [];
   const baseRepository = createSubmissionsRepository(() => url, 120_000);
   beforeAll(async () => new Promise((resolve) => setImmediate(resolve)));
-  function setup(repository: SubmissionsRepository = baseRepository) {
+  function setup(
+    repository: SubmissionsRepository = baseRepository,
+    onReportAccepted?: (observationId: string) => void,
+  ) {
     const objects = new Map<string, StoredPhoto>();
     const store: PrivatePhotoStore = {
       put: jest.fn(async (key: string, photo: StoredPhoto) => {
@@ -114,7 +117,7 @@ integration('custom report HTTP submission with real PostGIS', () => {
       categories,
       development: true,
     });
-    const app = createApp({ reporting: service });
+    const app = createApp({ reporting: service, onReportAccepted });
     const input = metadata();
     ids.push(input.client_submission_id);
     const secret = randomBytes(32).toString('hex');
@@ -406,6 +409,23 @@ integration('custom report HTTP submission with real PostGIS', () => {
     expect(options.text).not.toContain('AWS');
     await request(createApp()).get('/api/v1/report-options').expect(404);
     await request(createApp()).post('/api/v1/observations').expect(404);
+  });
+
+  it('wakes only an accepted report, including on an authorized replay, even if dispatch is unavailable', async () => {
+    const onAccepted = jest.fn(() => {
+      throw new Error('Background delivery unavailable');
+    });
+    const t = setup(baseRepository, onAccepted);
+    await t.post(t.input, 'bad-proof').expect(401);
+    expect(onAccepted).not.toHaveBeenCalled();
+    const accepted = await t.post().expect(201);
+    expect(onAccepted).toHaveBeenCalledWith(accepted.body.observation_id);
+    await t.post(t.input, randomBytes(32).toString('hex')).expect(404);
+    const replay = await t.post().expect(200);
+    expect(replay.body).toEqual(accepted.body);
+    expect(onAccepted).toHaveBeenCalledTimes(2);
+    expect(onAccepted).toHaveBeenLastCalledWith(accepted.body.observation_id);
+    expect((await stored(t.input.client_submission_id)).notifications).toHaveLength(2);
   });
 
   it('keeps submission validation and parser failures uncached and out of console/stream output', async () => {

@@ -1,6 +1,9 @@
 import { mock } from 'node:test';
+import { jest } from '@jest/globals';
 import type { NotificationWork } from '../src/modules/reports/notification-delivery.js';
 import { renderReportEmail } from '../src/modules/reports/report-email.js';
+import { preparePhoto } from '../src/modules/reports/photos.js';
+import { sampleJpeg, pngWithChunk } from './fixtures/photos.js';
 import {
   createSesEmailAdapter,
   sesEmailConfig,
@@ -22,9 +25,19 @@ const work: NotificationWork = {
   recipient: 'private@example.test',
   categoryId: 'dev-environmental',
   note: 'Fallen tree <b>near</b> the springhouse & steps',
+  capturedAt: new Date('2026-11-29T17:12:00Z'),
   acceptedAt: new Date('2026-11-30T20:04:00Z'),
+  location: { latitude: 33.7123456, longitude: -84.4712345 },
   attempts: 1,
+  photoKeys: [],
 };
+
+const textOnly = () =>
+  createSesEmailAdapter(config, {
+    async get() {
+      throw new Error('A notification without photos does not read from storage');
+    },
+  });
 
 function fakeSes(respond: () => Response | Promise<Response>) {
   const calls: Request[] = [];
@@ -48,7 +61,7 @@ describe('SES API v2 notification adapter', () => {
     const calls = fakeSes(
       () => new Response(JSON.stringify({ MessageId: 'ses-message' }), { status: 200 }),
     );
-    await expect(createSesEmailAdapter(config).send(work)).resolves.toBe('delivered');
+    await expect(textOnly().send(work)).resolves.toBe('delivered');
     expect(calls).toHaveLength(1);
     const request = calls[0]!;
     expect(request.method).toBe('POST');
@@ -73,6 +86,66 @@ describe('SES API v2 notification adapter', () => {
       },
     });
     expect(body.Content.Simple.Body.Html.Data).toContain('&lt;b&gt;near&lt;/b&gt;');
+    expect(body.Content.Simple.Body.Html.Data).toContain(
+      'Latitude 33.7123456, longitude -84.4712345',
+    );
+  });
+
+  it('attaches sanitized photos in report order with matching inline content IDs', async () => {
+    const calls = fakeSes(() => Response.json({ MessageId: 'ses-message' }));
+    const photos = [
+      await preparePhoto(pngWithChunk('tEXt', Buffer.from('GPS\0private-marker'))),
+      await preparePhoto(sampleJpeg()),
+    ].map((photo) => ({ ...photo, ownerDigest: 'private-owner-digest' }));
+    const get = jest.fn(async (key: string) => photos[key === 'first-key' ? 0 : 1]!);
+    const adapter = createSesEmailAdapter(config, { get });
+    await expect(adapter.send({ ...work, photoKeys: ['first-key', 'second-key'] })).resolves.toBe(
+      'delivered',
+    );
+    expect(get.mock.calls.map(([key]) => key)).toEqual(['first-key', 'second-key']);
+    const body = (await calls[0]!.json()) as {
+      Destination: { ToAddresses: string[] };
+      Content: {
+        Simple: {
+          Body: Record<'Text' | 'Html', { Data: string }>;
+          Attachments: { ContentId: string; RawContent: string }[];
+        };
+      };
+    };
+    expect(body.Destination).toEqual({ ToAddresses: [work.recipient] });
+    const { Body, Attachments } = body.Content.Simple;
+    expect(Attachments).toEqual(
+      photos.map((photo, index) => ({
+        FileName: index === 0 ? 'report-photo-1.png' : 'report-photo-2.jpg',
+        ContentType: photo.contentType,
+        ContentDisposition: 'INLINE',
+        ContentId: `report-photo-${index + 1}@cascade-springs`,
+        ContentTransferEncoding: 'BASE64',
+        RawContent: Buffer.from(photo.bytes).toString('base64'),
+      })),
+    );
+    for (const attachment of Attachments)
+      expect(Body.Html.Data).toContain(`src="cid:${attachment.ContentId}"`);
+    expect(Body.Text.Data).toContain('2 report photos are attached.');
+    expect(JSON.stringify(body)).not.toMatch(
+      /https?:\/\/|first-key|second-key|private-owner-digest/,
+    );
+    expect(Buffer.from(Attachments[0]!.RawContent, 'base64').includes('private-marker')).toBe(
+      false,
+    );
+  });
+
+  it('does not send an incomplete message if any attachment is missing or unreadable', async () => {
+    const calls = fakeSes(() => Response.json({ MessageId: 'unexpected' }));
+    const photo = { ...(await preparePhoto(sampleJpeg())), ownerDigest: 'owner' };
+    const get = jest.fn(async () => photo as typeof photo | null);
+    const adapter = createSesEmailAdapter(config, { get });
+    const job = { ...work, photoKeys: ['present', 'unavailable'] };
+    get.mockResolvedValueOnce(photo).mockResolvedValueOnce(null);
+    await expect(adapter.send(job)).resolves.toBe('retry');
+    get.mockResolvedValueOnce(photo).mockRejectedValueOnce(new Error('private storage error'));
+    await expect(adapter.send(job)).resolves.toBe('retry');
+    expect(calls).toHaveLength(0);
   });
 
   it.each([
@@ -85,7 +158,7 @@ describe('SES API v2 notification adapter', () => {
     [500, 'InternalFailure', 'uncertain'],
   ] as const)('maps HTTP %i %s to %s without SDK retries', async (status, type, outcome) => {
     const calls = fakeSes(() => sesError(status, type));
-    await expect(createSesEmailAdapter(config).send(work)).resolves.toBe(outcome);
+    await expect(textOnly().send(work)).resolves.toBe(outcome);
     expect(calls).toHaveLength(1);
   });
 
@@ -93,19 +166,19 @@ describe('SES API v2 notification adapter', () => {
     fakeSes(() =>
       sesError(400, 'MessageRejected', 'Email address is not verified: private@example.test'),
     );
-    await expect(createSesEmailAdapter(config).send(work)).resolves.toBe('failed');
+    await expect(textOnly().send(work)).resolves.toBe('failed');
     mock.restoreAll();
     fakeSes(() =>
       sesError(400, 'MessageRejected', 'Email address is not verified: REPORTS@example.test'),
     );
-    await expect(createSesEmailAdapter(config).send(work)).resolves.toBe('unavailable');
+    await expect(textOnly().send(work)).resolves.toBe('unavailable');
   });
 
   it('holds lost responses for reconciliation', async () => {
     fakeSes(() => {
       throw new TypeError('fetch failed');
     });
-    await expect(createSesEmailAdapter(config).send(work)).resolves.toBe('uncertain');
+    await expect(textOnly().send(work)).resolves.toBe('uncertain');
     expect(sesOutcome(undefined, config.sender)).toBe('uncertain');
   });
 

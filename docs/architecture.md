@@ -43,9 +43,11 @@ writes and owner-authorized presigned reads; a live synthetic check verified
 bucket privacy, access expiry and cleanup. The development-only
 [J6-30 custom submission API](development/custom-reports.md) connects multipart
 validation, a durable upload journal and atomic report/image/outbox persistence.
-Production secret/write-permission setup remains pending. Notifications use an
-SES API v2 adapter over HTTPS, sharing the backend IAM user with S3 (see the
-November 30, 2026 decision); the operator-run dispatcher sends queued work.
+Notifications use an SES API v2 adapter over HTTPS, sharing the backend IAM user
+with S3. The Worker starts dispatch after report acceptance and sweeps due work on
+a one-minute cron. The adapter reads the accepted report's sanitized photos from
+private S3 and includes them as inline attachments in each recipient's message.
+See [report notifications](development/report-notifications.md).
 
 ## Main interactions
 
