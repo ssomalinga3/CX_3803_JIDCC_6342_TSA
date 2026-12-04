@@ -95,7 +95,7 @@ test.each(['unconfigured', 'loading', 'error', 'empty'] as const)(
     await view.rerender(tree(false));
     await view.rerender(tree());
     expect(screen.getByRole('button', { name: 'Choose base map' })).toHaveAccessibilityValue({
-      text: 'USGS · Shaded Relief',
+      text: 'USGS · Shaded Relief, collapsed',
     });
     expect(screen.getByRole('button', { name: 'Done choosing GIS layers' })).toBeEnabled();
     expect(retry).not.toHaveBeenCalled();

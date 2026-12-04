@@ -9,24 +9,27 @@ import {
   StyleSheet,
   Switch,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { openExternalPage } from '@/components/feature-story';
+import { OfflineBasemapControls } from '@/components/offline-basemap-controls';
 import { basemapProviderDescriptions, basemaps } from '@/data/basemaps';
-import type { GisSnapshot } from '@/data/gis';
-import { terrainKeys, type TerrainKey } from '@/data/terrain';
 import { featureText } from '@/data/feature-details';
+import type { GisSnapshot } from '@/data/gis';
 import { hiddenForPreset, isCustomized, layerPresets } from '@/data/layer-presets';
+import { OFFLINE_STYLE } from '@/data/offline-basemap';
+import { terrainKeys, type TerrainKey } from '@/data/terrain';
 import { useMapGis } from '@/hooks/map-gis-context';
 import { useTheme } from '@/hooks/use-theme';
-import { OFFLINE_STYLE } from '@/data/offline-basemap';
-import { OfflineBasemapControls } from '@/components/offline-basemap-controls';
 
 function returnToMap() {
   if (router.canGoBack()) router.back();
   else router.replace('/');
 }
+
 const descriptions: Record<string, string> = {
   trail: 'Trail routes and named sections.',
   boundary: 'Area outlines and boundaries.',
@@ -39,263 +42,451 @@ const descriptions: Record<string, string> = {
   cell_signal: 'Recovered signal classes from the supplied screenshot.',
 };
 
+const commonTypes = ['trail', 'boundary', 'landmark'];
+const minimumTarget = Platform.OS === 'android' ? 48 : 44;
+const accent = '#0066cc';
+
 export function LayerSelectionScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const stackChoices = (width - insets.left - insets.right - 32) / fontScale < 300;
+  const [moreLayersExpanded, setMoreLayersExpanded] = useState(false);
   const { gis, hidden, terrainSource, preset, applyChoices, mapMode, chooseMapMode } = useMapGis();
   const snapshot = gis.snapshot;
   const optionsDisabled = mapMode === '3d';
   const layers = snapshot?.layers ?? [];
+  const activePreset = layerPresets.find((option) => option.id === preset)!;
   const customized = isCustomized(layers, preset, hidden);
   const terrainLayers = layers.filter((layer) =>
     terrainKeys.some((key) => layer.layerId === `cascade-terrain-${key}`),
   );
   const otherLayers = layers.filter((layer) => !terrainLayers.includes(layer));
+  const commonLayers = commonTypes.flatMap((type) =>
+    otherLayers.filter((layer) => layer.layerType === type),
+  );
+  const moreLayers = otherLayers.filter((layer) => !commonTypes.includes(layer.layerType));
   const elevationEnabled = terrainLayers.some((layer) => !hidden.has(layer.layerId));
   const choiceCount = otherLayers.length + (terrainLayers.length ? 1 : 0);
   const selectedCount =
     otherLayers.filter((layer) => !hidden.has(layer.layerId)).length + (elevationEnabled ? 1 : 0);
+  const moreSelected = moreLayers.filter((layer) => !hidden.has(layer.layerId)).length;
+
+  function renderLayer(layer: GisSnapshot['layers'][number]) {
+    const name = featureText(layer.name, 200) || 'GIS layer';
+    const hasSource = layer.layerType === 'terrain' || layer.layerType === 'field_context';
+    const description =
+      layer.layerType === 'field_context'
+        ? featureText(layer.description, 500)
+        : Object.hasOwn(descriptions, layer.layerType)
+          ? descriptions[layer.layerType]
+          : 'Features available in this layer.';
+    const pillar = ['Human', 'Social', 'Environmental', 'Economic'].includes(layer.pillar ?? '')
+      ? layer.pillar
+      : null;
+    return (
+      <LayerRow
+        key={layer.layerId}
+        name={name}
+        description={description}
+        source={hasSource ? featureText(layer.source, 500) : undefined}
+        pillar={pillar}
+        enabled={!hidden.has(layer.layerId)}
+        disabled={optionsDisabled}
+        onChange={(enabled) => {
+          const next = new Set(hidden);
+          if (enabled) next.delete(layer.layerId);
+          else next.add(layer.layerId);
+          applyChoices(preset, next);
+        }}
+      />
+    );
+  }
+
   return (
     <View
       style={[
         styles.container,
-        { backgroundColor: theme.backgroundElement, paddingTop: insets.top },
+        {
+          backgroundColor: theme.backgroundElement,
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
       ]}
     >
       <View style={[styles.header, { backgroundColor: theme.background }]}>
+        <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
+          Choose GIS Layers
+        </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Done choosing GIS layers"
           onPress={returnToMap}
-          style={styles.action}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
         >
           <Text style={styles.actionText}>Done</Text>
         </Pressable>
       </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
-        <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
-          Choose GIS Layers
-        </Text>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
         <Text style={[styles.description, { color: theme.textSecondary }]}>
           Changes appear on your map immediately.
         </Text>
-        <BasemapChoice disabled={false} />
-        {/* Keep the same native parent when opacity changes. Android Fabric
-            otherwise reparents offscreen choices while the bottom mode control
-            is being pressed, which can race ScrollView child attachment. */}
-        <View
-          collapsable={false}
-          style={[styles.options, optionsDisabled && styles.disabledOptions]}
-        >
+        <View collapsable={false} style={styles.section}>
+          <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
+            Map appearance
+          </Text>
+          <View style={[styles.surface, { backgroundColor: theme.background }]}>
+            <BasemapChoice />
+            <View style={styles.mapView}>
+              <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
+                Map view
+              </Text>
+              <View style={[styles.choiceRow, stackChoices && styles.stackedChoices]}>
+                {(['2d', '3d'] as const).map((mode) => (
+                  <RadioChoice
+                    key={mode}
+                    label={mode === '2d' ? '2D map' : '3D terrain'}
+                    accessibilityLabel={mode === '2d' ? 'Use 2D map' : 'Use 3D terrain map'}
+                    hint="Replaces the map immediately and keeps your location preference"
+                    checked={mapMode === mode}
+                    onPress={() => chooseMapMode(mode)}
+                  />
+                ))}
+              </View>
+              <Text style={[styles.description, { color: theme.textSecondary }]}>
+                3D shows your base map on USGS terrain, preserve trails and your location when
+                enabled. Other GIS layer choices apply to 2D.
+              </Text>
+            </View>
+          </View>
           {OFFLINE_STYLE && (Platform.OS === 'android' || Platform.OS === 'ios') && (
             <OfflineBasemapControls mapStyle={OFFLINE_STYLE} disabled={optionsDisabled} />
           )}
-          {snapshot && layers.length > 0 && (
-            <View style={[styles.card, { backgroundColor: theme.background }]}>
-              <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
-                Layer presets
+        </View>
+        {layers.length > 0 && (
+          <View collapsable={false} style={styles.section}>
+            <View style={styles.sectionHeading}>
+              <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
+                Presets
               </Text>
-              <Text style={[styles.description, { color: theme.textSecondary }]}>
-                Choose a starting set, then adjust any layer.
-              </Text>
-              <View style={styles.presetRow}>
-                {layerPresets.map((option) => {
-                  const selected = preset === option.id && !customized;
-                  return (
-                    <Pressable
-                      key={option.id}
-                      accessibilityRole="radio"
-                      accessibilityLabel={`Use ${option.label} preset`}
-                      accessibilityState={{ checked: selected, disabled: optionsDisabled }}
-                      disabled={optionsDisabled}
-                      accessibilityHint="Updates your map immediately"
-                      onPress={() => applyChoices(option.id, hiddenForPreset(layers, option.id))}
-                      style={[
-                        styles.presetOption,
-                        { borderColor: selected ? '#007aff' : theme.backgroundElement },
-                      ]}
-                    >
-                      <RadioIndicator checked={selected} />
-                      <Text style={[styles.presetLabel, { color: theme.text }]}>
-                        {option.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
               <Text
                 accessibilityLiveRegion="polite"
                 style={[styles.description, { color: theme.textSecondary }]}
               >
                 {customized
-                  ? `Customized from ${layerPresets.find((p) => p.id === preset)!.label}`
-                  : layerPresets.find((p) => p.id === preset)!.description}
+                  ? `Customized from ${activePreset.label}`
+                  : `${activePreset.label} active`}
               </Text>
             </View>
-          )}
+            <View style={[styles.choiceRow, stackChoices && styles.stackedChoices]}>
+              {layerPresets.map((option) => (
+                <RadioChoice
+                  key={option.id}
+                  label={option.label}
+                  accessibilityLabel={`Use ${option.label} preset`}
+                  hint={`${option.description} Updates your map immediately.`}
+                  checked={preset === option.id && !customized}
+                  disabled={optionsDisabled}
+                  onPress={() => applyChoices(option.id, hiddenForPreset(layers, option.id))}
+                />
+              ))}
+            </View>
+            <Text style={[styles.description, { color: theme.textSecondary }]}>
+              {customized
+                ? 'Choose a starting set, then adjust any layer.'
+                : activePreset.description}
+            </Text>
+          </View>
+        )}
+        {/* Stable native wrappers avoid reparenting rows when 3D disables their controls. */}
+        <View collapsable={false} style={styles.section}>
+          <View style={styles.sectionHeading}>
+            <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
+              Layers
+            </Text>
+            {snapshot && (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[styles.description, { color: theme.textSecondary }]}
+              >
+                {selectedCount} of {choiceCount} layers selected
+              </Text>
+            )}
+          </View>
           {gis.status === 'loading' && (
-            <ActivityIndicator accessibilityLabel="Loading GIS layer choices" />
+            <View style={styles.loading}>
+              <ActivityIndicator aria-hidden />
+              <Text accessibilityLiveRegion="polite" style={{ color: theme.textSecondary }}>
+                Loading GIS layer choices
+              </Text>
+            </View>
           )}
           {gis.status === 'unconfigured' && (
             <Text style={{ color: theme.textSecondary }}>
               GIS layers are not configured. You can still browse the basemap.
             </Text>
           )}
-          {gis.status === 'error' && (
+          {(gis.status === 'error' || gis.refreshFailed) && (
             <View style={styles.status}>
-              <Text style={{ color: theme.textSecondary }}>
-                GIS layers unavailable. Check your connection.
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[styles.description, { color: theme.textSecondary }]}
+              >
+                {gis.refreshFailed
+                  ? 'Showing previously loaded GIS layers. Check your connection to refresh.'
+                  : 'GIS layers unavailable. Check your connection.'}
               </Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Retry GIS layer choices"
+                accessibilityState={{ disabled: optionsDisabled }}
                 disabled={optionsDisabled}
                 onPress={gis.retry}
-                style={styles.action}
+                style={({ pressed }) => [styles.action, pressed && styles.pressed]}
               >
-                <Text style={styles.actionText}>Retry</Text>
+                <Text
+                  style={[styles.actionText, optionsDisabled && { color: theme.textSecondary }]}
+                >
+                  Retry
+                </Text>
               </Pressable>
             </View>
-          )}
-          {snapshot && (
-            <Text accessibilityLiveRegion="polite" style={{ color: theme.textSecondary }}>
-              {selectedCount} of {choiceCount} layers selected
-            </Text>
           )}
           {snapshot && layers.length === 0 && (
             <Text style={{ color: theme.textSecondary }}>No public GIS layers available.</Text>
           )}
-          {otherLayers.map((layer) => {
-            const name = featureText(layer.name, 200) || 'GIS layer';
-            const pillar = ['Human', 'Social', 'Environmental', 'Economic'].includes(
-              layer.pillar ?? '',
-            )
-              ? layer.pillar
-              : null;
-            return (
-              <View
-                key={layer.layerId}
-                style={[styles.card, { backgroundColor: theme.background }]}
-              >
-                <View style={styles.row}>
-                  <Text style={[styles.name, { color: theme.text }]}>{name}</Text>
-                  <Switch
-                    style={{ minHeight: 44 }}
-                    accessibilityLabel={`Show ${name}`}
-                    accessibilityHint="Updates your map immediately"
-                    value={!hidden.has(layer.layerId)}
-                    disabled={optionsDisabled}
-                    accessibilityState={{ disabled: optionsDisabled }}
-                    onValueChange={(enabled) => {
-                      const next = new Set(hidden);
-                      if (enabled) next.delete(layer.layerId);
-                      else next.add(layer.layerId);
-                      applyChoices(preset, next);
-                    }}
-                  />
-                </View>
-                <Text style={[styles.description, { color: theme.textSecondary }]}>
-                  {layer.layerType === 'field_context'
-                    ? featureText(layer.description, 500)
-                    : Object.hasOwn(descriptions, layer.layerType)
-                      ? descriptions[layer.layerType]
-                      : 'Features available in this layer.'}
-                </Text>
-                {(layer.layerType === 'terrain' || layer.layerType === 'field_context') && (
-                  <Text style={[styles.description, { color: theme.textSecondary }]}>
-                    {featureText(layer.source, 300)}
-                  </Text>
-                )}
-                {pillar && (
-                  <Text
-                    style={[
-                      styles.badge,
-                      { color: theme.text, backgroundColor: theme.backgroundElement },
-                    ]}
-                  >
-                    {pillar}
-                  </Text>
-                )}
-              </View>
-            );
-          })}
-          {snapshot && terrainLayers.length > 0 && (
-            <ElevationChoice
-              layers={terrainLayers}
-              hidden={hidden}
-              source={terrainSource}
-              disabled={optionsDisabled}
-              onChange={(next, source) => applyChoices(preset, next, source)}
-            />
+          {layers.length > 0 && (
+            <View style={[styles.surface, { backgroundColor: theme.background }]}>
+              {commonLayers.map(renderLayer)}
+              {terrainLayers.length > 0 && (
+                <ElevationChoice
+                  layers={terrainLayers}
+                  hidden={hidden}
+                  source={terrainSource}
+                  disabled={optionsDisabled}
+                  onChange={(next, source) => applyChoices(preset, next, source)}
+                />
+              )}
+              {moreLayers.length > 0 && (
+                <DisclosureRow
+                  label="More layers"
+                  value={`${moreSelected} of ${moreLayers.length} selected`}
+                  expanded={moreLayersExpanded}
+                  onPress={() => setMoreLayersExpanded((previous) => !previous)}
+                />
+              )}
+              {moreLayersExpanded && moreLayers.map(renderLayer)}
+            </View>
           )}
-        </View>
-        <View style={[styles.card, { backgroundColor: theme.background }]}>
-          <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
-            Map view
-          </Text>
-          <View style={styles.presetRow}>
-            {(['2d', '3d'] as const).map((mode) => (
-              <Pressable
-                key={mode}
-                accessibilityRole="radio"
-                accessibilityLabel={mode === '2d' ? 'Use 2D map' : 'Use 3D terrain map'}
-                accessibilityState={{ checked: mapMode === mode }}
-                accessibilityHint="Replaces the map immediately and keeps your location preference"
-                onPress={() => chooseMapMode(mode)}
-                style={[
-                  styles.presetOption,
-                  { borderColor: mapMode === mode ? '#007aff' : theme.backgroundElement },
-                ]}
-              >
-                <RadioIndicator checked={mapMode === mode} />
-                <Text style={[styles.presetLabel, { color: theme.text }]}>
-                  {mode === '2d' ? '2D map' : '3D terrain'}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <Text style={[styles.description, { color: theme.textSecondary }]}>
-            3D shows your base map on USGS terrain, preserve trails and your location when enabled.
-            Other GIS layer choices apply to 2D.
-          </Text>
         </View>
       </ScrollView>
     </View>
   );
 }
 
-function BasemapChoice({ disabled }: { disabled: boolean }) {
+function LayerRow({
+  name,
+  description,
+  source,
+  pillar,
+  enabled,
+  disabled,
+  onChange,
+}: {
+  name: string;
+  description: string;
+  source?: string;
+  pillar?: string | null;
+  enabled: boolean;
+  disabled: boolean;
+  onChange: (enabled: boolean) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.row, { borderBottomColor: theme.backgroundElement }]}>
+      <View style={styles.rowCopy}>
+        <Text style={[styles.name, { color: theme.text }]}>{name}</Text>
+        <Text style={[styles.description, { color: theme.textSecondary }]}>{description}</Text>
+        {source ? <LayerSource source={source} layerName={name} /> : null}
+        {pillar && (
+          <Text
+            style={[styles.badge, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+          >
+            {pillar}
+          </Text>
+        )}
+      </View>
+      <Switch
+        style={styles.switch}
+        accessibilityLabel={`Show ${name}`}
+        accessibilityHint="Updates your map immediately"
+        value={enabled}
+        disabled={disabled}
+        accessibilityState={{ disabled }}
+        onValueChange={onChange}
+      />
+    </View>
+  );
+}
+
+function sourceWebsite(text: string): URL | undefined {
+  if (!text.startsWith('https://')) return;
+  try {
+    const url = new URL(text);
+    if (url.protocol === 'https:' && url.hostname && !url.username && !url.password) return url;
+  } catch {
+    // A malformed source remains readable in the picker.
+  }
+}
+
+function LayerSource({ source, layerName }: { source: string; layerName: string }) {
+  const theme = useTheme();
+  // Only explicit HTTPS URLs in the displayed credit can open a browser.
+  // Treat HTML, app schemes and URLs with embedded credentials as plain text.
+  const parts = source.split(/(https:\/\/[^\s<>"·]+)/gi);
+  return parts.map((part, index) => {
+    const text = part.trim().replace(/^·\s*|\s*·$/g, '');
+    if (!text) return null;
+    const url = sourceWebsite(text);
+    if (!url) {
+      return (
+        <Text key={index} style={[styles.description, { color: theme.textSecondary }]}>
+          {text}
+        </Text>
+      );
+    }
+    return (
+      <Pressable
+        key={index}
+        accessibilityRole="link"
+        accessibilityLabel={`Source for ${layerName}: ${url.hostname}`}
+        accessibilityHint="Opens the source in a browser"
+        onPress={() => void openExternalPage(url.href)}
+        style={({ pressed }) => [styles.sourceLink, pressed && styles.pressed]}
+      >
+        <Text style={[styles.description, styles.sourceLinkText]}>{text}</Text>
+      </Pressable>
+    );
+  });
+}
+
+function DisclosureRow({
+  label,
+  value,
+  accessibilityLabel = label,
+  expanded,
+  disabled = false,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  accessibilityLabel?: string;
+  expanded: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const disclosureAction = expanded ? 'collapse' : 'expand';
+  // Fabric supplies the expanded announcement on iOS. Supply its missing
+  // collapsed value and the explicit Android state alongside the selection.
+  const announceState = Platform.OS === 'android' || (Platform.OS === 'ios' && !expanded);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{
+        text: announceState ? `${value}, ${expanded ? 'expanded' : 'collapsed'}` : value,
+      }}
+      accessibilityState={{ expanded, disabled }}
+      accessibilityActions={
+        Platform.OS === 'android' && !disabled ? [{ name: disclosureAction }] : undefined
+      }
+      onAccessibilityAction={({ nativeEvent }) => {
+        if (!disabled && nativeEvent.actionName === disclosureAction) onPress();
+      }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.row,
+        { borderBottomColor: theme.backgroundElement },
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={styles.rowCopy}>
+        <Text style={[styles.name, { color: disabled ? theme.textSecondary : theme.text }]}>
+          {label}
+        </Text>
+        <Text style={[styles.description, { color: theme.textSecondary }]}>{value}</Text>
+      </View>
+      <SymbolView
+        name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+        size={18}
+        weight="semibold"
+        tintColor={theme.textSecondary}
+        style={{ transform: [{ rotate: expanded ? '-90deg' : '90deg' }] }}
+        aria-hidden
+      />
+    </Pressable>
+  );
+}
+
+function RadioChoice({
+  label,
+  accessibilityLabel,
+  hint,
+  checked,
+  disabled = false,
+  onPress,
+}: {
+  label: string;
+  accessibilityLabel: string;
+  hint: string;
+  checked: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={hint}
+      accessibilityState={{ checked, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.choice,
+        {
+          backgroundColor: theme.background,
+          borderColor: checked ? accent : theme.backgroundSelected,
+        },
+        pressed && styles.pressed,
+      ]}
+    >
+      <RadioIndicator checked={checked} />
+      <Text style={[styles.choiceLabel, { color: disabled ? theme.textSecondary : theme.text }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function BasemapChoice() {
   const theme = useTheme();
   const { basemap, chooseBasemap } = useMapGis();
   const [expanded, setExpanded] = useState(false);
   return (
-    <View style={[styles.card, { backgroundColor: theme.background }]}>
-      <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
-        Base map
-      </Text>
-      <Pressable
-        accessibilityRole="button"
+    <View>
+      <DisclosureRow
+        label="Base map"
         accessibilityLabel="Choose base map"
-        accessibilityValue={{ text: `${basemap.provider} · ${basemap.name}` }}
-        accessibilityState={{ expanded, disabled }}
-        disabled={disabled}
-        onPress={() => setExpanded(!expanded)}
-        style={[styles.sourceButton, { borderColor: theme.textSecondary }]}
-      >
-        <Text style={[styles.sourceLabel, { color: theme.text }]}>
-          {basemap.provider} · {basemap.name}
-        </Text>
-        <SymbolView
-          name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
-          size={18}
-          weight="semibold"
-          tintColor={theme.text}
-          style={{ transform: [{ rotate: expanded ? '-90deg' : '90deg' }] }}
-          aria-hidden
-        />
-      </Pressable>
+        value={`${basemap.provider} · ${basemap.name}`}
+        expanded={expanded}
+        onPress={() => setExpanded((previous) => !previous)}
+      />
       {expanded && (
-        <View style={styles.sourceOptions}>
+        <View style={styles.sourceList}>
           {[...new Set(basemaps.map((entry) => entry.provider))].map((provider) => (
             <View key={provider} style={styles.sourceOptions}>
               <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
@@ -307,24 +498,15 @@ function BasemapChoice({ disabled }: { disabled: boolean }) {
               {basemaps
                 .filter((entry) => entry.provider === provider)
                 .map((entry) => (
-                  <Pressable
+                  <SourceOption
                     key={entry.id}
-                    accessibilityRole="radio"
+                    label={entry.name}
                     accessibilityLabel={`Use ${entry.provider} ${entry.name} base map`}
-                    accessibilityHint={`${entry.description} Updates your map immediately.`}
-                    accessibilityState={{ checked: basemap.id === entry.id, disabled }}
-                    disabled={disabled}
+                    description={entry.description}
+                    hint={`${entry.description} Updates your map immediately.`}
+                    checked={basemap.id === entry.id}
                     onPress={() => chooseBasemap(entry.id)}
-                    style={[styles.sourceOption, { backgroundColor: theme.backgroundElement }]}
-                  >
-                    <View style={styles.sourceHeading}>
-                      <RadioIndicator checked={basemap.id === entry.id} />
-                      <Text style={[styles.sourceLabel, { color: theme.text }]}>{entry.name}</Text>
-                    </View>
-                    <Text style={[styles.description, { color: theme.textSecondary }]}>
-                      {entry.description}
-                    </Text>
-                  </Pressable>
+                  />
                 ))}
             </View>
           ))}
@@ -359,73 +541,46 @@ function ElevationChoice({
     layers.some((layer) => layer.layerId === `cascade-terrain-${key}`),
   );
   const enabled = layers.some((layer) => !hidden.has(layer.layerId));
+
   function choose(enabled: boolean, selected: TerrainKey) {
     const next = new Set(hidden);
     for (const layer of layers) next.add(layer.layerId);
     if (enabled) next.delete(`cascade-terrain-${selected}`);
     onChange(next, selected);
   }
+
   return (
-    <View style={[styles.card, { backgroundColor: theme.background }]}>
-      <View style={styles.row}>
-        <Text style={[styles.name, { color: theme.text }]}>Elevation</Text>
-        <Switch
-          style={{ minHeight: 44 }}
-          accessibilityLabel="Show Elevation"
-          accessibilityHint="Updates your map immediately"
-          value={enabled}
-          disabled={disabled}
-          accessibilityState={{ disabled }}
-          onValueChange={(value) => choose(value, source)}
-        />
-      </View>
-      <Text style={[styles.description, { color: theme.textSecondary }]}>
-        Elevation bands and shaded relief.
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Choose elevation source"
-        accessibilityValue={{ text: terrainLabels[source] }}
-        accessibilityState={{ expanded, disabled }}
+    <View
+      style={{ borderTopColor: theme.backgroundElement, borderTopWidth: StyleSheet.hairlineWidth }}
+    >
+      <LayerRow
+        name="Elevation"
+        description={descriptions.terrain}
+        enabled={enabled}
         disabled={disabled}
-        onPress={() => setExpanded(!expanded)}
-        style={[styles.sourceButton, { borderColor: theme.textSecondary }]}
-      >
-        <Text style={[styles.sourceLabel, { color: theme.text }]}>
-          Source: {terrainLabels[source]}
-        </Text>
-        <SymbolView
-          name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
-          size={18}
-          weight="semibold"
-          tintColor={theme.text}
-          style={{ transform: [{ rotate: expanded ? '-90deg' : '90deg' }] }}
-          aria-hidden
-        />
-      </Pressable>
+        onChange={(value) => choose(value, source)}
+      />
+      <DisclosureRow
+        label="Elevation source"
+        accessibilityLabel="Choose elevation source"
+        value={terrainLabels[source]}
+        expanded={expanded}
+        disabled={disabled}
+        onPress={() => setExpanded((previous) => !previous)}
+      />
       {expanded && (
-        <View style={styles.sourceOptions}>
+        <View style={styles.sourceList}>
           {options.map((key) => (
-            <Pressable
+            <SourceOption
               key={key}
-              accessibilityRole="radio"
+              label={terrainLabels[key]}
               accessibilityLabel={`Use ${terrainLabels[key]} elevation`}
-              accessibilityHint={terrainLimits[key]}
-              accessibilityState={{ checked: source === key, disabled }}
+              description={terrainLimits[key]}
+              hint={terrainLimits[key]}
+              checked={source === key}
               disabled={disabled}
               onPress={() => choose(enabled, key)}
-              style={[styles.sourceOption, { backgroundColor: theme.backgroundElement }]}
-            >
-              <View style={styles.sourceHeading}>
-                <RadioIndicator checked={source === key} />
-                <Text style={[styles.sourceLabel, { color: theme.text }]}>
-                  {terrainLabels[key]}
-                </Text>
-              </View>
-              <Text style={[styles.description, { color: theme.textSecondary }]}>
-                {terrainLimits[key]}
-              </Text>
-            </Pressable>
+            />
           ))}
           <Text style={[styles.sourceLabel, { color: theme.text }]}>Why they look similar</Text>
           <Text style={[styles.description, { color: theme.textSecondary }]}>
@@ -439,12 +594,53 @@ function ElevationChoice({
   );
 }
 
+function SourceOption({
+  label,
+  accessibilityLabel,
+  description,
+  hint,
+  checked,
+  disabled = false,
+  onPress,
+}: {
+  label: string;
+  accessibilityLabel: string;
+  description: string;
+  hint: string;
+  checked: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={hint}
+      accessibilityState={{ checked, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.sourceOption,
+        { backgroundColor: theme.backgroundElement },
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={styles.sourceHeading}>
+        <RadioIndicator checked={checked} />
+        <Text style={[styles.sourceLabel, { color: theme.text }]}>{label}</Text>
+      </View>
+      <Text style={[styles.description, { color: theme.textSecondary }]}>{description}</Text>
+    </Pressable>
+  );
+}
+
 function RadioIndicator({ checked }: { checked: boolean }) {
   const theme = useTheme();
   return (
     <View
       aria-hidden
-      style={[styles.radio, { borderColor: checked ? '#007aff' : theme.textSecondary }]}
+      style={[styles.radio, { borderColor: checked ? accent : theme.textSecondary }]}
     >
       {checked && <View style={styles.radioDot} />}
     </View>
@@ -453,39 +649,75 @@ function RadioIndicator({ checked }: { checked: boolean }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16 },
-  action: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
-  actionText: { color: '#007aff', fontSize: 17, fontWeight: '600' },
-  content: { padding: 20, gap: 16 },
-  options: { gap: 16 },
-  disabledOptions: { opacity: 0.45 },
-  title: { fontSize: 28, fontWeight: '700' },
-  description: { fontSize: 16, lineHeight: 23 },
-  card: { padding: 18, borderRadius: 16, gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  name: { fontSize: 17, fontWeight: '600', flex: 1 },
-  badge: {
-    fontSize: 13,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    alignSelf: 'flex-start',
-    borderRadius: 10,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
   },
-  status: { gap: 12 },
-  presetRow: { flexDirection: 'row', gap: 6 },
-  presetOption: {
-    flex: 1,
-    minHeight: 64,
-    borderWidth: 2,
+  action: {
+    minHeight: minimumTarget,
+    minWidth: minimumTarget,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 2,
+  },
+  actionText: { color: accent, fontSize: 17, fontWeight: '600' },
+  pressed: { opacity: 0.65 },
+  content: { paddingHorizontal: 16, paddingTop: 12, gap: 12 },
+  section: { gap: 6 },
+  sectionHeading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: 8,
+    rowGap: 2,
+  },
+  title: { flex: 1, fontSize: 22, fontWeight: '700' },
+  heading: { fontSize: 18, fontWeight: '700' },
+  name: { fontSize: 16, fontWeight: '600' },
+  description: { fontSize: 13, flexShrink: 1 },
+  surface: { borderRadius: 14, overflow: 'hidden' },
+  row: {
+    minHeight: minimumTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  rowCopy: { flex: 1, gap: 2 },
+  switch: { minHeight: minimumTarget, minWidth: minimumTarget },
+  sourceLink: { minHeight: minimumTarget, minWidth: minimumTarget, justifyContent: 'center' },
+  sourceLinkText: { color: accent, textDecorationLine: 'underline' },
+  badge: {
+    fontSize: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    borderRadius: 8,
+  },
+  loading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  choiceRow: { flexDirection: 'row', gap: 8 },
+  stackedChoices: { flexDirection: 'column' },
+  choice: {
+    flexGrow: 1,
+    minHeight: minimumTarget,
+    minWidth: minimumTarget,
+    borderWidth: 1,
     borderRadius: 10,
-    paddingHorizontal: 3,
-    paddingVertical: 8,
-    flexDirection: 'column',
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    flexDirection: 'row',
     gap: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  presetLabel: { fontSize: 14, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
+  choiceLabel: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
   radio: {
     width: 13,
     height: 13,
@@ -494,19 +726,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#007aff' },
-  sourceButton: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
+  radioDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: accent },
+  mapView: { padding: 12, gap: 6 },
   sourceLabel: { fontSize: 16, fontWeight: '600', flexShrink: 1 },
   sourceHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sourceOptions: { gap: 12 },
-  sourceOption: { minHeight: 44, padding: 12, borderRadius: 10, gap: 6 },
+  sourceOptions: { gap: 8 },
+  sourceList: { gap: 12, padding: 12 },
+  sourceOption: { minHeight: minimumTarget, padding: 10, borderRadius: 10, gap: 4 },
 });

@@ -174,6 +174,7 @@ test('choosing 2D restores every original GIS setting with the full supplied cat
         <LayerSelectionScreen />
       </MapGisProvider>,
     );
+    await userEvent.setup().press(screen.getByRole('button', { name: 'More layers' }));
     const originalNames = screen
       .getAllByRole('switch')
       .map((item) => item.props.accessibilityLabel);
