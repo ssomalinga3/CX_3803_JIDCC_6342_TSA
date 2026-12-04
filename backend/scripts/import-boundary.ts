@@ -12,7 +12,7 @@ try {
   );
   await importBoundaryMap(localDatabaseUrl(), data);
   console.log(
-    'Cascade Springs selected PDF layers imported (legacy boundary command; safe to rerun).',
+    'Cascade Springs City boundary and PDF context imported (legacy boundary command; safe to rerun).',
   );
 } catch {
   console.error('Boundary import failed. Check the snapshot, PostGIS and migrations.');
