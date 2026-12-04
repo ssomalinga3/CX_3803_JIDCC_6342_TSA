@@ -133,6 +133,7 @@ test('opens the saved battlefield from its story and fits the full study area', 
       </MapGisProvider>,
     );
     await fireEvent(screen.getByTestId('preserve-map'), 'didFinishRenderingMapFully');
+    await userEvent.setup().press(screen.getByRole('button', { name: 'More layers' }));
     expect(toggle()).not.toBeChecked();
     expect(visibleFeatures()).toHaveLength(1);
     expect(mockFitBounds).not.toHaveBeenCalled();

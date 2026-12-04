@@ -147,7 +147,7 @@ fixtures, not approved navigation or a completed J6-14/J6-19 flow.
 ## Layer selection progress — November 5, 2026
 
 J6-19 implements the documented Choose GIS Layers screen in a route above the
-map tabs: descriptive cards, individual switches and Done. Presets and switches
+map tabs with descriptive rows, individual switches and Done. Presets and switches
 apply immediately; Done only closes the chooser. No separate Map back button is
 shown. Leaving by any route retains applied choices in memory for this app
 session. Public layers are independently selectable, including trails; the two
@@ -164,6 +164,48 @@ structure already recorded for Figma rather than Jira's older drawer wording;
 exact visual alignment remains unverified because the live Figma frame could
 not be retrieved for this implementation. See [verification and screenshots](../development/layer-selection.md)
 and [acceptance paths](user-flows.md#public-layer-selection-acceptance-j6-19).
+
+### Compact layer picker (J6-81)
+
+**Layers** starts with the selected count, followed by trails, the preserve
+boundary, and landmark and interpretive-point switches. **More layers** shows
+the selection count for other overlays and opens their independent switches,
+descriptions, source credits and supplied pillar badges. Elevation counts once
+and has a single switch in Map appearance.
+
+**Presets** shows the active Visitor, Staff or Researcher choice or “Customized
+from …” next to all three preset options. **Map appearance** starts with
+**Base map** and its current provider and style. It also contains the 2D/3D
+radio choices, the Elevation switch and the current elevation source when
+available. Base map and Elevation source lists start collapsed and stay open
+after a choice. When 3D is selected, saved 2D layer, preset and elevation
+controls are read-only and Base map remains selectable.
+
+Done stays in the safe-area header. Text wraps and rows grow, and preset and
+map view options stack when larger text or a narrow viewport needs the space.
+Interactive targets are at least 44 × 44 points on iOS and 48 × 48 dp on Android.
+Switches expose their on/off value, radio choices expose the checked state, and
+disclosures expose their value and expanded or collapsed state. Loading, a
+failed fetch with Retry, and cached layers remain usable independently of Base
+map. Opening and closing the route retain the browsing camera and do not
+request GIS or location. [J6-81](https://gatech-team-f1s41wh9.atlassian.net/browse/J6-81) ·
+[Figma picker reference](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=32-40) ·
+[Apple layout](https://developer.apple.com/design/human-interface-guidelines/layout) ·
+[Apple buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+
+The matched comparison used Visitor, OpenFreeMap Standard and 22 layer choices
+from 23 GIS records, including Battle of Utoy Creek. Before, both platforms
+showed Base map, presets and the first optional layers. Common switches were
+further down and Map view came after the full list. After, both show the four
+common switches, More layers, the count, presets, Base map and the 2D/3D choices
+before scrolling. The default collapsed view ends at the elevation source,
+just below the first screen. At larger text, common rows wrap and preset
+choices stack. Scroll to reach Map appearance.
+
+| Simulator | Default text | Larger text |
+| --- | --- | --- |
+| iOS 26.3, 402 pt | [Before](../images/j6-81/ios-before.png) · [After](../images/j6-81/ios-after.png) | [Before](../images/j6-81/ios-before-large.png) · [After](../images/j6-81/ios-after-large.png) (Accessibility Medium) |
+| Android 16, about 411 dp | [Before](../images/j6-81/android-before.png) · [After](../images/j6-81/android-after.png) | [Before](../images/j6-81/android-before-large.png) · [After](../images/j6-81/android-after-large.png) (1.5× font scale) |
 
 ### Map entry point (J6-80)
 
@@ -326,9 +368,8 @@ reviewed for structure; this does not claim complete visual matching. See the
 
 The owner confirmed 3D terrain/trails using existing USGS data, then requested
 foreground user location and an in-place map replacement through **GIS Layers →
-Map view → 2D map / 3D terrain**. There is no map-entry button or new route.
-Map view is the final card, below the original GIS options. In 3D, presets,
-overlay and 2D elevation options stay visible but dimmed and disabled; selecting
+Map appearance → Map view → 2D map / 3D terrain**. In 3D, preset, overlay and
+2D elevation controls remain visible and disabled. Selecting
 2D re-enables their saved choices. Base map stays available in both modes. The
 owner requested 3× model width/height, the currently selected map tiles draped
 over the surface, and natural terrain shading. Elevation-derived hillshade sits
@@ -390,7 +431,7 @@ Crowded taps follow landmark → trail → sample priority. See the
 ## Layer presets — November 13, 2026
 
 The owner requested Visitor, Staff and Researcher starting sets. The chooser adds
-three radio options above its existing switch rows. Visitor is the fresh-session
+three radio options under Presets. Visitor is the fresh-session
 default: trails, boundary and landmarks. Staff adds physical/natural context and
 one elevation source; Researcher also adds cell-signal observations. The initial
 engineering mapping and source fallback are in the [preset contract](../development/layer-presets.md).
@@ -405,11 +446,11 @@ This supersedes the older all-new-layer-visible policy for default selection.
 
 ## Base map source menu (J6-68)
 
-Above the GIS controls, a Base map card shows provider and style and a single
-expandable Choose base map button, following the existing Elevation source control.
+The first Map appearance row shows the current base map provider and style.
+The row expands to show the available styles, like the Elevation source row.
 Each provider heading includes a short overview of its map data. Single-choice
 rows show a style name and description explaining its appearance or content,
-with descriptions included in accessibility hints and 44-point minimum hit targets.
+with descriptions in accessibility hints and the picker’s platform hit-target minimums.
 Selecting a row applies immediately and keeps the menu open, matching Elevation;
 tap the source button to collapse it. The owner confirmed this behavior on
 November 16, 2026; Done, swipe and system back

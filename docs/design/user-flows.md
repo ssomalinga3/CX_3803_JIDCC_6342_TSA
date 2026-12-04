@@ -2,7 +2,7 @@
 
 ## 3D terrain and trails (J6-54)
 
-GIS Layers → **Map view → 3D terrain** replaces Map in place with the existing
+GIS Layers → **Map appearance → Map view → 3D terrain** replaces Map in place with the existing
 USGS ground model, covered public trails and optional foreground location.
 Pan, zoom, rotate/tilt/recenter/follow; dragging stops follow. Location controls
 retain permission denial, Settings recovery, off/stale behavior; a fix outside
@@ -89,13 +89,36 @@ For release verification, exercise the normal and exception paths on iOS, then t
 6. With the battlefield layer available, open the Battle of Utoy Creek story and
    tap **View battlefield**. Confirm the sheet closes, the 2D map frames both
    historical boundaries and location stays off. Disable the layer in **Choose
-   GIS Layers** and confirm the camera stays put. With an older saved snapshot
+   GIS Layers → More layers** and confirm the camera stays put. With an older saved snapshot
    that lacks the layer, the original maps still appear in the story.
 
 Implementation evidence and explicit device/design limits are recorded in
 [feature details](../development/feature-details.md) and
 [point-of-interest stories](../development/poi-stories.md). Proximity prompts
 remain separate from public feature details.
+
+### Compact picker acceptance (J6-81)
+
+1. Start with Visitor on a normal text-size phone and the full public catalog.
+   Open **Choose GIS Layers**. Before scrolling, confirm the common switches,
+   selected layer count, active preset and current Base map are visible. Open
+   **More layers** and check that optional switches, descriptions, source
+   credits and any supplied badges are reachable.
+2. Toggle a common or optional layer. Check the section count and customized
+   preset summary, close with Done or native Back and reopen. Confirm the
+   changed switch and browsing camera are retained without a GIS request or
+   location prompt. The More layers disclosure starts collapsed on reopening.
+3. Expand Base map and Elevation source under **Map appearance**. Select an
+   option in each and verify the list stays open. Collapse it and confirm the
+   current value is visible. Switch to 3D and verify Base map stays usable while
+   the 2D layer, preset and elevation controls are disabled. Return to 2D and
+   confirm those choices are restored.
+4. Exercise first-load loading and failure, then Retry. With a validated cached
+   catalog and the GIS API unreachable, reopen, toggle cached layers and retry
+   after reconnecting. Compare before and after screenshots with the same
+   catalog, preset, phone width and text setting. Repeat at larger text and
+   check wrapping and hit targets. With VoiceOver and TalkBack, check switch
+   values, checked radio options and disclosure states.
 
 ### Public layer selection acceptance (J6-19)
 
