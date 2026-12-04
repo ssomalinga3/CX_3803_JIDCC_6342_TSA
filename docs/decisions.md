@@ -18,8 +18,10 @@ the detail sheet, written from the Conservancy's public website. The sheet
 shows bundled text and photos offline, keeps the source attribution, and ends
 with a tappable link to the original page. External resources open only on
 tap. This settles the content source for history text on these points (part of
-D-05) without changing pillars, layers or marker positions. Four points have
-stories; the others keep their existing details until sources support them.
+D-05). Four existing landmarks have stories and retain their positions. The
+Battle of Utoy Creek adds a fifth story at a new, approximate interpretive
+point. Its location and supporting sources are tracked in the
+[interpretive point record](../data/cascade-springs-gis/INTERPRETIVE-POINTS.md).
 The owner confirmed the team works for the Conservancy, so its website text
 and images are the client's own material (credits kept). Still open: the
 boilerhouse photo match, and whether the 2020 map's “Pump House” is the boilerhouse. See

@@ -202,7 +202,11 @@ test('the Battle of Utoy Creek point is a cited interpretive point with its posi
   expect(battle.model).toBeUndefined();
   expect(battle.description).toMatch(/^In August 1864/);
   const positioning = battle.fields.find((field) => field.label === 'Positioning');
-  expect(positioning?.value).toMatch(/not a surveyed battle line/);
+  const source = sourceFeatures.find(
+    (feature) => feature.id === 'csnc-interpretive-battle-of-utoy-creek',
+  );
+  expect(positioning?.value).toBe(source?.properties.positioning);
+  expect(positioning?.value).toMatch(/not a surveyed battle line or earthwork\.$/);
   expect(battle.fields.map((field) => field.label)).not.toContain('Source label');
   const images = [battle.story!.lead, ...battle.story!.sections.map((s) => s.blocks)]
     .flat()

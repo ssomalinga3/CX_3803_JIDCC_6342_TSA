@@ -397,7 +397,7 @@ const stories = new Map<string, FeatureStory>([
               'The battle was inconclusive. The railroad stayed in Confederate hands for the moment, and Sherman turned to a siege of Atlanta. Sources give different casualty counts, but all put Union losses well above Confederate losses.',
             ),
             text(
-              'This marker stands on the ridge trail, near where trail guides describe surviving earthworks. It marks the area, not a single surveyed position.',
+              'This marker is near Battle Ridge Trail. It marks an approximate interpretive location. Stay on the trail when visiting.',
             ),
           ],
         },

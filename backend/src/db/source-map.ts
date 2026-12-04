@@ -70,7 +70,7 @@ export function validateSourceMap(value: unknown): FeatureCollection {
   return collection;
 }
 
-/** Replace all selected source layers atomically; unrelated and demo data stay intact. */
+/** Replace the selected source layers atomically without changing unrelated layers. */
 export async function importSourceMap(connectionString: string, value: unknown): Promise<void> {
   validateSourceMap(value); // Archive validation only; legacy values cannot downgrade selected data.
   await replaceLayers(connectionString, 2, [

@@ -51,6 +51,8 @@ export function validateInterpretivePoints(value: unknown): FeatureCollection {
       f.geometry.coordinates.length !== 2 ||
       typeof lon !== 'number' ||
       typeof lat !== 'number' ||
+      !Number.isFinite(lon) ||
+      !Number.isFinite(lat) ||
       lon < -84.48438 ||
       lon > -84.47411 ||
       lat < 33.71162 ||

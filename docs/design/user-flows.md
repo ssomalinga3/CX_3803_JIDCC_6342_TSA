@@ -77,11 +77,14 @@ For release verification, exercise the normal and exception paths on iOS, then t
    return. Repeat with large text and assistive technology on supported devices.
 
 5. For a landmark with a bundled story (Springhouse, Boilerhouse and Greenhouse
-   Ruins, Cascade Falls, Frog Pond / Spring), turn off networking and tap it.
+   Ruins, Cascade Falls, Frog Pond / Spring, Battle of Utoy Creek), turn off
+   networking and tap it.
    The story text, photos, captions and credits appear without a network
    request, and the source attributes remain under Map details. No page opens
    until a link is tapped. Read more is the last item and opens the original
-   Conservancy page when online. Points without a story keep the plain sheet.
+   Conservancy page when online. On the Battle of Utoy Creek sheet, scroll to
+   Map details and read the full positioning caveat. Points without a story
+   keep the plain sheet.
 
 Implementation evidence and explicit device/design limits are recorded in
 [feature details](../development/feature-details.md) and

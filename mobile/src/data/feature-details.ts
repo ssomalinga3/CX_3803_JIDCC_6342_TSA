@@ -93,17 +93,17 @@ export function featureDetails(snapshot: GisSnapshot, id: string): FeatureDetail
     ['Elevation source', properties.source],
     ['Vertical reference', properties.vertical_datum],
     ['Signal class', properties.signal_class],
-    [
-      'Positioning',
-      properties.feature_kind === 'signal_observation' ||
-      properties.source_dataset === 'csnc-interpretive-points'
-        ? properties.positioning
-        : undefined,
-    ],
   ];
   for (const [label, value] of attributes) {
     const text = featureText(value, label === 'Source' ? 1000 : 200);
     if (text) fields.push({ label, value: text });
+  }
+  if (
+    properties.feature_kind === 'signal_observation' ||
+    properties.source_dataset === 'csnc-interpretive-points'
+  ) {
+    const positioning = featureText(properties.positioning);
+    if (positioning) fields.push({ label: 'Positioning', value: positioning });
   }
   if (
     properties.feature_kind === 'signal_observation' &&

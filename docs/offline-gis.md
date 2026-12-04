@@ -121,11 +121,9 @@ not authorize additional providers or change the prototype's coverage contract.
 
 ## Current development API
 
-The [public GIS handoff](../backend/GIS-HANDOFF.md) provides three synthetic
-layers for rendering integration. They are not approved preserve datasets and
-must not be used for trail navigation or off-trail warnings. The API implements
-public reads and a 60-second HTTP freshness policy only; device caching,
-offline persistence/restart and refresh UX remain mobile work under D-06.
+The [public GIS handoff](../backend/GIS-HANDOFF.md) documents the local source
+import, public reads and cache policy. The app filters retired synthetic layers
+when assembling a snapshot, including data saved by earlier app versions.
 
 ## Supplied source snapshot (November 4, 2026)
 

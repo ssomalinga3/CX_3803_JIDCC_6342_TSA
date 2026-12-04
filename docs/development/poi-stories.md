@@ -54,18 +54,20 @@ uv run --locked --project tools/gis python tools/model-orbit/make_marker.py \
 On the map, a storied landmark is labelled with its story title, so the
 marker reads “Springhouse” rather than “Spring (My Maps annotation)”
 (`storyLabelField` in `feature-stories.ts`, a MapLibre `match` on feature ID
-that falls back to the source name). The GIS data, import pipeline and source
-records are unchanged; the source label stays in the sheet. Marker geometry,
-layer attribution and the 3D models are unchanged.
+that falls back to the source name). Existing landmarks retain their geometry,
+source labels, attribution and 3D models. The Battle of Utoy Creek is imported as a separate public landmark
+layer alongside the supplied map. Its full positioning note appears under
+Map details. See the [interpretive point record](../../data/cascade-springs-gis/INTERPRETIVE-POINTS.md).
 
 ## Points changed
 
-| Source feature ID                 | Source label                     | Map and sheet title              | Read more (original public page)                                                               |
-| --------------------------------- | -------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `cascade-map-a5fbda05ca7ec64e`    | Spring (My Maps annotation)      | Springhouse                      | [The Springhouse Boardwalk](https://cascadespringsnature.org/the-springhouse-boardwalk/)       |
-| `csnp-pdf-poi-boilerhouse`        | Boilerhouse and Greenhouse Ruins | Boilerhouse and Greenhouse Ruins | [About](https://cascadespringsnature.org/about/) (hosts the history section)                   |
-| `csnp-pdf-poi-waterfall`          | Waterfall                        | Cascade Falls                    | [The Cascade Ravine Walk](https://cascadespringsnature.org/cascade-ravine-walk-3/)             |
-| `csnp-pdf-poi-wildlife-frog-pond` | Frog Pond / Spring               | Frog Pond / Spring               | [Frog Pond Spring Restoration](https://cascadespringsnature.org/frog-pond-spring-restoration/) |
+| Source feature ID                        | Source label                     | Map and sheet title              | Read more (original public page)                                                               |
+| ---------------------------------------- | -------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `cascade-map-a5fbda05ca7ec64e`           | Spring (My Maps annotation)      | Springhouse                      | [The Springhouse Boardwalk](https://cascadespringsnature.org/the-springhouse-boardwalk/)       |
+| `csnp-pdf-poi-boilerhouse`               | Boilerhouse and Greenhouse Ruins | Boilerhouse and Greenhouse Ruins | [About](https://cascadespringsnature.org/about/) (hosts the history section)                   |
+| `csnp-pdf-poi-waterfall`                 | Waterfall                        | Cascade Falls                    | [The Cascade Ravine Walk](https://cascadespringsnature.org/cascade-ravine-walk-3/)             |
+| `csnp-pdf-poi-wildlife-frog-pond`        | Frog Pond / Spring               | Frog Pond / Spring               | [Frog Pond Spring Restoration](https://cascadespringsnature.org/frog-pond-spring-restoration/) |
+| `csnc-interpretive-battle-of-utoy-creek` | Battle of Utoy Creek             | Battle of Utoy Creek             | [About](https://cascadespringsnature.org/about/)                                               |
 
 The Springhouse and Boilerhouse sheets list one optional external resource:
 Russell A. Zaring, “Cascade Springs: An Atlanta Urban Spa,” _Atlanta History_,
@@ -105,20 +107,21 @@ The Kewanee identification of the boiler comes from this repository's
 
 ## Media
 
-All six images are Conservancy website media, cropped where noted, scaled to
-at most 1,080 px wide and saved as metadata-free WebP (about 780 KB in total).
-None of the WordPress records has a caption or photographer credit, so credits
-name the Conservancy page and say the photographer is not credited. Captions
-and alt text were written from the images themselves.
+Six images come from the Conservancy website and two are public-domain
+historical maps. All eight are bundled as metadata-free WebP (about 1.1 MB
+total). The Conservancy photos name their source pages and record the lack of
+photographer credits. The two battle maps retain their original attribution.
 
-| App image                | Original                                                                                                                       | Page                                                    | Crop              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ----------------- |
-| `springhouse-facade`     | [david-3-1631582202.jpg](https://cascadespringsnature.org/wp-content/uploads/2021/09/david-3-1631582202.jpg)                   | About                                                   | bottom 6%         |
-| `boilerhouse-shed`       | [IMG_3206-scaled.jpeg](https://cascadespringsnature.org/wp-content/uploads/2023/08/IMG_3206-scaled.jpeg)                       | Explore                                                 | top 6%            |
-| `cascade-falls`          | [waterfall.jpg](https://cascadespringsnature.org/wp-content/uploads/2021/10/waterfall.jpg)                                     | media library; marked “Cascade Springs Nature Preserve” | none              |
-| `ravine-before`          | [Ravine-before-image-scaled.jpeg](https://cascadespringsnature.org/wp-content/uploads/2026/07/Ravine-before-image-scaled.jpeg) | The Cascade Ravine Walk (captioned there)               | top 10%           |
-| `frog-pond`              | [IMG_9459-scaled.jpg](https://cascadespringsnature.org/wp-content/uploads/2024/02/IMG_9459-scaled.jpg)                         | Home page, Frog Pond Spring Restoration card            | top 20%           |
-| `trail-map-2020-springs` | [Map-1-22-2020.pdf](https://cascadespringsnature.org/wp-content/uploads/2022/01/Map-1-22-2020.pdf)                             | page 1, rendered at 4,800 px                            | northeast section |
+| App image                    | Original                                                                                                                       | Page                                                    | Crop              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ----------------- |
+| `springhouse-facade`         | [david-3-1631582202.jpg](https://cascadespringsnature.org/wp-content/uploads/2021/09/david-3-1631582202.jpg)                   | About                                                   | bottom 6%         |
+| `boilerhouse-shed`           | [IMG_3206-scaled.jpeg](https://cascadespringsnature.org/wp-content/uploads/2023/08/IMG_3206-scaled.jpeg)                       | Explore                                                 | top 6%            |
+| `cascade-falls`              | [waterfall.jpg](https://cascadespringsnature.org/wp-content/uploads/2021/10/waterfall.jpg)                                     | media library; marked “Cascade Springs Nature Preserve” | none              |
+| `ravine-before`              | [Ravine-before-image-scaled.jpeg](https://cascadespringsnature.org/wp-content/uploads/2026/07/Ravine-before-image-scaled.jpeg) | The Cascade Ravine Walk (captioned there)               | top 10%           |
+| `frog-pond`                  | [IMG_9459-scaled.jpg](https://cascadespringsnature.org/wp-content/uploads/2024/02/IMG_9459-scaled.jpg)                         | Home page, Frog Pond Spring Restoration card            | top 20%           |
+| `trail-map-2020-springs`     | [Map-1-22-2020.pdf](https://cascadespringsnature.org/wp-content/uploads/2022/01/Map-1-22-2020.pdf)                             | page 1, rendered at 4,800 px                            | northeast section |
+| `utoy-creek-battlefield-map` | [NPS battlefield map](https://commons.wikimedia.org/wiki/File:Utoy_Creek_Battlefield_Georgia.jpg)                              | American Battlefield Protection Program, 2010           | none              |
+| `utoy-creek-1864-map`        | [Detail of siege map](https://commons.wikimedia.org/wiki/File:Battle_of_Utoy_Creek_area.jpg)                                   | O. M. Poe and E. Molitor, U.S. Engineer Bureau, 1864    | source detail     |
 
 Deliberately not used:
 
@@ -142,6 +145,9 @@ Deliberately not used:
 - **Image reuse and credits.** Resolved December 3, 2026: the project team
   works for the Conservancy, so its website text and images are the client's
   own material. Keep the credits as written.
+- **Battle of Utoy Creek.** Confirm the best visitor-facing position and wording
+  with the Conservancy or a local historian. The current pin is roughly 20 m
+  from Battle Ridge Trail and represents the general area.
 - **Boilerhouse photo match.** The website does not caption `IMG_3206`. It is
   matched visually to the RTAB-Map boilerhouse (board walls over
   concrete-block corners, metal flue, graffiti) and to its location near the
@@ -192,4 +198,24 @@ missing, uncredited or without alt text and caption.
 
 ## Verification record
 
-See the end of this file once native verification is recorded.
+December 3, 2026. Both simulators used the Points checkout through Metro and
+a loopback Wrangler Worker backed by an isolated PostGIS database. The public
+GIS API returned the Battle of Utoy Creek point and the complete positioning
+note. The Visitor map showed the five custom badges and no synthetic demo GIS.
+
+| Device                              | Map markers                                  | Story and historical map                                | Full positioning caveat                                             |
+| ----------------------------------- | -------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- |
+| iPhone 17 simulator, iOS 26.3       | [Map](../images/poi-stories/ios-map.jpg)     | [Story](../images/poi-stories/ios-battle-story.jpg)     | [Positioning](../images/poi-stories/ios-battle-positioning.jpg)     |
+| Cascade API 36 emulator, Android 16 | [Map](../images/poi-stories/android-map.jpg) | [Story](../images/poi-stories/android-battle-story.jpg) | [Positioning](../images/poi-stories/android-battle-positioning.jpg) |
+
+Android opened the story by tapping its map badge. On iOS, a temporary local
+test hook passed the point through the app's hit-selection function, opened the
+real feature sheet and scrolled to the caveat. The hook was removed after
+capture. A physical map tap on iOS remains to be checked. The existing iOS
+development client was reused because the separate icon rebuild failed in Expo
+native compilation.
+
+Workspace lint, type checks, unit tests and both JavaScript exports passed.
+The exports include all eight story images and the three photo badges at
+each scale. A fully offline cold restart with an embedded bundle and a
+physical-device test remain unverified.

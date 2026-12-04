@@ -49,6 +49,7 @@ describe('curated interpretive points', () => {
     ['an insecure source', point({ sources: ['http://example.org'] })],
     ['no positioning note', point({ positioning: '' })],
     ['a point outside the preserve', point({}, [-84.47, 33.73])],
+    ['a non-finite coordinate', point({}, [NaN, 33.716])],
     ['another dataset', point({ source_dataset: 'csnp-pdf-map' })],
   ])('rejects %s', (_label, collection) => {
     expect(() => validateInterpretivePoints(collection)).toThrow();

@@ -1,7 +1,6 @@
 import { collection, layer } from './fixtures/gis';
 
 import {
-  assembleGisSnapshot,
   apiBaseUrl,
   assembleGisSnapshot,
   collectionBounds,
