@@ -21,6 +21,10 @@ await writeFile(
     main: fileURLToPath(new URL('../test/fixtures/photo-worker.ts', import.meta.url)),
     compatibility_date: '2026-10-23',
     compatibility_flags: ['nodejs_compat'],
+    queues: {
+      producers: [{ queue: 'photo-test-email', binding: 'REPORT_EMAIL_QUEUE' }],
+      consumers: [{ queue: 'photo-test-email', max_batch_size: 1, max_batch_timeout: 0 }],
+    },
   }),
 );
 const base = 'http://127.0.0.1:18789';
@@ -107,18 +111,22 @@ try {
   const invalid = await fetch(base, { method: 'POST', body: '<svg>spoof</svg>' });
   assert.equal(invalid.status, 415);
   assert.deepEqual(await invalid.json(), { error: 'UNSUPPORTED_PHOTO' });
+  const emailStatus = async () => {
+    const response = await fetch(`${base}/email-result`, { signal: AbortSignal.timeout(2000) });
+    return response.json();
+  };
+  assert.deepEqual(await emailStatus(), { emailResult: 'pending', emailInvocations: 0 });
   const email = await fetch(`${base}/email`, { signal: AbortSignal.timeout(5000) });
   assert.equal(await email.text(), 'accepted');
   const deadline = Date.now() + 10_000;
-  let emailResult = 'pending';
-  while (emailResult === 'pending' && Date.now() < deadline) {
-    const response = await fetch(`${base}/email-result`, { signal: AbortSignal.timeout(2000) });
-    emailResult = await response.text();
-    if (emailResult === 'pending') await delay(100);
+  let status = await emailStatus();
+  while (status.emailResult === 'pending' && Date.now() < deadline) {
+    await delay(100);
+    status = await emailStatus();
   }
-  assert.equal(emailResult, 'delivered');
+  assert.deepEqual(status, { emailResult: 'delivered', emailInvocations: 2 });
   console.log(
-    'Worker photo processing, AWS signing and maximum-size inline email after HTTP response passed.',
+    'Worker photo processing, AWS signing and maximum-size inline email through Queues passed.',
   );
 } finally {
   if (child.exitCode === null && child.signalCode === null) {

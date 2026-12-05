@@ -22,6 +22,7 @@ import {
 import { type StoredPhoto, type PrivatePhotoStore } from '../src/modules/reports/photo-storage.js';
 import {
   createSubmissionsRepository,
+  resolveQueuedObservation,
   type SubmissionsRepository,
 } from '../src/modules/reports/submissions.repo.js';
 import { createReportSubmissionService } from '../src/modules/reports/submissions.js';
@@ -96,10 +97,7 @@ integration('custom report HTTP submission with real PostGIS', () => {
   const ids: string[] = [];
   const baseRepository = createSubmissionsRepository(() => url, 120_000);
   beforeAll(async () => new Promise((resolve) => setImmediate(resolve)));
-  function setup(
-    repository: SubmissionsRepository = baseRepository,
-    onReportAccepted?: (observationId: string) => void,
-  ) {
+  function setup(repository: SubmissionsRepository = baseRepository) {
     const objects = new Map<string, StoredPhoto>();
     const store: PrivatePhotoStore = {
       put: jest.fn(async (key: string, photo: StoredPhoto) => {
@@ -117,7 +115,7 @@ integration('custom report HTTP submission with real PostGIS', () => {
       categories,
       development: true,
     });
-    const app = createApp({ reporting: service, onReportAccepted });
+    const app = createApp({ reporting: service });
     const input = metadata();
     ids.push(input.client_submission_id);
     const secret = randomBytes(32).toString('hex');
@@ -198,6 +196,62 @@ integration('custom report HTTP submission with real PostGIS', () => {
     const denied = await t.post(t.input, 'f'.repeat(64)).expect(404);
     expect(denied.text).not.toContain(created.body.observation_id);
   });
+  it('durably publishes before acceptance and an early consumer waits for the commit', async () => {
+    let start!: (id: string) => void;
+    let allowCommit!: () => void;
+    const publishing = new Promise<string>((resolve) => {
+      start = resolve;
+    });
+    const published = new Promise<void>((resolve) => {
+      allowCommit = resolve;
+    });
+    const publish = jest.fn(async (uploadAttemptId: string) => {
+      start(uploadAttemptId);
+      await published;
+    });
+    const t = setup(createSubmissionsRepository(() => url, 120_000, publish));
+    const post = t.post().then((response) => response);
+    const attemptId = await publishing;
+    const delivery = resolveQueuedObservation(() => url, attemptId);
+    const stillWaiting = Symbol('still waiting');
+    try {
+      await expect(
+        Promise.race([delivery, new Promise((resolve) => setTimeout(resolve, 50, stillWaiting))]),
+      ).resolves.toBe(stillWaiting);
+      expect((await stored(t.input.client_submission_id)).reports).toEqual([]);
+    } finally {
+      allowCommit();
+    }
+    const response = await post;
+    expect(response.status).toBe(201);
+    await expect(delivery).resolves.toBe(response.body.observation_id);
+    expect((await t.post().expect(200)).body).toEqual(response.body);
+    expect(publish.mock.calls).toEqual([[attemptId]]);
+  });
+
+  it('rolls back when the queue acknowledgement is lost and retries with a fresh attempt', async () => {
+    const publish = jest
+      .fn<(uploadAttemptId: string) => Promise<void>>()
+      .mockRejectedValueOnce(new Error('private queue error'))
+      .mockResolvedValue(undefined);
+    const t = setup(createSubmissionsRepository(() => url, 120_000, publish));
+    const failed = await t.post().expect(503);
+    expect(failed.body.error.code).toBe('REPORT_UNAVAILABLE');
+    expect(failed.text).not.toContain('private queue error');
+    const firstAttempt = publish.mock.calls[0]![0];
+    await expect(resolveQueuedObservation(() => url, firstAttempt)).resolves.toBeUndefined();
+    expect((await stored(t.input.client_submission_id)).reports).toEqual([]);
+    expect(t.objects.size).toBe(0);
+
+    const accepted = await t.post().expect(201);
+    const secondAttempt = publish.mock.calls[1]![0];
+    expect(secondAttempt).not.toBe(firstAttempt);
+    await expect(resolveQueuedObservation(() => url, firstAttempt)).resolves.toBeUndefined();
+    await expect(resolveQueuedObservation(() => url, secondAttempt)).resolves.toBe(
+      accepted.body.observation_id,
+    );
+    expect((await stored(t.input.client_submission_id)).notifications).toHaveLength(2);
+  });
   it('serializes in-flight retries without another upload or receipt', async () => {
     const t = setup();
     let release!: () => void;
@@ -266,18 +320,24 @@ integration('custom report HTTP submission with real PostGIS', () => {
       (await stored(t.input.client_submission_id)).attempts.map((a) => a.state).sort(),
     ).toEqual(['abandoned', 'accepted']);
   });
-  it('keeps accepted objects after the database commit response is lost', async () => {
+  it('keeps the email job and photos after the database commit response is lost', async () => {
+    const publish = jest.fn<(id: string) => Promise<void>>().mockResolvedValue(undefined);
+    const queuedRepository = createSubmissionsRepository(() => url, 120_000, publish);
     const t = setup({
-      ...baseRepository,
+      ...queuedRepository,
       async finish(...args) {
-        await baseRepository.finish(...args);
+        await queuedRepository.finish(...args);
         throw new Error('lost response');
       },
     });
-    await t.post().expect(200);
+    const receipt = await t.post().expect(200);
     expect(t.objects.size).toBe(1);
     expect(t.store.delete).not.toHaveBeenCalled();
     expect((await stored(t.input.client_submission_id)).notifications).toHaveLength(2);
+    expect(publish).toHaveBeenCalledTimes(1);
+    await expect(resolveQueuedObservation(() => url, publish.mock.calls[0]![0])).resolves.toBe(
+      receipt.body.observation_id,
+    );
   });
   it('retains durable object intents when cleanup fails', async () => {
     const t = setup({
@@ -411,20 +471,16 @@ integration('custom report HTTP submission with real PostGIS', () => {
     await request(createApp()).post('/api/v1/observations').expect(404);
   });
 
-  it('wakes only an accepted report, including on an authorized replay, even if dispatch is unavailable', async () => {
-    const onAccepted = jest.fn(() => {
-      throw new Error('Background delivery unavailable');
-    });
-    const t = setup(baseRepository, onAccepted);
+  it('publishes once and rejects an unauthorized replay without waking delivery', async () => {
+    const publish = jest.fn<(id: string) => Promise<void>>().mockResolvedValue(undefined);
+    const t = setup(createSubmissionsRepository(() => url, 120_000, publish));
     await t.post(t.input, 'bad-proof').expect(401);
-    expect(onAccepted).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
     const accepted = await t.post().expect(201);
-    expect(onAccepted).toHaveBeenCalledWith(accepted.body.observation_id);
     await t.post(t.input, randomBytes(32).toString('hex')).expect(404);
     const replay = await t.post().expect(200);
     expect(replay.body).toEqual(accepted.body);
-    expect(onAccepted).toHaveBeenCalledTimes(2);
-    expect(onAccepted).toHaveBeenLastCalledWith(accepted.body.observation_id);
+    expect(publish).toHaveBeenCalledTimes(1);
     expect((await stored(t.input.client_submission_id)).notifications).toHaveLength(2);
   });
 

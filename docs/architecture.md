@@ -44,9 +44,11 @@ bucket privacy, access expiry and cleanup. The development-only
 [J6-30 custom submission API](development/custom-reports.md) connects multipart
 validation, a durable upload journal and atomic report/image/outbox persistence.
 Notifications use an SES API v2 adapter over HTTPS, sharing the backend IAM user
-with S3. The Worker starts dispatch after report acceptance and sweeps due work on
-a one-minute cron. The adapter reads the accepted report's sanitized photos from
-private S3 and includes them as inline attachments in each recipient's message.
+with S3. The API Worker puts an upload-attempt ID in Cloudflare Queues before
+committing the report. The same Worker's queue handler waits for the commit and
+then processes the report's outbox. Queue retries wake work when it is due and
+leave Neon idle between requests when the queue is empty. The adapter reads the
+sanitized photos from private S3 and attaches them inline to each message.
 See [report notifications](development/report-notifications.md).
 
 ## Main interactions

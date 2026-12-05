@@ -119,6 +119,38 @@ integration('durable notification claims', () => {
     expect(next?.notificationId).toBe(other.notificationId);
     await sweep.complete(next!, 'delivered');
   });
+  it('returns a delay for pending work and in-flight sends scoped to the queued report', async () => {
+    const seeded = await seed();
+    const scoped = createNotificationRepository(() => url, seeded.observationId);
+    await expect(scoped.retryDelaySeconds()).resolves.toBe(1);
+    const work = (await scoped.claim())!;
+    const leaseDelay = await scoped.retryDelaySeconds();
+    expect(leaseDelay).toBeGreaterThan(0);
+    expect(leaseDelay).toBeLessThanOrEqual(300);
+    await scoped.complete(work, 'retry');
+    await expect(scoped.claim()).resolves.toBeUndefined();
+    const retryDelay = await scoped.retryDelaySeconds();
+    expect(retryDelay).toBeGreaterThan(0);
+    expect(retryDelay).toBeLessThanOrEqual(60);
+
+    const unrelated = await seed();
+    await expect(scoped.retryDelaySeconds()).resolves.toBeGreaterThan(1);
+    await expect(
+      createNotificationRepository(() => url, unrelated.observationId).retryDelaySeconds(),
+    ).resolves.toBe(1);
+    await withDatabase(url, (db) =>
+      db
+        .update(reportNotification)
+        .set({ nextAttemptAt: new Date(0) })
+        .where(eq(reportNotification.notificationId, seeded.notificationId)),
+    );
+    const retried = (await scoped.claim())!;
+    expect(retried.attempts).toBe(2);
+    await scoped.complete(retried, 'delivered');
+    await expect(scoped.retryDelaySeconds()).resolves.toBeUndefined();
+    await expect(scoped.claim()).resolves.toBeUndefined();
+  });
+
   it('holds an expired sender as uncertain without automatically retrying it', async () => {
     const seeded = await seed();
     await withDatabase(url, (db) =>
@@ -131,7 +163,9 @@ integration('durable notification claims', () => {
         })
         .where(eq(reportNotification.notificationId, seeded.notificationId)),
     );
-    await repository.claim();
+    const scoped = createNotificationRepository(() => url, seeded.observationId);
+    await expect(scoped.claim()).resolves.toBeUndefined();
+    await expect(scoped.retryDelaySeconds()).resolves.toBeUndefined();
     const [row] = await withDatabase(url, (db) =>
       db
         .select()

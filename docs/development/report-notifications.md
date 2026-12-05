@@ -59,8 +59,9 @@ Configure in the backend-only `backend/.env`:
 - `REPORT_EMAIL_FROM`: an address on an SES identity verified in that region.
 - `S3_BUCKET`: the existing private bucket used for report photos.
 
-The sender binding also enables immediate delivery in a local Worker. Leave it
-unset in local Worker bindings when testing report acceptance without live email.
+Leave the sender binding unset in local Worker bindings when testing report
+acceptance without live email. Local Wrangler queues use names separate from
+production. Worker smoke tests use a synthetic sender and stub SES transport.
 
 Quote any value that contains `#`. Node's `--env-file`, which the backend scripts
 use, treats an unquoted `#` as the start of a comment and silently truncates the
@@ -79,17 +80,31 @@ owns retries and hidden SDK retries could send a message twice. Without `--send`
 the command prints usage and performs no dispatch. Each run processes up to twenty
 due notifications.
 
-The Worker starts delivery for the accepted report after submitting its receipt.
-An authorized replay can also wake its due notifications. A one-minute cron
-sweeps pending work, including when another dispatch occupies the isolate or the
-request ends before it registers the background task. Each run attempts up to ten
-notifications, with a 20-second send budget for background dispatch and 45 seconds
-for the cron. Each isolate processes one dispatch at a time and the local lease
-expires if the runtime cancels the task. The sender buffers only the attachments
-for the current message, reading the photos in order and reusing the upload limits
-of three photos at 5 MiB each. Base64 encoding expands the attachment payload to
-about 20 MiB at that limit, before the SDK's request overhead. See the
-[runbook](cloudflare-backend-runbook.md#hosted-email-delivery-november-30-2026).
+## Queue handoff and retries
+
+The API Worker publishes a job containing only the upload-attempt ID inside the
+acceptance transaction, after marking the attempt accepted. It waits up to five
+seconds for Cloudflare Queues to confirm storage before committing. If publishing
+fails or times out, the transaction rolls back and the client can retry. The
+consumer locks that attempt row before checking its state, so an early delivery
+waits for the transaction to resolve. A job from a rolled-back transaction is
+acknowledged without sending. After a lost HTTP or database response, an
+authorized identical replay returns the original receipt and the existing job
+can still run.
+
+The push consumer wakes only when there is a job. One invocation processes up to
+ten due notifications for that report with a 45-second send budget. The
+consumer concurrency and batch size are both one. The next invocation is
+scheduled from the earliest remaining retry or active sending lease in Postgres.
+The five-minute sending lease protects against replaying an ambiguous SES send
+after an interrupted invocation. After 20 queue retries, Cloudflare moves the
+job to the dead-letter queue for operator review. The notification rows remain
+available for reconciliation or recovery.
+
+The sender buffers only the attachments for the current message. It reads photos
+in order and uses the existing upload limits of three photos at 5 MiB each.
+Base64 encoding expands the maximum attachment payload to about 20 MiB before
+SDK overhead. See the [rollout runbook](cloudflare-backend-runbook.md#report-email-queue-rollout).
 
 ## Delivery outcomes
 
@@ -107,14 +122,22 @@ Concurrent senders use PostgreSQL row locking. Outcomes map as follows:
 SES error messages, recipients, report payloads and credentials are excluded from
 logs.
 
+## Queue verification
+
+PostGIS integration tests cover a queue consumer arriving before commit, queue
+acknowledgement loss, report commit acknowledgement loss, authorized replay,
+due-time scheduling, and suppression of duplicate or ambiguous sends. The local
+Worker smoke test exercises the queue binding and sends three 5 MiB synthetic
+attachments through the real SDK to stub SES.
+
 ## Verification (December 4, 2026)
 
 Jest covers report-scoped claims, authorized replay, recipient isolation, ordered
 attachment bytes, matching inline content IDs, the stored capture time and
 shared GPS or location-unavailable reason, and retry without sending a partial
-message. The isolated Worker test exercises `waitUntil` through the
-Node HTTP adapter and sends a message with three 5 MiB synthetic attachments
-through the real SDK to a stub transport. The production Worker submitted a
+message. At the time, the isolated Worker test exercised background dispatch
+through the Node HTTP adapter and sent a message with three 5 MiB synthetic
+attachments through the real SDK to a stub transport. The production Worker submitted a
 synthetic report email with an inline PNG to SES 1.14 seconds after saving the
 report. SES accepted it on the first attempt. That test preceded the addition of
 capture time and location. Gmail rendering remains unverified.

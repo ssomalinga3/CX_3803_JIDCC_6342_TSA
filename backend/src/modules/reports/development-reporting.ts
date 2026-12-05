@@ -7,6 +7,7 @@ import { createS3PhotoStore, s3PhotoConfig } from './s3-photo-store.js';
 export function developmentReporting(
   bindings: Record<string, unknown>,
   connectionString: () => string,
+  enqueueEmail: (uploadAttemptId: string) => Promise<void>,
 ) {
   if (bindings.REPORTING_MODE !== 'custom-development') return undefined;
   const config = () =>
@@ -28,7 +29,7 @@ export function developmentReporting(
   let store: ReturnType<typeof createS3PhotoStore> | undefined;
   const photos = () => (store ??= createS3PhotoStore(config()));
   return createReportSubmissionService({
-    repository: createSubmissionsRepository(connectionString, 120_000),
+    repository: createSubmissionsRepository(connectionString, 120_000, enqueueEmail),
     photos: {
       put: (key, photo) => photos().put(key, photo),
       get: (key) => photos().get(key),

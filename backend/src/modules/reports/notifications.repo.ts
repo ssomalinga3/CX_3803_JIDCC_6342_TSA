@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, lt, sql } from 'drizzle-orm';
 import { withDatabase } from '../../db/client.js';
-import { reportNotification } from '../../db/schema.js';
+import { observation, reportNotification } from '../../db/schema.js';
 import type { NotificationRepository, NotificationWork } from './notification-delivery.js';
 
 type ClaimedNotification = Omit<NotificationWork, 'acceptedAt' | 'capturedAt'> & {
@@ -12,23 +12,23 @@ type ClaimedNotification = Omit<NotificationWork, 'acceptedAt' | 'capturedAt'> &
 export function createNotificationRepository(
   connectionString: () => string,
   observationId?: string,
-): NotificationRepository {
+): NotificationRepository & { retryDelaySeconds(): Promise<number | undefined> } {
+  const scope = observationId ? eq(reportNotification.observationId, observationId) : undefined;
   return {
     async claim() {
       return withDatabase(connectionString(), (db) =>
         db.transaction(async (tx) => {
-          // Only the queue sweep reconciles expired leases. A crashed sender may have reached SES.
-          if (!observationId) {
-            await tx
-              .update(reportNotification)
-              .set({ state: 'uncertain' })
-              .where(
-                and(
-                  eq(reportNotification.state, 'sending'),
-                  lt(reportNotification.leaseExpiresAt, sql`clock_timestamp()`),
-                ),
-              );
-          }
+          // A crashed sender may have reached SES. Never reclaim its expired lease.
+          await tx
+            .update(reportNotification)
+            .set({ state: 'uncertain' })
+            .where(
+              and(
+                scope,
+                eq(reportNotification.state, 'sending'),
+                lt(reportNotification.leaseExpiresAt, sql`clock_timestamp()`),
+              ),
+            );
           const attemptId = randomUUID();
           const result = await tx.execute(sql`
           WITH candidate AS (
@@ -66,6 +66,30 @@ export function createNotificationRepository(
           return { ...row, attempts: Number(row.attempts), acceptedAt, capturedAt };
         }),
       );
+    },
+    async retryDelaySeconds() {
+      return withDatabase(connectionString(), async (db) => {
+        const [row] = await db
+          .select({
+            seconds: sql<number | null>`ceil(extract(epoch from (
+              min(case when ${reportNotification.state} = 'pending'
+                then ${reportNotification.nextAttemptAt}
+                else ${reportNotification.leaseExpiresAt}
+              end) - clock_timestamp()
+            )))::int`,
+          })
+          .from(reportNotification)
+          .innerJoin(observation, eq(reportNotification.observationId, observation.observationId))
+          .where(
+            and(
+              scope,
+              sql`${reportNotification.state} in ('pending', 'sending')`,
+              eq(observation.deliveryMode, 'custom'),
+              sql`${reportNotification.recipient} = any(${observation.recipients})`,
+            ),
+          );
+        return row?.seconds == null ? undefined : Math.max(1, row.seconds);
+      });
     },
     async complete(work, outcome) {
       const released = outcome === 'unavailable';

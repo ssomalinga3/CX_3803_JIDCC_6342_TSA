@@ -76,6 +76,11 @@ their delivered copies. Location and message content stay out of delivery logs.
 
 All mobile/API exchange uses HTTPS/TLS. SES notifications use the signed SES API v2 over HTTPS. Keep database and AWS credentials out of source control and mobile bundles; supply them through environment variables or managed secrets.
 
+The email queue and its dead-letter queue carry only an opaque upload-attempt ID.
+The consumer reads the committed report and authorized recipient list from
+Postgres. Queue payloads, addresses, locations, and provider errors stay out of
+application logs.
+
 Validate and sanitize text, coordinates, category references, and uploaded files on the server. Proposed implementation safeguards: parameterized SQL, server-derived identity/status, content-based image validation rather than trusting extensions, and safe encoding when displaying report notes or generating email. Automated report moderation is out of scope, but these validation requirements are not moderation.
 
 ## Required verification
