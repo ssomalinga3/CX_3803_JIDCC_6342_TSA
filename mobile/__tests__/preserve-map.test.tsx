@@ -284,6 +284,22 @@ test('panel movement and content measurement preserve the native map and browsin
   }
 });
 
+test('a taller map header moves the compass and keeps the current map and Layers entry', async () => {
+  await render(<PreserveMap />);
+  const map = screen.getByTestId('preserve-map');
+  const layers = screen.getByRole('button', { name: 'Choose GIS layers' });
+  expect(screen.getByRole('header', { name: 'Cascade Springs Preserve' })).toBeVisible();
+
+  await fireEvent(screen.getByTestId('map-header'), 'layout', {
+    nativeEvent: { layout: { height: 144 } },
+  });
+
+  expect(map).toHaveProp('compassPosition', { top: 59 + 8 + 144 + 12, right: 24 });
+  expect(screen.getByTestId('preserve-map')).toBe(map);
+  expect(screen.getByRole('button', { name: 'Choose GIS layers' })).toBe(layers);
+  expect(layers).toBeEnabled();
+});
+
 test('browsing becomes available only after native rendering; zoom follows the current viewport', async () => {
   const user = userEvent.setup();
   await render(<PreserveMap />);

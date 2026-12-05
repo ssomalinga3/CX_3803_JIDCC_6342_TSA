@@ -56,6 +56,8 @@ const INITIAL_ZOOM = 15;
 const LOCATION_ZOOM = 15.5;
 const MIN_ZOOM = 2;
 const MAX_ZOOM = 19;
+const DEFAULT_HEADER_HEIGHT = 64;
+const MAX_HEADER_FONT_SCALE = 2;
 const FIELD_CONTEXT: ['==', ['get', 'feature_kind'], 'field_context'] = [
   '==',
   ['get', 'feature_kind'],
@@ -72,16 +74,29 @@ export default function PreserveMap() {
   const insets = useSafeAreaInsets();
   // Native tabs already account for their height in the screen safe area.
   const dockBottom = insets.bottom;
-  const { height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight, fontScale } = useWindowDimensions();
+  // On iOS a live Dynamic Type change can draw scaled glyphs in the old text
+  // bounds. Update the font size explicitly so layout measures the new size.
+  const useNativeHeaderScaling = Platform.OS !== 'ios';
+  const headerFontScale = useNativeHeaderScaling ? 1 : Math.min(fontScale, MAX_HEADER_FONT_SCALE);
+  const [headerHeight, setHeaderHeight] = useState(DEFAULT_HEADER_HEIGHT);
+  const headerTop = insets.top + 8;
+  const headerGrowth = Math.max(0, headerHeight - DEFAULT_HEADER_HEIGHT);
   const previewHeight = Math.min(340, (windowHeight - insets.top - dockBottom) * 0.42);
-  const panelMaxHeight = Math.max(previewHeight, windowHeight - insets.top - dockBottom - 230);
+  const panelMaxHeight = Math.max(
+    previewHeight,
+    windowHeight - insets.top - dockBottom - 230 - headerGrowth,
+  );
   const dockHeight = useSharedValue(previewHeight);
   const dockAttributionStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: panelMaxHeight - dockHeight.get() }],
   }));
   const dockControlsStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: panelMaxHeight - dockHeight.get() }],
-    maxHeight: Math.max(52, windowHeight - insets.top - dockBottom - 155 - dockHeight.get()),
+    maxHeight: Math.max(
+      60,
+      windowHeight - insets.top - dockBottom - 155 - headerGrowth - dockHeight.get(),
+    ),
   }));
   const camera = useRef<CameraRef>(null);
   const map = useRef<MapRef>(null);
@@ -142,8 +157,13 @@ export default function PreserveMap() {
   const locationPadding = useMemo(
     // Keep camera padding stable while dragging the HUD. Reserve the initial
     // details stop; opening more information intentionally covers more map.
-    () => ({ top: insets.top + 110, bottom: dockBottom + previewHeight + 20, left: 24, right: 84 }),
-    [insets.top, dockBottom, previewHeight],
+    () => ({
+      top: insets.top + 110 + headerGrowth,
+      bottom: dockBottom + previewHeight + 20,
+      left: 24,
+      right: 84,
+    }),
+    [insets.top, headerGrowth, dockBottom, previewHeight],
   );
   const locationFollow = useLocationFollow(
     is3d ? terrain : camera,
@@ -224,12 +244,7 @@ export default function PreserveMap() {
         });
       } else {
         camera.current?.fitBounds(bounds, {
-          padding: {
-            top: insets.top + 110,
-            bottom: dockBottom + previewHeight + 20,
-            left: 24,
-            right: 84,
-          },
+          padding: locationPadding,
           duration: 300,
         });
       }
@@ -238,9 +253,8 @@ export default function PreserveMap() {
     ready,
     bounds,
     originalSnapshot,
-    dockBottom,
     previewHeight,
-    insets.top,
+    locationPadding,
     location.fix,
     hidden,
     basemap,
@@ -310,7 +324,7 @@ export default function PreserveMap() {
           mapStyle={basemapLoad.style}
           attribution
           attributionPosition={{ bottom: dockBottom + previewHeight + 8, left: 12 }}
-          compassPosition={{ top: insets.top + 108, right: 24 }}
+          compassPosition={{ top: headerTop + headerHeight + 12, right: 24 }}
           onDidFinishRenderingMapFully={basemapLoad.rendered}
           onDidFailLoadingMap={basemapLoad.failed}
           onRegionWillChange={(event) => {
@@ -811,13 +825,29 @@ export default function PreserveMap() {
         pointerEvents="box-none"
         style={[
           styles.overlay,
-          { top: insets.top + 12, left: insets.left + 16, right: insets.right + 16 },
+          { top: headerTop, left: insets.left + 16, right: insets.right + 16 },
         ]}
       >
-        <View pointerEvents="box-none" style={styles.headerRow}>
+        <View
+          testID="map-header"
+          pointerEvents="box-none"
+          onLayout={({ nativeEvent: { layout } }) => setHeaderHeight(layout.height)}
+          style={styles.headerRow}
+        >
           <View style={styles.header}>
-            <Text style={styles.title}>Cascade Springs Preserve</Text>
-            <Text style={styles.subtitle}>
+            <Text
+              accessibilityRole="header"
+              allowFontScaling={useNativeHeaderScaling}
+              maxFontSizeMultiplier={MAX_HEADER_FONT_SCALE}
+              style={[styles.title, { fontSize: 18 * headerFontScale }]}
+            >
+              Cascade Springs Preserve
+            </Text>
+            <Text
+              allowFontScaling={useNativeHeaderScaling}
+              maxFontSizeMultiplier={MAX_HEADER_FONT_SCALE}
+              style={[styles.subtitle, { fontSize: 15 * headerFontScale }]}
+            >
               {is3d ? '3D terrain and trails · True scale' : 'Explore trails and boundaries'}
             </Text>
           </View>
@@ -1198,25 +1228,26 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#242424',
   },
-  overlay: { position: 'absolute', alignItems: 'flex-start', gap: 10 },
+  overlay: { position: 'absolute', alignItems: 'flex-start', gap: 12 },
   headerRow: {
     alignSelf: 'stretch',
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 8,
   },
   header: {
-    flexShrink: 1,
+    flex: 1,
+    maxWidth: 400,
     backgroundColor: '#fff',
     borderRadius: 12,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    gap: 4,
     boxShadow: '0px 2px 8px rgba(0,0,0,0.1)',
   },
-  title: { fontSize: 18, fontWeight: '700', color: '#000' },
-  subtitle: { fontSize: 16, color: '#3a3a3c', flexShrink: 1 },
+  title: { fontWeight: '700', color: '#000' },
+  subtitle: { color: '#3a3a3c' },
   controls: { position: 'absolute', right: 12, width: 60 },
   controlContent: { gap: 8, padding: 4 },
   button: {
