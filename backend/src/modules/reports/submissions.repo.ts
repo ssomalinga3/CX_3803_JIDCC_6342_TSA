@@ -58,7 +58,33 @@ async function accepted(db: Database, identity: SubmissionIdentity): Promise<Rec
   };
 }
 
-export function createSubmissionsRepository(connectionString: () => string, leaseMs: number) {
+/** Wait for a concurrent report commit before deciding whether this wakeup has work. */
+export function resolveQueuedObservation(connectionString: () => string, uploadAttemptId: string) {
+  return withDatabase(connectionString(), (db) =>
+    db.transaction(async (tx) => {
+      const [attempt] = await tx
+        .select({
+          clientSubmissionId: reportUploadAttempt.clientSubmissionId,
+          state: reportUploadAttempt.state,
+        })
+        .from(reportUploadAttempt)
+        .where(eq(reportUploadAttempt.attemptId, uploadAttemptId))
+        .for('update');
+      if (attempt?.state !== 'accepted') return undefined;
+      const [report] = await tx
+        .select({ id: observation.observationId })
+        .from(observation)
+        .where(eq(observation.clientSubmissionId, attempt.clientSubmissionId));
+      return report?.id;
+    }),
+  );
+}
+
+export function createSubmissionsRepository(
+  connectionString: () => string,
+  leaseMs: number,
+  enqueueEmail?: (uploadAttemptId: string) => Promise<void>,
+) {
   if (!Number.isInteger(leaseMs) || leaseMs < 1000 || leaseMs > 600_000)
     throw new Error('Invalid upload lease configuration');
   return {
@@ -202,6 +228,9 @@ export function createSubmissionsRepository(connectionString: () => string, leas
             .update(reportUploadAttempt)
             .set({ state: 'accepted' })
             .where(eq(reportUploadAttempt.attemptId, attemptId));
+          // Hold this row lock until commit. A queue consumer waits for the outcome,
+          // and rolling back after an ambiguous publish makes the message a no-op.
+          await enqueueEmail?.(attemptId);
           return result.receipt;
         }),
       );

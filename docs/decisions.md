@@ -1,5 +1,12 @@
 # Open decisions and source reconciliation
 
+## December 5, 2026 — report email without idle polling
+
+The owner requested that the backend be able to scale to zero. A push-based
+Cloudflare Queue replaces the one-minute email sweep. The existing Worker
+handles HTTP and queue deliveries, and PostgreSQL keeps the authoritative
+per-recipient delivery state. See [report delivery](development/report-notifications.md).
+
 ## December 4, 2026 — prompt email with full report content
 
 The project owner requested a send attempt on report acceptance and selected

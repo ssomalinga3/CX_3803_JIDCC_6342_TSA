@@ -28,13 +28,54 @@ Verified: hosted acceptance/replay/privacy and unchanged GIS (10 layers, 808 fea
 Local tests: 243 mobile passed; 244/245 backend passed (GIS import-lock timeout).
 Main CI passed. Native/device checks were not rerun.
 
-## Hosted email delivery (November 30, 2026)
+## Report email queue rollout
 
-The Worker starts a background dispatch for each accepted custom report. The
-production cron trigger (`* * * * *` in `wrangler.jsonc`) sweeps pending work every
-minute. Both paths send up to ten notifications per run through SES API v2 and
-share the same claim, lease and outcome rules as `reports:deliver --send`. Email
-uses the existing private `S3_BUCKET` and AWS credentials. The IAM user needs SES
+1. Create `cascade-report-email` and `cascade-report-email-dlq` in the production
+   Cloudflare account with `pnpm --dir backend exec wrangler queues create <name> --env production`.
+   The deployment credential must be able to configure the queue consumer.
+   The Worker uses the existing SES, S3 and database permissions.
+2. Deploy with `pnpm backend:deploy`, then confirm Cloudflare lists the producer
+   and consumer on the same Worker and the live cron list is empty.
+3. Once old Worker requests have drained, check for reports accepted before the
+   cutover that still have pending or sending rows. This read-only query returns
+   the accepted attempt IDs to publish to the new queue. Including a report
+   already queued by the new Worker is safe because outbox claims are idempotent.
+
+   ```sql
+   SELECT DISTINCT a.attempt_id
+   FROM report_notification n
+   JOIN observation o ON o.observation_id = n.observation_id
+   JOIN report_upload_attempt a
+     ON a.client_submission_id = o.client_submission_id AND a.state = 'accepted'
+   WHERE n.state IN ('pending', 'sending')
+     AND o.delivery_mode = 'custom'
+     AND n.recipient = ANY(o.recipients);
+   ```
+
+   Publish each outstanding ID once with the authenticated
+   [Cloudflare queue push API](https://developers.cloudflare.com/api/resources/queues/subresources/messages/methods/push/)
+   using JSON body `{"body":{"uploadAttemptId":"<attempt_id>"},"content_type":"json"}`.
+   Use the same recovery path for dead-lettered jobs after resolving the cause.
+   If an older row has no upload journal, use the operator's manual
+   `reports:deliver --send` command for due work. Investigate `uncertain` rows
+   against SES before any manual resend.
+
+4. Use an owner-approved synthetic report to verify its receipt, SES acceptance,
+   and that replay sends no second email. After queues drain, leave the API idle
+   past Neon's suspend timeout and check the compute state with
+   `neon postgres computes list` for the production branch. The management query
+   does not wake the database. Use `/health` for uptime checks because `/ready`
+   queries Postgres. After confirming the idle state, call `/ready` to verify
+   the first request can wake the database.
+
+If rollback is needed, restore the prior Worker and its cron configuration
+together. Keep queued jobs and outbox rows for recovery.
+
+## Hosted email delivery (November 30, 2026, historical)
+
+The previous Worker implementation used a cron trigger to sweep pending work.
+The dispatcher and `reports:deliver --send` shared the same claim, lease and
+outcome rules. Email used the existing private `S3_BUCKET` and AWS credentials. The IAM user needs SES
 send and `s3:GetObject` on `report-photos/`. The runtime role uses its existing
 `SELECT` grant on `observation_image` to find the report's photos.
 

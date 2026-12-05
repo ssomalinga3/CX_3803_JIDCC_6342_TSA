@@ -1,8 +1,10 @@
 // Dedicated local test entry point. Never registered in the application Worker.
 import { randomUUID, randomBytes } from 'node:crypto';
-import { createServer } from 'node:http';
-import { httpServerHandler } from 'cloudflare:node';
-import { waitUntil } from 'cloudflare:workers';
+import {
+  consumeReportEmail,
+  enqueueReportEmail,
+  type ReportEmailJob,
+} from '../../src/modules/reports/report-email-queue.js';
 import { createPhotoService, type StoredPhoto } from '../../src/modules/reports/photo-storage.js';
 import { PhotoError, PHOTO_LIMITS } from '../../src/modules/reports/photo-errors.js';
 import {
@@ -75,6 +77,7 @@ const emailConfig = {
   sender: 'reports@example.test',
 };
 let emailResult = 'pending';
+let emailInvocations = 0;
 
 async function sendMaximumSizeEmail() {
   const client = createSesEmailClient(emailConfig);
@@ -111,7 +114,7 @@ async function sendMaximumSizeEmail() {
     AbortSignal.timeout(20_000),
     client,
   );
-  emailResult = await adapter.send({
+  return adapter.send({
     notificationId: randomUUID(),
     observationId: randomUUID(),
     attemptId: randomUUID(),
@@ -126,17 +129,22 @@ async function sendMaximumSizeEmail() {
   });
 }
 
-createServer((_request, response) => {
-  response.end('accepted');
-  waitUntil(sendMaximumSizeEmail());
-}).listen(3000);
-const http = httpServerHandler({ port: 3000 });
-
 export default {
-  async fetch(request, env, ctx): Promise<Response> {
+  async queue(batch) {
+    await consumeReportEmail(batch.messages, async () => {
+      emailInvocations++;
+      if (emailInvocations === 1) return { log: 'Synthetic retry.', retryAfterSeconds: 1 };
+      emailResult = await sendMaximumSizeEmail();
+      return { log: 'Synthetic report email processed.' };
+    });
+  },
+  async fetch(request, env): Promise<Response> {
     const path = new URL(request.url).pathname;
-    if (path === '/email') return http.fetch!(request, env, ctx);
-    if (path === '/email-result') return new Response(emailResult);
+    if (path === '/email') {
+      await enqueueReportEmail(env.REPORT_EMAIL_QUEUE, randomUUID());
+      return new Response('accepted');
+    }
+    if (path === '/email-result') return Response.json({ emailResult, emailInvocations });
     if (request.method === 'GET') return new Response('photo-test');
     const objects = new Map<string, StoredPhoto>();
     const sdk = request.headers.get('x-photo-store') === 's3' ? sdkStore() : undefined;
@@ -193,4 +201,4 @@ export default {
       );
     }
   },
-} satisfies ExportedHandler;
+} satisfies ExportedHandler<{ REPORT_EMAIL_QUEUE: Queue<ReportEmailJob> }>;

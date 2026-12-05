@@ -11,6 +11,19 @@
       "id": "00000000000000000000000000000000",
     },
   ],
+  "queues": {
+    "producers": [{ "queue": "cascade-report-email-local", "binding": "REPORT_EMAIL_QUEUE" }],
+    "consumers": [
+      {
+        "queue": "cascade-report-email-local",
+        "max_batch_size": 1,
+        "max_batch_timeout": 0,
+        "max_concurrency": 1,
+        "max_retries": 20,
+        "dead_letter_queue": "cascade-report-email-local-dlq",
+      },
+    ],
+  },
   "env": {
     "production": {
       "name": "cascade-springs-api",
@@ -20,9 +33,20 @@
       "observability": {
         "enabled": false,
       },
-      // Recovers due report notifications left by immediate delivery.
-      "triggers": {
-        "crons": ["* * * * *"],
+      // Explicitly remove the previous trigger on deploy.
+      "triggers": { "crons": [] },
+      "queues": {
+        "producers": [{ "queue": "cascade-report-email", "binding": "REPORT_EMAIL_QUEUE" }],
+        "consumers": [
+          {
+            "queue": "cascade-report-email",
+            "max_batch_size": 1,
+            "max_batch_timeout": 0,
+            "max_concurrency": 1,
+            "max_retries": 20,
+            "dead_letter_queue": "cascade-report-email-dlq",
+          },
+        ],
       },
       "hyperdrive": [
         {

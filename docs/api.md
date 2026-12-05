@@ -85,9 +85,11 @@ Use a JSON `metadata` multipart field containing `client_submission_id`, `catego
 4. Return the accepted report identity and status. Trigger a notification for the selected recipient. A stored report and a delivered email are different outcomes; email delivery failure must not silently lose the report.
 5. Reconcile retried offline submissions without duplicate observations. Proposed implementation: scope a stable client submission ID to a verified account or guest submission context, enforce uniqueness, return the original result only to that context for identical retries, and reject conflicting reuse. Do not group all unauthenticated reporters into one owner or use an idempotency key alone to authorize report reads. Preserve custom mode/recipients across retries. D-07 must also define notification retries so report retries do not multiply emails.
 
-The implemented custom-only Worker starts sending queued email in the background
-after a successful receipt. An authorized identical replay can wake the original
-notification rows. Each message carries the accepted report's category, capture
+The custom-only Worker queues an email job before committing a new report. If
+the queue publish fails, the submission returns a retryable `503`; the mobile
+client can retry with the same submission ID. The consumer sends only after
+commit. Identical replays return the original receipt without publishing another
+job. Each message carries the accepted report's category, capture
 and acceptance times, shared coordinates or location-unavailable reason, note,
 reference, and sanitized photos as inline attachments. The receipt confirms
 durable report acceptance. Email delivery has its own
