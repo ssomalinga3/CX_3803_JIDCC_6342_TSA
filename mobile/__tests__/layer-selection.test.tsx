@@ -186,9 +186,11 @@ test('prioritizes common layers and preserves optional layer metadata and contro
   const view = await render(tree());
   const more = () => screen.getByRole('button', { name: 'More layers' });
 
+  const mapHeading = screen.getByRole('header', { name: 'Cascade Springs Preserve' });
   expect(
     screen
       .getAllByRole('header')
+      .filter((heading) => heading !== mapHeading)
       .slice(0, 5)
       .map((item) => item.props.children),
   ).toEqual(['Choose GIS Layers', 'Map appearance', 'Map view', 'Presets', 'Layers']);
