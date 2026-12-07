@@ -13,6 +13,7 @@ import {
 } from '@/data/report-device';
 import { loadReportOptions, ReportFailure, submitReport } from '@/data/reporting';
 import { saveReportDraft } from '@/data/report-draft-storage';
+import { REPORT_RECIPIENTS } from '@/data/report-recipients';
 
 jest.mock('@/data/report-device', () => ({
   captureReportLocation: jest.fn(),
@@ -119,6 +120,64 @@ async function toReview(doubleTap = false) {
   await press('Review report');
   expect(await screen.findByRole('button', { name: 'Submit report' })).toBeOnTheScreen();
 }
+
+test.each(REPORT_RECIPIENTS)(
+  'sends only the selected $id address and keeps it on retry',
+  async (destination) => {
+    jest.mocked(submitReport).mockRejectedValueOnce(new ReportFailure('CONNECTION', 'Retry', true));
+    await start();
+    await addPhoto();
+    await press('Choose recipients');
+    await press('Report destination');
+    await fireEvent.press(screen.getByRole('radio', { name: destination.name }));
+    expect(screen.getByRole('button', { name: 'Report destination' })).toBeCollapsed();
+    expect(screen.queryByLabelText('Recipient email')).not.toBeOnTheScreen();
+    expect(screen.getByText(destination.email)).toBeOnTheScreen();
+    await press('Review report');
+    await screen.findByRole('button', { name: 'Submit report' });
+    expect(screen.getByText(destination.email)).toBeOnTheScreen();
+    await press('Submit report');
+    await screen.findByRole('button', { name: 'Retry same report' });
+    await press('Retry same report');
+    await screen.findByText('Your report was accepted');
+    expect(submitReport).toHaveBeenCalledTimes(2);
+    const first = jest.mocked(submitReport).mock.calls[0][1];
+    expect(first.metadata.custom_recipients).toEqual([destination.email]);
+    expect(jest.mocked(submitReport).mock.calls[1][1]).toBe(first);
+  },
+);
+
+test('replaces prior recipients and unadded text when switching destination, and requires an Other address', async () => {
+  await start();
+  await addPhoto();
+  await press('Choose recipients');
+  await recipient('previous@example.test');
+  await fireEvent.changeText(screen.getByLabelText('Recipient email'), 'unadded@example.test');
+  await press('Report destination');
+  await fireEvent.press(screen.getByRole('radio', { name: REPORT_RECIPIENTS[0].name }));
+  await press('Report destination');
+  await fireEvent.press(screen.getByRole('radio', { name: REPORT_RECIPIENTS[1].name }));
+  await press('Report destination');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Other' }));
+  expect(screen.getByLabelText('Recipient email')).toHaveDisplayValue('');
+  expect(screen.queryByText(REPORT_RECIPIENTS[0].email)).not.toBeOnTheScreen();
+  expect(screen.queryByText(REPORT_RECIPIENTS[1].email)).not.toBeOnTheScreen();
+  await press('Review report');
+  expect(screen.getByText('Add at least one recipient.')).toBeOnTheScreen();
+  expect(createGuestReportIdentity).not.toHaveBeenCalled();
+  await recipient('chosen@example.test');
+  await press('Review report');
+  await screen.findByRole('button', { name: 'Submit report' });
+  await press('Back to Recipients');
+  expect(screen.getByText('chosen@example.test')).toBeOnTheScreen();
+  await press('Review report');
+  await screen.findByRole('button', { name: 'Submit report' });
+  await press('Submit report');
+  await screen.findByText('Your report was accepted');
+  expect(jest.mocked(submitReport).mock.calls[0][1].metadata.custom_recipients).toEqual([
+    'chosen@example.test',
+  ]);
+});
 test('retains the draft when the report tab leaves and reopens without requesting device permissions', async () => {
   function TabsProbe() {
     const [visible, setVisible] = useState(true);

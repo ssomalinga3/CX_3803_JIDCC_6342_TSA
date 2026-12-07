@@ -8,6 +8,7 @@ import {
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { ReportDraftProvider, useReportDraft } from '@/hooks/report-draft-context';
 import { loadReportOptions, prepareReport, submitReport } from '@/data/reporting';
+import { REPORT_RECIPIENTS, selectedReportRecipient } from '@/data/report-recipients';
 const { Buffer } = jest.requireActual('node:buffer');
 
 jest.mock('@/data/report-device', () => ({
@@ -200,6 +201,18 @@ test('submits the original encrypted photo when the OS evicts its temporary file
   expect(files.get(submitted.photos[0].uri).toString()).toBe('image bytes');
   expect(result.current.step).toBe('accepted');
 });
+
+test.each(REPORT_RECIPIENTS)(
+  'restores the $id dropdown selection from encrypted recipients',
+  async (recipient) => {
+    const input = draft();
+    input.fields.recipients = [recipient.email];
+    await saveReportDraft(input);
+    const restored = await restoreReportDraft(input.apiUrl);
+    expect(restored?.fields.recipients).toEqual([recipient.email]);
+    expect(selectedReportRecipient(restored!.fields.recipients)).toEqual(recipient);
+  },
+);
 
 test('recovers encrypted metadata and photos after temporary cache files are lost', async () => {
   files.set('file:///cache/report-original.jpg', Buffer.from('image bytes'));

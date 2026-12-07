@@ -4,6 +4,16 @@ UI baseline: the existing Figma prototype (S6), supported by S1–S4 and the Jir
 
 ## Design direction and references
 
+On December 7, 2026, the owner approved a dropdown on the Recipients step with
+**DPR — Department of Parks and Recreation**, **CSNC — Cascade Springs Nature
+Conservancy**, and **Other**. Each organization selects only its client-provided
+email; Other shows the existing removable custom email entries. The form starts
+with Other and no recipients. Changing organizations replaces the prior list;
+switching to Other clears the organization address. Show the exact effective
+email addresses before submission. Restoring a saved draft derives the dropdown
+selection from its saved recipients rather than assigning a new default.
+See [confirmed destinations and privacy](../decisions.md#december-7-2026--client-provided-park-report-destinations).
+
 Prioritize a smooth iOS experience using React Native/Expo and familiar native components; Android is secondary. The shared interactive map is the main screen. Keep visitor reporting brief and automatic metadata capture in the background after permission is granted.
 
 S8 confirms guest reporting: capture, submission, and offline sync must work without registration or sign-in, including self/organization recording. In custom-recipient review, clearly state that the report goes only to the listed recipients and is not visible to park administrators. Keep this mode private if delivery fails; offer correction/retry without switching to park routing. The My Reports ownership/recovery mechanism for guests remains an implementation detail, not a reason to require an account for reporting.

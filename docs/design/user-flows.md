@@ -18,6 +18,13 @@ These flows follow the [existing Figma prototype](https://www.figma.com/design/z
 
 S8 confirms that all capture/submission flows below support guests without account creation or sign-in. Custom-recipient reports are private from park administrators, including their photos, metadata, and recipient lists.
 
+The December 7 recipient dropdown lets the reporter choose **DPR**, **CSNC**, or
+**Other** before review. Each organization sends only to its listed address;
+Other requires an explicitly entered email. Changing the selection must remove
+the previous organization's address. Verify both presets, switching to Other,
+invalid/empty custom email feedback, exact recipient review, and restoration/
+retry without adding the unselected organization or a fallback recipient.
+
 The [November 18 backend slice](../development/custom-reports.md) verifies custom
 submission, explicit missing-GPS reasons, accepted replay, owner conflicts and
 upload/outbox failures. The [mobile form](../development/mobile-reporting.md) now
