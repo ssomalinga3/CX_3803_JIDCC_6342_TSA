@@ -43,3 +43,11 @@ recipients, note and reviewed location. Test storage failure and interruption,
 then repeat an attempted report with a lost response and confirm one server
 observation and one notification per recipient. Record screenshots using test
 content. Loss of the installation/secure key has no recovery path in this release.
+
+The [December 7 iOS 26.3 acceptance run](report-reconnect.md#ios-api-outage-restart-acceptance-december-7-2026)
+verified a saved pending report across a real app-process restart while the API
+was stopped, photo recovery from encrypted storage, and automatic upload after
+API restoration. The recipient, category, capture time and missing-location state
+were preserved; the recovered photo matched the accepted upload. This narrows
+the outstanding native work above but does not establish a fully disconnected
+cold launch, Android behavior or storage-failure handling.

@@ -33,6 +33,17 @@ try {
       compatibility_date: '2026-10-23',
       compatibility_flags: ['nodejs_compat'],
       hyperdrive: [{ binding: 'HYPERDRIVE', id: '00000000000000000000000000000000' }],
+      queues: {
+        producers: [{ queue: 'cascade-report-development-email', binding: 'REPORT_EMAIL_QUEUE' }],
+        consumers: [
+          {
+            queue: 'cascade-report-development-email',
+            max_batch_size: 1,
+            max_batch_timeout: 0,
+            max_concurrency: 1,
+          },
+        ],
+      },
     }),
     { mode: 0o600 },
   );
@@ -113,7 +124,7 @@ try {
   if (!databaseReady.ok) throw new Error('LOCAL_REPORT_DATABASE_NOT_READY');
   console.log(`Custom-recipient development Worker ready: http://127.0.0.1:${port}`);
   console.log(
-    'Development categories; photos use private S3; notifications remain queued. No SMTP sender is running.',
+    'Development categories; photos use private S3; email jobs use a local queue. No email sender is configured.',
   );
   await once(child, 'exit');
   if (!stopping && child.exitCode !== 0) process.exitCode = 1;
