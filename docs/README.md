@@ -16,6 +16,8 @@ Cascade Springs Nature Conservancy Smart GIS: Mapping Atlanta's Ecological Core.
 | [User flows](design/user-flows.md) | Main tasks, failure states, and observable acceptance conditions |
 | [Open decisions](decisions.md) | Unresolved product and engineering choices that must not be silently assumed |
 | [Architecture diagram source](diagrams/architecture.puml) | Editable PlantUML supplied with the assignment request |
+| [Installation guide](../INSTALL.md) | Release 1.0 prerequisites, build, install, run and troubleshooting for customers and maintainers |
+| [Detailed Design Document V2 (PDF)](Detailed_Design_Document_V2.pdf) | Final architecture, data design, dynamic behavior, UI heuristics and API appendix |
 | [Backend package](../backend/README.md) | How to run, build, test, and verify the Node/TypeScript server |
 | [Local startup commands](development/local-startup.md) | Complete PostGIS, Worker API, Metro, and iOS Simulator startup and verification |
 | [Reporting foundation review](development/reporting-foundation.md) | J6-27 decision review, J6-28 persistence evidence and reproducible PostGIS checks |
