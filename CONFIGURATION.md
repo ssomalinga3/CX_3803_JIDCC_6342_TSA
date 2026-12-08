@@ -70,7 +70,7 @@ contain a secret.
 
 | Value                                            | Created in | Secret? | Used by                                                     |
 | ------------------------------------------------ | ---------- | ------- | ----------------------------------------------------------- |
-| AWS region (for example `us-east-1`)             | 3.1        | No      | Worker secret `AWS_REGION`                                  |
+| AWS region (for example `us-east-2`)             | 3.1        | No      | Worker secret `AWS_REGION`                                  |
 | S3 bucket name                                   | 3.2        | No      | Worker secret `S3_BUCKET`                                   |
 | Sender email address                             | 3.3        | No      | Worker secret `REPORT_EMAIL_FROM`                           |
 | AWS access key ID and secret access key          | 3.4        | **Yes** | Worker secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` |
@@ -96,8 +96,9 @@ cp .env.example .env.local && chmod 600 .env.local
    email address and enable MFA on the root user
    ([guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-mfa-for-root.html)).
    Use the root user only for account setup and billing.
-2. Choose **one region** for both S3 and SES, for example **US East (N. Virginia),
-   `us-east-1`**. Select it in the console's region menu before each step below.
+2. Choose **one region** for both S3 and SES, for example **US East (Ohio),
+   `us-east-2`**, the same region as the Neon database in section 4. Select it
+   in the console's region menu before each step below.
 3. Optional but recommended: create a
    [budget alert](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html)
    of a few dollars per month.
@@ -188,7 +189,7 @@ The API uses one IAM user with only the permissions it needs.
 Put the AWS values in the git-ignored `backend/.env` file:
 
 ```dotenv
-AWS_REGION=us-east-1
+AWS_REGION=us-east-2
 S3_BUCKET=cascade-springs-report-photos
 AWS_ACCESS_KEY_ID=…
 AWS_SECRET_ACCESS_KEY=…
