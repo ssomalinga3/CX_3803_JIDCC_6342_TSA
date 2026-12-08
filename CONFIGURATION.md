@@ -525,6 +525,8 @@ Never add passwords, keys, tokens or connection strings to these files.
       boundary, trails, landmarks and field-GIS layers.
 - [ ] A test report sent to a staff address arrives by email with its photos,
       and the photo object exists in the S3 bucket under `report-photos/`.
+- [ ] The test report appears in the app's **Submitted reports** tab, and its
+      details and photo open.
 - [ ] Re-submitting the same report (for example by retrying after airplane
       mode) does not send a second email.
 - [ ] The S3 bucket shows **Block all public access: On**.
