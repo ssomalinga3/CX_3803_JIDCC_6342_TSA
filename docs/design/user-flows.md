@@ -48,21 +48,35 @@ For release verification, exercise the normal and exception paths on iOS, then t
 ### Collapsible map panel acceptance (J6-73)
 
 1. Open Map with location off or denied. Drag the panel header down to reveal
-   more map, then up through details and full content. Also use the explicit
-   Expand/More, Show less and Collapse buttons. No search input is added.
+   more map, then up to its original opening height. Confirm a further upward
+   drag or fling stays at that height. Use the Expand and Collapse buttons and
+   accessibility actions to reach the same two positions.
 2. Pan/zoom the map, choose layers/basemap and repeat the panel gestures. Camera,
    mounted renderer, selections and GIS requests must remain unchanged by the
    panel. Repeat while following fresh GPS; no new permission/watch or camera
    command should be caused by the panel itself.
-3. Scroll expanded content and the horizontal trail legend. Neither gesture
-   should drag the panel or pan the map. Access retry, settings and layer actions
+3. Scroll the Map details content and the horizontal trail legend. Neither gesture
+   should move the panel or pan the map. Access retry, settings and layer actions
    after expanding. Open reporting from the Report tab. Hidden collapsed controls
    must not receive touches or screen-reader focus. Map controls/attribution remain usable.
 4. Interrupt a drag, background/resume, revisit Map, change text size and enable
    Reduce Motion. Check predictable settling, retained session state, scrollable
    content and non-gesture accessibility actions. Repeat in 3D without restarting
-   its WebView because of panel movement. iOS 26 is the primary native target;
-   Android native acceptance is deferred under the current owner direction.
+   its WebView because of panel movement. Check iOS 26 and Android.
+
+### Field overlay key acceptance
+
+1. In Choose GIS Layers → More layers, enable canopy change, Atlanta streams,
+   and Utoy Creek water-quality stations. Find each key by its layer heading
+   in Map details. Use the key to identify a polygon, line, and marker, then
+   tap each feature to read its source record.
+2. Enable the flood, wetland, and soil layers. Check distinct flood and stream
+   styles and verify that shared wetland symbols and the soil palette point to
+   feature details. Increase system text size and scroll to the last key.
+3. Turn off layers and confirm their geometry and keys disappear together.
+   Switch to 3D to see the terrain and trail key, then return to 2D to restore
+   the enabled overlays and their keys. Repeat with saved GIS after an API
+   outage and use Retry layers when the API is available.
 
 ### Public feature detail acceptance (J6-20)
 
@@ -282,9 +296,13 @@ and unverified paths separately in the [ordering record](../development/map-laye
 ## Layer preset acceptance
 
 Use the iOS 26 [preset acceptance checklist](../development/layer-presets.md).
-Verify a fresh Visitor view (3 / 59), Staff (8 / 102) and Researcher (9 / 779);
-immediate updates, Done/gesture exit and customization/all-hidden; stable camera, no location/refetch on
-preset changes; API failure/retry, catalog replacement and fresh-session reset.
+Verify a fresh Visitor view and switch to Staff and Researcher. With the
+soil layer in the catalog, check that Researcher enables its geometry and
+key, and that Visitor and Staff leave it off by default. Turn the soil
+layer off in Researcher and reselect the preset to restore it.
+Check immediate updates, Done and gesture exit, customization, stable
+camera, unchanged location and GIS requests, API retry, catalog replacement,
+and fresh-session reset.
 Unknown content remains manually selectable but starts hidden. One terrain source
 is selected by advanced presets, with a supplied fallback if USGS is unavailable.
 Data access and private-report exclusions remain server-enforced in every preset.

@@ -8,14 +8,8 @@ import type { SharedValue } from 'react-native-reanimated';
 import { MapPanel } from '@/components/map-panel';
 
 let height: SharedValue<number>;
-const tree = (maxHeight = 500) => (
-  <MapPanel
-    height={height}
-    bottom={34}
-    maxHeight={maxHeight}
-    previewHeight={300}
-    summary="Location off"
-  >
+const tree = (previewHeight = 300) => (
+  <MapPanel height={height} bottom={34} previewHeight={previewHeight} summary="Location off">
     <Text>Retained map information</Text>
   </MapPanel>
 );
@@ -65,18 +59,13 @@ test('buttons and accessibility actions collapse/expand without removing content
       nativeEvent: { actionName: 'expand' },
     },
   );
-  expect(height.value).toBe(500);
-  expect(screen.getByText('Retained map information')).toBe(content);
-  await userEvent.setup().press(screen.getByRole('button', { name: 'Show less map information' }));
   expect(height.value).toBe(300);
-  await fireEvent(
-    screen.getByRole('button', { name: 'Expand map details' }),
-    'accessibilityEscape',
-  );
+  expect(screen.getByText('Retained map information')).toBe(content);
+  await fireEvent(screen.getByRole('button', { name: 'Map details' }), 'accessibilityEscape');
   expect(height.value).toBe(80);
 });
 
-test('vertical swipes move through stops, long drags clamp and interruptions return to the committed stop', async () => {
+test('upward drags and flings stop at the opening height and cancelled drags restore the stop', async () => {
   await render(tree());
   await measured();
   await drag(60);
@@ -85,8 +74,10 @@ test('vertical swipes move through stops, long drags clamp and interruptions ret
   expect(height.value).toBe(80);
   await drag(-160);
   expect(height.value).toBe(300);
-  await drag(-160);
-  expect(height.value).toBe(500);
+  const tracked = jest.spyOn(height, 'set');
+  await drag(-1000);
+  expect(tracked.mock.calls.every(([next]) => typeof next === 'number' && next <= 300)).toBe(true);
+  expect(height.value).toBe(300);
   await drag(1000);
   expect(height.value).toBe(80);
   await drag(-100, 0, true);
@@ -94,7 +85,7 @@ test('vertical swipes move through stops, long drags clamp and interruptions ret
   await drag(-10, -900);
   expect(height.value).toBe(300);
   await drag(-10, -900);
-  expect(height.value).toBe(500);
+  expect(height.value).toBe(300);
 });
 
 test('header owns the drag; scrolling information does not change the stop', async () => {
@@ -117,7 +108,6 @@ test('header owns the drag; scrolling information does not change the stop', asy
 test('resizing and larger header text keep the logical stop and clamp to available content', async () => {
   const view = await render(tree());
   await measured();
-  await userEvent.setup().press(screen.getByRole('button', { name: 'Expand map details' }));
   await view.rerender(tree(400));
   expect(height.value).toBe(400);
   await userEvent.setup().press(screen.getByRole('button', { name: 'Collapse map details' }));
@@ -131,7 +121,7 @@ test('resizing and larger header text keep the logical stop and clamp to availab
     390,
     100,
   );
-  await userEvent.setup().press(screen.getByRole('button', { name: 'Show all map information' }));
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Show map details' }));
   expect(height.value).toBe(250);
 });
 
@@ -147,10 +137,10 @@ test('Reduce Motion skips springs and live preference changes cancel an in-progr
   await userEvent.setup().press(screen.getByRole('button', { name: 'Collapse map details' }));
   expect(spring).not.toHaveBeenCalled();
   await act(() => preference(false));
-  await userEvent.setup().press(screen.getByRole('button', { name: 'Show all map information' }));
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Show map details' }));
   expect(spring).toHaveBeenCalled();
   await act(() => preference(true));
-  expect(height.value).toBe(500);
+  expect(height.value).toBe(300);
   await view.unmount();
   expect(remove).toHaveBeenCalled();
 });

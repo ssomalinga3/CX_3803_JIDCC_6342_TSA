@@ -5,21 +5,21 @@ Branch `gis/07-layer-presets` is stacked on
 The owner requested three starting sets in Choose GIS Layers: Visitor, Staff and
 Researcher. All existing individual switches remain available.
 
-## Defaults for the current public catalog
+## Default visibility
 
-| Layer                        | Visitor    | Staff       | Researcher  |
-| ---------------------------- | ---------- | ----------- | ----------- |
-| Supplied trails              | On         | On          | On          |
-| Preserve boundary            | On         | On          | On          |
-| Landmarks/source annotations | On         | On          | On          |
-| Water                        | Off        | On          | On          |
-| Roads                        | Off        | On          | On          |
-| Buildings                    | Off        | On          | On          |
-| Natural areas                | Off        | On          | On          |
-| USGS elevation               | Off        | On          | On          |
-| Supplied elevation           | Off        | Off         | Off         |
-| Cell-signal observations     | Off        | Off         | On          |
-| **Visible layers/features**  | **3 / 59** | **8 / 102** | **9 / 779** |
+| Layer                        | Visitor | Staff | Researcher |
+| ---------------------------- | ------- | ----- | ---------- |
+| Supplied trails              | On      | On    | On         |
+| Preserve boundary            | On      | On    | On         |
+| Landmarks/source annotations | On      | On    | On         |
+| Water                        | Off     | On    | On         |
+| Roads                        | Off     | On    | On         |
+| Buildings                    | Off     | On    | On         |
+| Natural areas                | Off     | On    | On         |
+| USGS elevation               | Off     | On    | On         |
+| Supplied elevation           | Off     | Off   | Off        |
+| Cell-signal observations     | Off     | Off   | On         |
+| Soil survey map units        | Off     | Off   | On         |
 
 Staff and Researcher use USGS elevation when available, falling back to supplied
 elevation if USGS is absent. Presets do not superimpose both alternatives by
@@ -66,12 +66,13 @@ falls back to Map for a direct link without stack history. See the
 
 ## Acceptance and verification
 
-On iOS 26, launch a fresh session and confirm Visitor (3 layers / 59 features).
-Open the chooser and select Researcher, then leave without Done: reopen and confirm
-Researcher is retained. Switch to
-Staff and confirm USGS relief plus context (8 / 102), then apply Researcher and
-confirm the signal samples/key appear (9 / 779). Return to Visitor: both terrain
-and the signal key disappear. Keep a zoomed camera through all changes.
+On iOS 26, launch a fresh session and confirm Visitor. Select Researcher, leave
+without Done and reopen the chooser to confirm Researcher is retained. Switch to
+Staff and confirm USGS relief and park context. Apply Researcher and confirm the
+cell-signal and soil geometry and keys appear when those layers are in the
+catalog. Turn the soil switch off and reselect Researcher to restore its default.
+Return to Visitor and verify the signal, soil and elevation are hidden.
+Keep a zoomed camera through all changes.
 
 Manually enable a nondefault layer, verify the Customized label, apply and reopen.
 Hide all layers, confirm basemap/location controls remain usable, then reset a
