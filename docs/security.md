@@ -26,6 +26,11 @@ Custom-recipient mode is an access boundary, not just an email override. Exclude
 
 Persist the custom delivery mode and recipients with the report and its offline draft. Category defaults must not add staff recipients. Invalid/empty recipient lists or failed delivery retain private custom mode and require correction/retry; they must never trigger fallback delivery to the park.
 
+The owner-approved DPR/CSNC dropdown presets are explicit email selections under
+this same private delivery mode. Only the selected address receives a message;
+selecting an organization does not grant staff API access. Other never appends
+either organization automatically. The recipient can retain the email copy.
+
 Report email sends a separate message to each explicitly listed address. The
 backend includes coordinates only when the submitted report has a shared
 location, and gives the recorded reason when location is absent. It attaches the

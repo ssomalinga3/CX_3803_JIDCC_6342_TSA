@@ -19,6 +19,7 @@ import { BottomTabInset } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useReportDraft } from '@/hooks/report-draft-context';
 import { normalizeReportRecipient, ReportFailure } from '@/data/reporting';
+import { REPORT_RECIPIENTS, selectedReportRecipient } from '@/data/report-recipients';
 
 const blue = '#007aff';
 function map() {
@@ -32,6 +33,7 @@ export function ReportScreen() {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [destinationsOpen, setDestinationsOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const { reloadOptions, stopLocation } = draft;
   useEffect(() => {
@@ -55,7 +57,17 @@ export function ReportScreen() {
   }[step];
   const category = options?.categories.find((c) => c.category_id === fields.categoryId);
   const canEdit = !locked && !busy && !locating;
+  const destination = selectedReportRecipient(fields.recipients);
+  function chooseDestination(item?: (typeof REPORT_RECIPIENTS)[number]) {
+    if (!canEdit) return;
+    // Replace the previous destination; never carry a preset into Other.
+    draft.update({ recipients: item ? [item.email] : destination ? [] : fields.recipients });
+    setEmail('');
+    setEmailError('');
+    setDestinationsOpen(false);
+  }
   function back() {
+    setDestinationsOpen(false);
     setEmailError('');
     if (step === 'accepted') {
       draft.finish();
@@ -110,7 +122,8 @@ export function ReportScreen() {
   );
   const privacy = (
     <Text style={secondary}>
-      Only the addresses you list will receive this report. Park administrators cannot view it.
+      Only the recipients shown will receive this report. Other park staff cannot access it through
+      the app.
     </Text>
   );
   const locationText = fields.location
@@ -138,6 +151,7 @@ export function ReportScreen() {
     }
   }
   function review() {
+    setDestinationsOpen(false);
     if (email.trim()) {
       if (addEmail()) setEmailError('Address added. Review the list, then continue.');
       return;
@@ -161,9 +175,9 @@ export function ReportScreen() {
       <>
         <Text style={secondary}>Choose a category for your observation.</Text>
         <View style={card}>
-          {heading('Custom recipients')}
+          {heading('Choose who receives your report')}
           {privacy}
-          <Text style={styles.warning}>Development release · custom destinations only</Text>
+          <Text style={secondary}>Choose DPR, CSNC or Other on the recipients step.</Text>
         </View>
         {draft.loading && (
           <ActivityIndicator accessibilityLabel="Loading reporting options" color={blue} />
@@ -183,7 +197,7 @@ export function ReportScreen() {
               <Text style={[text, styles.flex]}>{item.name}</Text>
               <Text style={secondary}>›</Text>
             </View>
-            <Text style={secondary}>{item.pillar} · Send only to email addresses you list</Text>
+            <Text style={secondary}>{item.pillar} · Send only to recipients you choose</Text>
           </Pressable>
         ))}
         {!options &&
@@ -194,7 +208,7 @@ export function ReportScreen() {
   else if (step === 'details')
     content = (
       <>
-        <Text style={secondary}>{category?.name} · Custom recipients</Text>
+        <Text style={secondary}>{category?.name}</Text>
         {heading('Photos')}
         <Text style={secondary}>Add 1–3 photos, up to 5 MiB each.</Text>
         <ScrollView
@@ -299,45 +313,92 @@ export function ReportScreen() {
     content = (
       <>
         <Text style={secondary}>
-          Add one or more email addresses. The report is sent only to the addresses listed below.
+          Choose an organization, or select Other to enter email addresses. The report is sent only
+          to the recipients shown below.
         </Text>
-        <TextInput
-          accessibilityLabel="Recipient email"
-          value={email}
-          onChangeText={(value) => {
-            setEmail(value);
-            setEmailError('');
-          }}
-          editable={canEdit}
-          placeholder="name@example.org"
-          placeholderTextColor={theme.textSecondary}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
-          returnKeyType="done"
-          onSubmitEditing={addEmail}
-          maxLength={254}
-          style={[card, text, styles.emailInput]}
-        />
-        {button('Add recipient', addEmail, !canEdit || !email.trim(), true)}
-        {fields.recipients.map((recipient) => (
-          <View key={recipient} style={[card, styles.chip]}>
-            <Text style={[text, styles.flex]}>{recipient}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Remove ${recipient}`}
-              disabled={!canEdit}
-              onPress={() =>
-                draft.update({
-                  recipients: fields.recipients.filter((value) => value !== recipient),
-                })
-              }
-              style={styles.remove}
-            >
-              <Text style={secondary}>×</Text>
-            </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Report destination"
+          accessibilityValue={{ text: destination?.name ?? 'Other' }}
+          accessibilityState={{ expanded: destinationsOpen, disabled: !canEdit }}
+          disabled={!canEdit}
+          onPress={() => setDestinationsOpen((open) => !open)}
+          style={[card, styles.between, !canEdit && styles.disabled]}
+        >
+          <Text style={[text, styles.flex]}>{destination?.name ?? 'Other'}</Text>
+          <Text style={secondary}>{destinationsOpen ? '▴' : '▾'}</Text>
+        </Pressable>
+        {destinationsOpen && canEdit && (
+          <View style={card}>
+            {[
+              ...REPORT_RECIPIENTS,
+              { id: 'other', name: 'Other', email: 'Enter your own email addresses' },
+            ].map((item) => (
+              <Pressable
+                key={item.id}
+                accessibilityRole="radio"
+                accessibilityLabel={item.name}
+                accessibilityState={{ checked: (destination?.id ?? 'other') === item.id }}
+                onPress={() =>
+                  chooseDestination(REPORT_RECIPIENTS.find((value) => value.id === item.id))
+                }
+                style={styles.destinationOption}
+              >
+                <Text style={text}>{item.name}</Text>
+                <Text style={secondary}>{item.email}</Text>
+              </Pressable>
+            ))}
           </View>
-        ))}
+        )}
+        {!destination && (
+          <>
+            <TextInput
+              accessibilityLabel="Recipient email"
+              value={email}
+              onChangeText={(value) => {
+                setEmail(value);
+                setEmailError('');
+              }}
+              editable={canEdit}
+              placeholder="name@example.org"
+              placeholderTextColor={theme.textSecondary}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              returnKeyType="done"
+              onSubmitEditing={addEmail}
+              maxLength={254}
+              style={[card, text, styles.emailInput]}
+            />
+            {button('Add recipient', addEmail, !canEdit || !email.trim(), true)}
+            {fields.recipients.map((recipient) => (
+              <View key={recipient} style={[card, styles.chip]}>
+                <Text style={[text, styles.flex]}>{recipient}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${recipient}`}
+                  disabled={!canEdit}
+                  onPress={() =>
+                    draft.update({
+                      recipients: fields.recipients.filter((value) => value !== recipient),
+                    })
+                  }
+                  style={styles.remove}
+                >
+                  <Text style={secondary}>×</Text>
+                </Pressable>
+              </View>
+            ))}
+          </>
+        )}
+        {destination && (
+          <View style={card}>
+            {heading('Recipient email')}
+            <Text selectable style={text}>
+              {destination.email}
+            </Text>
+          </View>
+        )}
         <View style={card}>
           {heading('Recipient visibility')}
           {privacy}
@@ -632,6 +693,7 @@ const styles = StyleSheet.create({
   plus: { fontSize: 28, color: blue, fontWeight: '700' },
   noteInput: { minHeight: 130 },
   emailInput: { minHeight: 50, borderColor: blue },
+  destinationOption: { minHeight: 50, paddingVertical: 12, gap: 4 },
   chip: { flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingRight: 0 },
   remove: { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   notice: { marginTop: 50 },

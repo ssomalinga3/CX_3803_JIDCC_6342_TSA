@@ -1,5 +1,24 @@
 # Open decisions and source reconciliation
 
+## December 7, 2026 — client-provided park report destinations
+
+The project owner supplied these client-provided email destinations:
+
+- **DPR — Department of Parks and Recreation:** `Parkscustomerservice@atlantaga.gov`
+- **CSNC — Conservancy:** `info@cascadespringsnature.org`
+
+The owner confirmed a reporter-selected dropdown: **DPR**, **CSNC**, or **Other**.
+Choosing an organization replaces the recipient list with its single address;
+Other enables the existing custom email entry. Switching from an organization
+to Other clears that organization's address. Review shows the effective emails
+before explicit submission; saved drafts and retries keep those exact addresses.
+This resolves the destination-choice portion of D-03 and supersedes automatic
+category routing for this email flow. The existing explicit-recipient delivery
+contract (`delivery_mode: custom`) remains in use for all three choices. A preset
+is an email shortcut, not permission to access a report through staff APIs.
+No default recipients, staff access, fallback destinations or test emails are
+added. Production categories and future staff workflow remain separate decisions.
+
 ## December 5, 2026 — report email without idle polling
 
 The owner requested that the backend be able to scale to zero. A push-based

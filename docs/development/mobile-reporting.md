@@ -4,6 +4,31 @@ The mobile form connects Report tab → category → details → recipients → 
 submit to the custom-only development API. No account or park fallback is added.
 A receipt confirms private storage and queued notification work, not email delivery.
 
+## Recipient dropdown (December 7, 2026)
+
+The owner approved DPR, CSNC and Other on the existing Recipients step. The
+client-provided organization addresses live in `mobile/src/data/report-recipients.ts`.
+Each preset replaces the explicit recipient list with one address; Other clears
+an existing preset and enables the original validated, removable email entries.
+No address is preselected on a new draft. Review and submission use the existing
+`custom_recipients` contract for every option, preserving private access and the
+durable outbox. Restored drafts derive the selected organization from their
+actual saved addresses; no draft schema migration or native rebuild is needed.
+No live email to either organization is needed for verification.
+
+This supersedes the historical omission of park destinations described below.
+
+Verification on December 7: workspace lint/type checks, all 357 mobile tests
+across 43 suites, changed-code formatting, iOS/Android JavaScript exports and
+`git diff --check` passed. Regressions cover exact DPR/CSNC recipients, switching
+to Other without stale addresses, empty/invalid custom input, explicit review,
+uncertain retry identity and encrypted restoration of each preset. On the
+iPhone 16e / iOS 26.3 simulator, Metro displayed the updated form, but UI
+automation failed to select an image in the native photo picker
+(`noWindowsAvailable`), so native dropdown/review interaction remains unverified.
+Android native interaction, a cold-start offline device test, and live email
+delivery to the client addresses were not performed.
+
 ## Design and tap-count decision
 
 The live Figma frames were read with design context and screenshots:
