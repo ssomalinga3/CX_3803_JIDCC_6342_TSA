@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import {
   AccessibilityInfo,
   AppState,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -18,49 +19,41 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { MapPanelFontScale, MapPanelText } from '@/components/map-panel-text';
 import { Colors, Spacing } from '@/constants/theme';
-
-type Stop = 0 | 1 | 2;
 
 /** The header owns a native UI-thread pan; content scrolling and map gestures stay independent. */
 export function MapPanel({
   height,
-  maxHeight,
   previewHeight,
   bottom,
   summary,
   children,
 }: {
   height: SharedValue<number>;
-  maxHeight: number;
   previewHeight: number;
   bottom: number;
   summary: string;
   children: ReactNode;
 }) {
-  const [stop, setStop] = useState<Stop>(1);
-  const expanded = stop !== 0;
+  const { fontScale } = useWindowDimensions();
+  const [expanded, setExpanded] = useState(true);
   const [headerHeight, setHeaderHeight] = useState(72);
   const [contentHeight, setContentHeight] = useState<number>();
   const expandedHeight = Math.max(
     headerHeight,
-    Math.min(maxHeight, headerHeight + (contentHeight ?? maxHeight)),
+    Math.min(previewHeight, headerHeight + (contentHeight ?? previewHeight)),
   );
-  const middleHeight = Math.max(headerHeight, Math.min(previewHeight, expandedHeight));
-  const committed = useSharedValue<Stop>(1);
+  const committed = useSharedValue(true);
   const dragStart = useSharedValue(previewHeight);
   const reducedMotion = useSharedValue(true);
 
-  const recordStop = useCallback((next: Stop) => {
-    setStop(next);
-  }, []);
-
   const settle = useCallback(
-    (next: Stop, animate = true) => {
+    (next: boolean, animate = true) => {
       cancelAnimation(height);
       committed.set(next);
-      recordStop(next);
-      const target = next === 2 ? expandedHeight : next === 1 ? middleHeight : headerHeight;
+      setExpanded(next);
+      const target = next ? expandedHeight : headerHeight;
       height.set(
         !animate || reducedMotion.get()
           ? target
@@ -72,7 +65,7 @@ export function MapPanel({
             }),
       );
     },
-    [committed, expandedHeight, headerHeight, height, middleHeight, recordStop, reducedMotion],
+    [committed, expandedHeight, headerHeight, height, reducedMotion],
   );
 
   useEffect(() => {
@@ -98,9 +91,8 @@ export function MapPanel({
   // release must not cancel the spring that is already running on the UI thread.
   useEffect(() => {
     cancelAnimation(height);
-    const current = committed.get();
-    height.set(current === 2 ? expandedHeight : current === 1 ? middleHeight : headerHeight);
-  }, [committed, expandedHeight, headerHeight, height, middleHeight]);
+    height.set(committed.get() ? expandedHeight : headerHeight);
+  }, [committed, expandedHeight, headerHeight, height]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') settle(committed.get(), false);
@@ -126,42 +118,28 @@ export function MapPanel({
           );
         })
         .onEnd((event) => {
-          const stops = [headerHeight, middleHeight, expandedHeight];
-          // Distance selects the closest stop. Limit projection to avoid imprecise
-          // multi-stop jumps from a noisy release velocity.
           const projected = height.get() - Math.max(-80, Math.min(80, event.velocityY * 0.12));
-          let next = 0;
-          for (let index = 1; index < stops.length; index++) {
-            if (Math.abs(stops[index] - projected) < Math.abs(stops[next] - projected))
-              next = index;
-          }
-          if (Math.abs(event.velocityY) > 650 && Math.abs(event.translationY) > 8) {
-            next =
-              event.velocityY < 0
-                ? Math.max(next, Math.min(2, committed.get() + 1))
-                : Math.min(next, Math.max(0, committed.get() - 1));
-          }
-          committed.set(next as Stop);
+          const fling = Math.abs(event.velocityY) > 650 && Math.abs(event.translationY) > 8;
+          const next = fling
+            ? event.velocityY < 0
+            : projected >= (expandedHeight + headerHeight) / 2;
+          const target = next ? expandedHeight : headerHeight;
+          committed.set(next);
           height.set(
             reducedMotion.get()
-              ? stops[next]
-              : withSpring(stops[next], {
+              ? target
+              : withSpring(target, {
                   stiffness: 320,
                   damping: 36,
                   mass: 1,
                   overshootClamping: true,
                 }),
           );
-          scheduleOnRN(recordStop, next as Stop);
+          scheduleOnRN(setExpanded, next);
         })
         .onFinalize((_event, success) => {
           if (!success) {
-            const target =
-              committed.get() === 2
-                ? expandedHeight
-                : committed.get() === 1
-                  ? middleHeight
-                  : headerHeight;
+            const target = committed.get() ? expandedHeight : headerHeight;
             height.set(
               reducedMotion.get()
                 ? target
@@ -174,25 +152,16 @@ export function MapPanel({
             );
           }
         }),
-    [
-      committed,
-      dragStart,
-      expandedHeight,
-      headerHeight,
-      height,
-      middleHeight,
-      recordStop,
-      reducedMotion,
-    ],
+    [committed, dragStart, expandedHeight, headerHeight, height, reducedMotion],
   );
 
-  const physicalHeight = Math.max(maxHeight, headerHeight);
+  const physicalHeight = Math.max(previewHeight, headerHeight);
   const panelStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: physicalHeight - height.get() }],
   }));
   const bodyStyle = useAnimatedStyle(() => ({ height: Math.max(0, height.get() - headerHeight) }));
 
-  return (
+  const panel = (
     <Animated.View
       testID="map-panel"
       style={[styles.panel, { height: physicalHeight, bottom }, panelStyle]}
@@ -208,32 +177,32 @@ export function MapPanel({
             <View style={styles.headingRow}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={stop === 2 ? 'Show less map information' : 'Expand map details'}
+                accessibilityLabel={expanded ? 'Map details' : 'Expand map details'}
                 accessibilityHint="Swipe down to collapse or up to expand. Double-tap to toggle."
                 accessibilityState={{ expanded }}
                 accessibilityValue={{ text: summary }}
                 accessibilityActions={[{ name: 'expand' }, { name: 'collapse' }]}
-                onAccessibilityAction={(event) =>
-                  settle(event.nativeEvent.actionName === 'expand' ? 2 : 0)
-                }
-                onAccessibilityEscape={() => settle(0)}
-                onPress={() => settle(stop === 2 ? 1 : stop === 1 ? 2 : 1)}
+                onAccessibilityAction={(event) => settle(event.nativeEvent.actionName === 'expand')}
+                onAccessibilityEscape={() => settle(false)}
+                onPress={() => settle(!expanded)}
                 style={({ pressed }) => [
                   styles.headingText,
                   styles.headerButton,
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.title}>Map details</Text>
-                <Text style={styles.summary}>{summary}</Text>
+                <MapPanelText style={styles.title}>Map details</MapPanelText>
+                <MapPanelText style={styles.summary}>{summary}</MapPanelText>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={expanded ? 'Collapse map details' : 'Show all map information'}
-                onPress={() => settle(expanded ? 0 : 2)}
+                accessibilityLabel={expanded ? 'Collapse map details' : 'Show map details'}
+                onPress={() => settle(!expanded)}
                 style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
               >
-                <Text style={styles.action}>{expanded ? 'Collapse' : 'More'}</Text>
+                <MapPanelText style={styles.action}>
+                  {expanded ? 'Collapse' : 'Expand'}
+                </MapPanelText>
               </Pressable>
             </View>
           </View>
@@ -256,6 +225,13 @@ export function MapPanel({
         </ScrollView>
       </Animated.View>
     </Animated.View>
+  );
+  // iOS can draw scaled glyphs inside stale text bounds on a live Dynamic
+  // Type change. Pass the measured point size through layout for this panel.
+  return (
+    <MapPanelFontScale value={Platform.OS === 'ios' ? fontScale : undefined}>
+      {panel}
+    </MapPanelFontScale>
   );
 }
 

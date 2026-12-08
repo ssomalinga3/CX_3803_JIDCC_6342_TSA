@@ -48,6 +48,7 @@ import { TerrainMap, type TerrainHandle, type TerrainStatus } from '@/components
 import { elevation, initialTerrainView, insideTerrain, terrainTrails } from '@/data/terrain-3d';
 import { useOffTrail } from '@/hooks/use-off-trail';
 import { MapPanel } from '@/components/map-panel';
+import { MapPanelText } from '@/components/map-panel-text';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 // Initial browsing viewport only; not a survey point, GPS fix, or preserve boundary.
@@ -83,16 +84,12 @@ export default function PreserveMap() {
   const headerTop = insets.top + 8;
   const headerGrowth = Math.max(0, headerHeight - DEFAULT_HEADER_HEIGHT);
   const previewHeight = Math.min(340, (windowHeight - insets.top - dockBottom) * 0.42);
-  const panelMaxHeight = Math.max(
-    previewHeight,
-    windowHeight - insets.top - dockBottom - 230 - headerGrowth,
-  );
   const dockHeight = useSharedValue(previewHeight);
   const dockAttributionStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: panelMaxHeight - dockHeight.get() }],
+    transform: [{ translateY: previewHeight - dockHeight.get() }],
   }));
   const dockControlsStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: panelMaxHeight - dockHeight.get() }],
+    transform: [{ translateY: previewHeight - dockHeight.get() }],
     maxHeight: Math.max(
       60,
       windowHeight - insets.top - dockBottom - 155 - headerGrowth - dockHeight.get(),
@@ -156,7 +153,7 @@ export default function PreserveMap() {
   const ready = loadState === 'ready';
   const locationPadding = useMemo(
     // Keep camera padding stable while dragging the HUD. Reserve the initial
-    // details stop; opening more information intentionally covers more map.
+    // details stop even when the visitor collapses the panel.
     () => ({
       top: insets.top + 110 + headerGrowth,
       bottom: dockBottom + previewHeight + 20,
@@ -810,10 +807,11 @@ export default function PreserveMap() {
       )}
 
       <Animated.Text
+        allowFontScaling={useNativeHeaderScaling}
         accessibilityLabel={`Base map attribution: ${is3d ? `${elevation.attribution} · ${basemap.attribution}` : basemap.attribution}`}
         style={[
           styles.attribution,
-          { bottom: dockBottom + panelMaxHeight + 36 },
+          { bottom: dockBottom + previewHeight + 36, fontSize: 10 * headerFontScale },
           dockAttributionStyle,
         ]}
       >
@@ -870,7 +868,7 @@ export default function PreserveMap() {
         style={[
           styles.controls,
           {
-            bottom: dockBottom + panelMaxHeight + 20,
+            bottom: dockBottom + previewHeight + 20,
           },
           dockControlsStyle,
         ]}
@@ -958,7 +956,6 @@ export default function PreserveMap() {
 
       <MapPanel
         height={dockHeight}
-        maxHeight={panelMaxHeight}
         previewHeight={previewHeight}
         bottom={dockBottom}
         summary={
@@ -974,16 +971,16 @@ export default function PreserveMap() {
         {!is3d && loadState === 'loading' && (
           <View style={styles.status}>
             <ActivityIndicator accessibilityLabel="Loading map" />
-            <Text style={styles.subtitle}>Loading map…</Text>
+            <MapPanelText style={styles.subtitle}>Loading map…</MapPanelText>
           </View>
         )}
         {!is3d && loadState === 'unavailable' && (
           <View accessibilityLiveRegion="polite" style={styles.status}>
-            <Text style={styles.subtitle}>
+            <MapPanelText style={styles.subtitle}>
               {basemapLoad.reason === 'provider'
                 ? 'This base map isn’t available right now.'
                 : 'Map unavailable. Check your connection.'}
-            </Text>
+            </MapPanelText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Use Standard map"
@@ -993,7 +990,7 @@ export default function PreserveMap() {
               }}
               style={styles.secondaryAction}
             >
-              <Text style={styles.secondaryText}>Use Standard map</Text>
+              <MapPanelText style={styles.secondaryText}>Use Standard map</MapPanelText>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -1004,30 +1001,30 @@ export default function PreserveMap() {
               }}
               style={styles.retry}
             >
-              <Text style={styles.retryText}>Retry</Text>
+              <MapPanelText style={styles.retryText}>Retry</MapPanelText>
             </Pressable>
           </View>
         )}
         {ready && (
-          <Text style={styles.subtitle}>
+          <MapPanelText style={styles.subtitle}>
             {is3d ? 'Pan or pinch · Two fingers to tilt or rotate' : 'Pan or pinch to explore'}
-          </Text>
+          </MapPanelText>
         )}
         <View accessibilityLiveRegion="polite" style={styles.gisStatus}>
-          <Text style={styles.note}>
+          <MapPanelText style={styles.note}>
             {outsideTerrain
               ? 'Your location is outside the 3D elevation coverage. You can still browse the preserve.'
               : locationMessage}
-          </Text>
+          </MapPanelText>
           {offTrail.status === 'off-trail' && (
-            <Text testID="off-trail-status" style={styles.offTrail}>
+            <MapPanelText testID="off-trail-status" style={styles.offTrail}>
               Off trail · Please return to a marked path when it&apos;s safe
-            </Text>
+            </MapPanelText>
           )}
           {location.fix?.coords.accuracy != null && (
-            <Text style={styles.note}>
+            <MapPanelText style={styles.note}>
               Reported accuracy: about {Math.ceil(location.fix.coords.accuracy)} m
-            </Text>
+            </MapPanelText>
           )}
           {location.status === 'blocked' ? (
             <Pressable
@@ -1036,7 +1033,7 @@ export default function PreserveMap() {
               style={styles.retry}
               onPress={openLocationSettings}
             >
-              <Text style={styles.retryText}>Open Settings</Text>
+              <MapPanelText style={styles.retryText}>Open Settings</MapPanelText>
             </Pressable>
           ) : null}
           {location.status !== 'off' && (
@@ -1049,61 +1046,65 @@ export default function PreserveMap() {
               }}
               style={styles.secondaryAction}
             >
-              <Text style={styles.secondaryText}>Turn off location</Text>
+              <MapPanelText style={styles.secondaryText}>Turn off location</MapPanelText>
             </Pressable>
           )}
           {settingsFailed && (
-            <Text style={styles.note}>Could not open Settings. Open device Settings manually.</Text>
+            <MapPanelText style={styles.note}>
+              Could not open Settings. Open device Settings manually.
+            </MapPanelText>
           )}
         </View>
         <View accessibilityLiveRegion="polite" style={styles.gisStatus}>
           {gis.status === 'unconfigured' && (
-            <Text style={styles.note}>GIS API not configured. Basemap only.</Text>
+            <MapPanelText style={styles.note}>GIS API not configured. Basemap only.</MapPanelText>
           )}
-          {gis.status === 'loading' && <Text style={styles.note}>Loading GIS layers…</Text>}
+          {gis.status === 'loading' && (
+            <MapPanelText style={styles.note}>Loading GIS layers…</MapPanelText>
+          )}
           {(gis.status === 'error' || gis.savedAt !== undefined || gis.refreshFailed) && (
             <View style={styles.status}>
-              <Text style={styles.note}>
+              <MapPanelText style={styles.note}>
                 {gis.savedAt !== undefined
                   ? `Saved GIS data · ${new Date(gis.savedAt).toLocaleString()}`
                   : gis.refreshFailed
                     ? 'GIS refresh failed. Showing previously loaded layers.'
                     : 'GIS layers unavailable. Basemap browsing still works.'}
-              </Text>
+              </MapPanelText>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Retry GIS layers"
                 onPress={gis.retry}
                 style={styles.retry}
               >
-                <Text style={styles.retryText}>Retry layers</Text>
+                <MapPanelText style={styles.retryText}>Retry layers</MapPanelText>
               </Pressable>
             </View>
           )}
           {gis.status === 'empty' && (
-            <Text style={styles.note}>No public GIS features available.</Text>
+            <MapPanelText style={styles.note}>No public GIS features available.</MapPanelText>
           )}
           {is3d && (
             <>
-              <Text style={styles.gisTitle}>
+              <MapPanelText style={styles.gisTitle}>
                 3D terrain · {terrainPresentation.collection.features.length} trail sections
-              </Text>
-              <Text style={styles.note}>
+              </MapPanelText>
+              <MapPanelText style={styles.note}>
                 Elevation {Math.floor(elevation.rangeMetres[0])}–
                 {Math.ceil(elevation.rangeMetres[1])} m · USGS 3DEP
-              </Text>
+              </MapPanelText>
               <TrailLegend entries={terrainPresentation.legend} />
             </>
           )}
           {!is3d && snapshot && (
             <>
-              <Text style={styles.gisTitle}>
+              <MapPanelText style={styles.gisTitle}>
                 Public GIS · {snapshot.layers.length}{' '}
                 {snapshot.layers.length === 1 ? 'layer' : 'layers'} ·{' '}
                 {snapshot.collection.features.length}{' '}
                 {snapshot.collection.features.length === 1 ? 'feature' : 'features'}
-              </Text>
-              <Text style={styles.note}>
+              </MapPanelText>
+              <MapPanelText style={styles.note}>
                 {[
                   snapshot.collection.features.some(
                     (f) =>
@@ -1142,20 +1143,20 @@ export default function PreserveMap() {
                 ]
                   .filter(Boolean)
                   .join(' · ')}
-              </Text>
+              </MapPanelText>
               {snapshot.layers.length === 0 && originalSnapshot!.layers.length > 0 && (
-                <Text style={styles.note}>
+                <MapPanelText style={styles.note}>
                   All GIS layers are hidden. Basemap browsing remains available.
-                </Text>
+                </MapPanelText>
               )}
               {snapshot.layers
                 .filter((layer) => layer.layerType === 'field_context')
                 .map((layer) => (
-                  <Text key={layer.layerId} style={styles.note}>
+                  <MapPanelText key={layer.layerId} style={styles.note}>
                     {layer.layerId === BATTLEFIELD_LAYER_ID
                       ? 'Battle of Utoy Creek · Shaded core area / dashed study area'
                       : layer.name}
-                  </Text>
+                  </MapPanelText>
                 ))}
               {trails && <TrailLegend entries={trails.legend} />}
               {hasSignal(snapshot) && <SignalLegend />}
@@ -1225,7 +1226,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffffed',
     borderRadius: 4,
     padding: 3,
-    fontSize: 10,
     color: '#242424',
   },
   overlay: { position: 'absolute', alignItems: 'flex-start', gap: 12 },

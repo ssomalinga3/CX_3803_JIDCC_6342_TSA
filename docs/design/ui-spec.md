@@ -261,13 +261,13 @@ contains map information and actions. Reporting opens from the Report tab (J6-72
 The November 28 owner request adds an Apple Maps-style vertical interaction;
 the owner explicitly excluded a search bar or additional panel content.
 
-Start at a details stop (42% of available height, capped at 340 points). Drag
-the visible grabber/header downward for a compact header, upward for details
-and then more of the same content. The full stop leaves space above for map
-controls; short content stops at its natural height. These are responsive
-implementation defaults, not new production performance budgets. The measured
-header grows with text size. Its Expand/More, Show less and Collapse actions and
-accessibility expand/collapse/escape provide alternatives to dragging.
+Map details opens at 42% of available height, capped at 340 points. Short
+content uses its natural height, and the measured header can grow with text
+size. Drag the grabber or header down to collapse, or up to reopen at the
+opening height. That height is the upper limit for dragging, flinging and
+accessibility expansion. Scroll within the panel for more content. The
+Expand and Collapse actions and accessibility expand/collapse/escape provide
+alternatives to dragging.
 
 Only a single-finger predominantly vertical header drag controls the panel.
 Content scrolls vertically and the trail key scrolls horizontally independently.
@@ -288,8 +288,8 @@ padding. Controls and attribution move with the panel, with scrollable controls
 when vertical room is limited. Panel state is session-only and shared by the
 current 2D/3D map screen; GIS/reporting/permission state is unchanged.
 
-Verification: 305 mobile tests across 41 suites, mobile lint/types, repository
-formatting and iOS JavaScript export pass. Tests include native gesture-event
+The original three-stop panel passed 305 mobile tests across 41 suites, mobile
+lint and types, formatting, and iOS JavaScript export. Tests included native gesture-event
 streams, short/long drags, cancellation, content scrolling, resize/text geometry,
 live Reduce Motion changes and camera/GPS preservation. Jest uses the installed
 Gesture Handler adapter and retains shared-value identity across rerenders,
@@ -303,10 +303,9 @@ alternatives were observed. The owner manually exercised slow/quick swipes and
 confirmed the revised UI-thread version is smoother and accurate. Automation
 translated drags into taps even on the pre-existing map, so native swipe evidence
 is the owner's manual check. [Compact](../images/j6-73-panel-collapsed-ios26.png)
-and [expanded](../images/j6-73-panel-expanded-ios26.png) captures use public/demo
-GIS with location off. Android, physical-device performance and a full native
-VoiceOver/large-text pass remain unverified; native 3D panel gestures were not
-rerun separately from the automated 2D/3D regression suite.
+and [expanded](../images/j6-73-panel-expanded-ios26.png) captures show that
+earlier panel with public/demo GIS and location off. The current two-position
+panel has a separate [verification record](../development/map-panel-height.md).
 
 ## Foreground GPS progress — November 4, 2026
 
