@@ -15,6 +15,7 @@ cell signal.
 | ------------------------------ | ----------------------------------------------------------------------- |
 | Release notes (this file)      | [Release notes — version 1.0](#release-notes--version-10)               |
 | Installation guide             | [INSTALL.md](INSTALL.md)                                                |
+| Production configuration guide | [CONFIGURATION.md](CONFIGURATION.md)                                    |
 | Detailed design document (PDF) | [Detailed_Design_Document_V2.pdf](docs/Detailed_Design_Document_V2.pdf) |
 | Technical specifications       | [docs/README.md](docs/README.md)                                        |
 
@@ -271,19 +272,22 @@ the architecture, data model, security design and user interface in full.
 
 ## Repository layout
 
-| Path                       | Contents                                                            |
-| -------------------------- | ------------------------------------------------------------------- |
-| [`mobile/`](mobile/)       | React Native / Expo application source, tests and assets            |
-| [`backend/`](backend/)     | REST API, database schema and migrations, import scripts and tests  |
-| [`data/`](data/)           | Supplied and public GIS source data, 3D model sources               |
-| [`docs/`](docs/)           | Specifications, design document, developer runbooks and screenshots |
-| [`scripts/`](scripts/)     | Developer utilities such as the simulated GPS walking panel         |
-| [`tools/`](tools/)         | GIS data-preparation tools                                          |
-| [`INSTALL.md`](INSTALL.md) | Installation guide                                                  |
+| Path                                   | Contents                                                            |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| [`mobile/`](mobile/)                   | React Native / Expo application source, tests and assets            |
+| [`backend/`](backend/)                 | REST API, database schema and migrations, import scripts and tests  |
+| [`data/`](data/)                       | Supplied and public GIS source data, 3D model sources               |
+| [`docs/`](docs/)                       | Specifications, design document, developer runbooks and screenshots |
+| [`scripts/`](scripts/)                 | Developer utilities such as the simulated GPS walking panel         |
+| [`tools/`](tools/)                     | GIS data-preparation tools                                          |
+| [`INSTALL.md`](INSTALL.md)             | Installation guide                                                  |
+| [`CONFIGURATION.md`](CONFIGURATION.md) | Production configuration guide                                      |
 
 ## Further documentation
 
 - [Installation Guide](INSTALL.md) — prerequisites, build, install, run and troubleshooting.
+- [Production Configuration Guide](CONFIGURATION.md) — creating the Expo, Apple, Google, Neon,
+  AWS (S3, SES, IAM), Cloudflare and GitHub resources that production needs.
 - [Detailed Design Document (PDF)](docs/Detailed_Design_Document_V2.pdf).
 - [Project specifications index](docs/README.md) — architecture, data model, API,
   security, offline behavior, UI specification and user flows.
