@@ -35,13 +35,13 @@ cell signal.
 
 ## What the app does
 
-| Area           | What a user can do                                                                                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Map**        | See the preserve boundary, trails and landmarks on an interactive map; follow their own GPS position and compass heading; choose a basemap; switch between 2D and 3D. |
-| **GIS layers** | Turn individual layers on and off, or apply a Visitor, Staff or Researcher preset. Tap any feature to see its details and source.                                     |
-| **Learn**      | Read illustrated stories about the preserve's points of interest and rotate 3D models of the boilerhouse and springhouse.                                             |
-| **Report**     | Send a field report with 1–3 photos, location, time, category and note to the Department of Parks and Recreation, the Conservancy, or custom email addresses.         |
-| **Offline**    | Keep using previously downloaded map data and save reports without signal; submitted reports are sent automatically when the connection returns.                      |
+| Area           | What a user can do                                                                                                                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Map**        | See the preserve boundary, trails and landmarks on an interactive map; follow their own GPS position and compass heading; choose a basemap; switch between 2D and 3D.                                             |
+| **GIS layers** | Turn individual layers on and off, or apply a Visitor, Staff or Researcher preset. Tap any feature to see its details and source.                                                                                 |
+| **Learn**      | Read illustrated stories about the preserve's points of interest and rotate 3D models of the boilerhouse and springhouse.                                                                                         |
+| **Report**     | Send a field report with 1–3 photos, location, time, category and note to the Department of Parks and Recreation, the Conservancy, or custom email addresses, then revisit sent reports in **Submitted reports**. |
+| **Offline**    | Keep using previously downloaded map data and save reports without signal; submitted reports are sent automatically when the connection returns.                                                                  |
 
 The app targets **iOS** first (verified on iOS 26) and also runs on **Android**.
 
@@ -83,10 +83,11 @@ change on GitHub.
   ([#64](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/64),
   [#74](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/74),
   [#101](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/101)).
-- **Simple two-tab navigation:** Map and Report
+- **Simple three-tab navigation:** Map, Report and Submitted reports
   ([#59](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/59),
   [#72](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/72),
-  [#105](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/105)).
+  [#105](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/105),
+  [#112](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/112)).
 - **Springhouse app icon** rendered from the team's 3D model
   ([#80](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/80)).
 
@@ -152,6 +153,11 @@ change on GitHub.
   Recreation), **CSNC** (Cascade Springs Nature Conservancy) or **Other** to
   enter custom email addresses
   ([#102](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/102)).
+- **Submitted reports history:** without an account, visitors can revisit the
+  reports they sent from their device, including details, private photos and
+  the email status for each recipient. History is stored encrypted on the
+  device and stays readable when the server is unreachable
+  ([#112](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/112)).
 - **Secure photo handling:** photos are validated, stripped of embedded
   metadata and stored in a private, encrypted Amazon S3 bucket
   ([#51](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/51),
@@ -233,6 +239,7 @@ Bugs discovered and fixed during development of version 1.0:
 | Low-value and duplicate landmark pins cluttered the visitor map.                          | [#95](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/95)                                                                                                                                             |
 | The map header text overlapped at larger accessibility text sizes.                        | [#101](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/101)                                                                                                                                           |
 | Queued reports were not restored after an app restart.                                    | [#104](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/104)                                                                                                                                           |
+| Dragging the **Map details** panel upward could stretch it past its opening height.       | [#107](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/107)                                                                                                                                           |
 
 ### Known issues
 
@@ -241,7 +248,6 @@ Known bugs and limitations in version 1.0:
 | Issue                                                                                                                                                                                                                                                                      | Workaround or status                                                                                                                                                                                             |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **iPhone installs expire after 7 days.** The project has no paid Apple Developer Program account, so the app cannot be distributed through TestFlight or the App Store, and builds signed with a free Apple ID stop opening after 7 days.                                  | Reinstall from Xcode as described in the [Installation Guide](INSTALL.md#builds-for-physical-phones). Enrolling in the Apple Developer Program ($99/year) removes this limit.                                    |
-| Dragging the **Map details** panel upward can stretch it past its opening height.                                                                                                                                                                                          | Collapse and reopen the panel. A fix is in review in [#107](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/107).                                                                                     |
 | Online basemap tiles occasionally fail to load, and the first map load on a slow Android Emulator can time out.                                                                                                                                                            | Tap **Retry** on the map. On the emulator, use hardware acceleration and see [emulator DNS troubleshooting](docs/development/windows-android.md#5-verify-the-app-and-diagnose-connectivity) if tiles never load. |
 | Some map data is approximate: the cell-signal layer is recovered from a coverage image, the Battle of Utoy Creek point is an approximate interpretive location, and the Specimen tree's identity and the boilerhouse photo match are not yet confirmed by the Conservancy. | Treat these layers as guidance, not survey data. Corrections can be made in the [GIS source data](data/cascade-springs-gis/README.md).                                                                           |
 | Two automated tests are timing-sensitive: a backend GIS import-lock test and a mobile layout test can time out on slow or heavily loaded machines.                                                                                                                         | Rerun the suite on an idle machine. These are test-timing failures, not app defects.                                                                                                                             |

@@ -12,7 +12,7 @@ import {
   removeReportPhoto,
 } from '@/data/report-device';
 import { loadReportOptions, ReportFailure, submitReport } from '@/data/reporting';
-import { saveReportDraft } from '@/data/report-draft-storage';
+import { clearReportDraft, saveReportDraft } from '@/data/report-draft-storage';
 import { REPORT_RECIPIENTS } from '@/data/report-recipients';
 
 jest.mock('@/data/report-device', () => ({
@@ -56,6 +56,7 @@ const accepted = {
 } as const;
 let alert: jest.SpyInstance;
 beforeEach(() => {
+  process.env.EXPO_PUBLIC_API_URL = 'https://api.example.test/api/v1';
   jest.clearAllMocks();
   jest.mocked(saveReportDraft).mockReset().mockResolvedValue(undefined);
   jest
@@ -358,6 +359,31 @@ test('deduplicates rapid submit taps and waits for a valid acceptance', async ()
   await act(async () => finish(accepted));
   expect(screen.getByText('Your report was accepted')).toBeOnTheScreen();
   expect(removeReportPhoto).toHaveBeenCalledWith(photo);
+});
+
+test('keeps acceptance and the original report when history storage fails, and retries saving without resubmitting', async () => {
+  await toReview();
+  let writable = false;
+  jest.mocked(saveReportDraft).mockImplementation(async (saved) => {
+    if (saved.receipt && !writable) throw new Error('synthetic storage failure');
+  });
+  await press('Submit report');
+  await screen.findByRole('button', { name: 'Retry saving report history' });
+  expect(screen.getByText(`Report ${accepted.observation_id}`)).toBeOnTheScreen();
+  expect(clearReportDraft).not.toHaveBeenCalled();
+  expect(removeReportPhoto).not.toHaveBeenCalled();
+  writable = true;
+  await press('Retry saving report history');
+  await waitFor(() => expect(clearReportDraft).toHaveBeenCalledTimes(1));
+  expect(submitReport).toHaveBeenCalledTimes(1);
+  const savedReceipt = jest
+    .mocked(saveReportDraft)
+    .mock.calls.filter(([saved]) => saved.receipt)
+    .at(-1)![0];
+  expect(savedReceipt.historyEntry?.report).toMatchObject({
+    custom_recipients: ['person@example.test'],
+    note: 'Observation note',
+  });
 });
 test('retries an uncertain result with the exact reviewed payload, secret and files', async () => {
   jest
