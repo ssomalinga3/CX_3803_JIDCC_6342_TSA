@@ -142,34 +142,63 @@ This runbook uses an isolated Compose project and port 55434; the repository
 default remains 55432. Use these same overrides in every backend terminal,
 including tests and shutdown, so commands use the same database and volume.
 
+No `.env` is required for these local defaults. An existing `DATABASE_URL` or
+Hyperdrive connection override takes precedence. Check those settings before
+importing so the Worker and import commands use the same local database. Keep
+credentials out of shared logs.
+
 ```powershell
 $env:COMPOSE_PROJECT_NAME = 'cascade-springs-local'
 $env:CASCADE_DB_PORT = '55434'
 pnpm backend:setup
+if ($LASTEXITCODE -ne 0) { throw 'Backend setup failed' }
 pnpm --dir backend db:import:source
-pnpm --dir backend dev --ip 127.0.0.1 --port 8787
+if ($LASTEXITCODE -ne 0) { throw 'Core GIS import failed' }
+
+foreach ($snapshot in Get-ChildItem -Path data/field-gis -Filter '*.geojson' -File) {
+  $slug = $snapshot.BaseName
+  if ($slug -eq 'atlanta-park-boundary') { continue }
+  pnpm --dir backend db:import:field $slug
+  if ($LASTEXITCODE -ne 0) { throw "Field GIS import failed: $slug" }
+}
 ```
 
 `backend:setup` generates Worker types, starts PostGIS, applies migrations and
-checks the database. The import is repeatable. Sourced map geometry and approximate boundaries retain their provenance
-warnings and are not approved safety data. No GPS policy is established by setup.
-No `.env` is required for these local defaults. An existing `DATABASE_URL` or
-Hyperdrive connection override takes precedence: inspect your own configuration
-before using it and do not paste credentials into shared logs.
+checks the database. The core import includes the City preserve boundary. The
+loop adds every other tracked [field snapshot](field-gis/README.md). Rerun both
+imports after pulling GIS updates and reload the app.
+Follow the field guide for dataset provenance and planning limitations.
 
-Wait for `Ready on http://127.0.0.1:8787`. This is the backend Worker, not Metro.
-From the free terminal:
+After the imports succeed, leave the Worker running.
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8787/health
-Invoke-RestMethod http://127.0.0.1:8787/ready
-(Invoke-RestMethod http://127.0.0.1:8787/api/v1/layers).layers |
-  Select-Object layerId, isDemo
+pnpm --dir backend dev --ip 127.0.0.1 --port 8787
 ```
 
-Readiness should return `status: ok` and `database: ok`. The catalog should include
-the demo and sourced layers after both imports. This establishes local backend
-health; emulator connectivity still needs the mobile check below.
+Wait for `Ready on http://127.0.0.1:8787`. This is the backend Worker, not Metro.
+From a free terminal at the repository root, verify readiness and the expected
+GIS layer IDs. Change `$api` if your Worker uses a different loopback port.
+
+```powershell
+$api = 'http://127.0.0.1:8787'
+$ready = Invoke-RestMethod "$api/ready" -ErrorAction Stop
+if ($ready.status -ne 'ok' -or $ready.database -ne 'ok') {
+  throw 'The Worker could not reach PostGIS'
+}
+$layers = (Invoke-RestMethod "$api/api/v1/layers" -ErrorAction Stop).layers
+$snapshots = @(Get-ChildItem -Path data/field-gis -Filter '*.geojson' -File)
+if ($snapshots.Count -eq 0) { throw 'No field snapshots found' }
+$missing = @(foreach ($snapshot in $snapshots) {
+  $id = if ($snapshot.BaseName -eq 'atlanta-park-boundary') {
+    'cascade-map-boundary'
+  } else {
+    "cascade-field-$($snapshot.BaseName)"
+  }
+  if ($id -notin $layers.layerId) { $id }
+})
+if ($missing.Count -gt 0) { throw "Missing GIS layers: $($missing -join ', ')" }
+"Verified all $($snapshots.Count) field snapshots in the public catalog ($($layers.Count) total layers)."
+```
 
 ### Terminal C: Metro
 
@@ -199,9 +228,9 @@ Verify each part separately:
 
 1. The installed native client opens and Metro reports `Android Bundled`.
 2. Basemap tiles/labels load; pan and use zoom/return controls.
-3. The GIS catalog and geometry load, including the demo warning and sourced
-   layers when imported. This checks emulator → Worker → PostGIS connectivity.
-4. Open Explore and return, reload with `r` in Metro, then close/reopen the app.
+3. The GIS catalog and geometry load. In 2D, open **Choose GIS Layers → More layers**
+   and confirm the field overlays are available.
+4. Open Report and return to Map, reload with `r` in Metro, then close/reopen the app.
    Record which interactions you actually checked.
 
 `MapLibre ... Unable to resolve host tiles.openfreemap.org` is emulator DNS for
