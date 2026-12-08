@@ -31,6 +31,15 @@ on normal exit. Startup requires `/ready`. Stop it before starting another
 backend on the same port. Production configuration leaves reporting disabled;
 the hosted runtime database login remains read-only.
 
+The local wrapper binds `REPORT_EMAIL_QUEUE` to the isolated
+`cascade-report-development-email` queue so report acceptance can confirm queue
+storage before committing. This binding is required after the Cloudflare Queues
+merge. The wrapper deliberately omits `REPORT_EMAIL_FROM` from Worker bindings,
+even if it exists in `backend/.env`: the local consumer defers delivery and
+leaves notification rows pending without contacting SES. Local queue state is
+temporary; durable notification intent remains in Postgres. Use dummy recipients
+such as `synthetic-ios@example.test` for native acceptance checks.
+
 In another terminal:
 
 ```sh
