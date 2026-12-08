@@ -33,13 +33,23 @@ S2 examined Trailforks, ArcGIS Field Maps/Survey123, Avenza Maps, and SeeClickFi
 The [J6-31 mobile form](../development/mobile-reporting.md) implements the
 route-first reporting frames for the approved custom-only development scope.
 
-J6-72 exposes this same form through the Report bottom tab on Android and iOS,
-between Map and Explore. Open the form from the Report tab. Tab changes keep
+J6-72 exposes this same form through the Report bottom tab on Android and iOS.
+The owner-approved December 7 demo navigation has only **Map** and **Report**;
+Explore and Disclaimers are removed from native and web tab controls. Their
+source screens remain for development. Open the form from the Report tab. Tab changes keep
 entered content and submission state, and permission prompts remain action-based.
 Recipients are explicit/removable; denial preserves details, review precedes
 submission, and accepted storage is distinguished from email delivery. The owner
 selected measured taps instead of claiming the older three-tap target. See the
 [reporting verification](../development/mobile-reporting.md) for iOS and Android.
+
+The two-tab bar was visually verified on the iPhone 16e / iOS 26.3 simulator
+using the existing development client and local Metro
+([demo navigation](../images/demo-navigation/ios-26-map-report-tabs.png)).
+Mobile lint, type checks and the report/disclaimer suites (19 tests) passed.
+The iOS and Android JavaScript bundle exports also passed.
+Android native interaction and web browser interaction were not rerun for this
+navigation-only change; no native dependencies or configuration were changed.
 
 | Surface / Figma frame | Implementation behavior |
 | --- | --- |
@@ -111,6 +121,11 @@ Denied location access must leave map browsing usable with a clear notice. Repor
 Proposed implementation guidance: use text/icons as well as color for states, label controls for assistive technologies, support readable native text sizes, and keep primary actions reachable without precise map gestures. Show loading/empty/unavailable states instead of a blank screen. Preserve entered report content after a recoverable failure. Specific accessibility and performance acceptance targets must be recorded with the final prototype.
 
 ## Disclaimers
+
+The December 7 demo-navigation decision removes Disclaimers from the bottom
+tabs. The content and source screen remain for development. The earlier
+presentation policy below is retained as historical context and does not require
+restoring that tab or adding new visitor-facing caveat controls.
 
 Disclaimers and standing caveats — such as approximate/partial trail names,
 "not for navigation," and "location stays on this device" — must not be rendered
