@@ -1,5 +1,15 @@
 # Open decisions and source reconciliation
 
+## December 7, 2026 — Map and Report navigation for the client demo
+
+The owner requested removing Explore and Disclaimers from the bottom navigation
+to make the app's main actions clear for the client demo. Native and web tab
+navigation now exposes only **Map** and **Report**. The starter screens and shared
+disclaimer content remain in source for development; no replacement visitor
+entry or inline caveats are added. This supersedes the earlier four-tab navigation
+and the requirement to expose a dedicated Disclaimers tab. Report draft ownership,
+tab-switch retention and explicit device-permission actions remain unchanged.
+
 ## December 7, 2026 — client-provided park report destinations
 
 The project owner supplied these client-provided email destinations:
