@@ -403,6 +403,11 @@ database, **Amazon S3** for report photos, **Amazon SES** for email and a
 **Cloudflare Queue** for email delivery. Deploying requires access to those
 accounts.
 
+To create these accounts and resources from scratch, for example when the
+Conservancy takes over production, follow the
+[Production Configuration Guide](CONFIGURATION.md). The steps below assume they
+already exist.
+
 1. Copy [`.env.example`](.env.example) to `.env.local` at the repository root
    and fill in the Neon connection strings. This file is ignored by Git; never
    commit it.
