@@ -148,9 +148,7 @@ test('opens the saved battlefield from its story and fits the full study area', 
     expect(south).toBeCloseTo(33.6981, 4);
     expect(east).toBeCloseTo(-84.4376, 4);
     expect(north).toBeCloseTo(33.7384, 4);
-    expect(
-      screen.getByText('Battle of Utoy Creek · Shaded core area / dashed study area'),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Battle of Utoy Creek' })).toBeOnTheScreen();
     expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
     await fireEvent(toggle(), 'valueChange', false);
     expect(visibleFeatures()).toHaveLength(1);

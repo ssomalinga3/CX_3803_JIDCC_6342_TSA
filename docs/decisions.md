@@ -454,6 +454,12 @@ survive in-session retry, choices stay editable, and unknown content
 starts hidden. Persistence across restarts is not added. Existing access rules,
 source caveats and report routing are unaffected.
 
+### December 7, 2026 — Researcher soil survey default
+
+The owner added Soil survey map units to Researcher alongside the soil key in
+Map details. The default applies to the published SSURGO layer when available.
+Visitor and Staff leave it off by default, and all presets retain the manual switch.
+
 ### Owner clarification — immediate layer changes
 
 The owner requested that preset and switch choices always update filters and

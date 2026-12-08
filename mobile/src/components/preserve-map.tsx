@@ -28,6 +28,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TrailLegend } from '@/components/trail-legend';
 import { SignalLegend } from '@/components/signal-legend';
+import { FieldLegends } from '@/components/field-legends';
+import { fieldLegend, fieldPaint } from '@/data/field-legend';
 import { hasSignal, signalClasses } from '@/data/signal';
 import { gisLayerProps, terrainLayerProps, deviceLocationLayerProps } from '@/data/map-layer-order';
 import { FeatureDetailSheet } from '@/components/feature-detail-sheet';
@@ -172,6 +174,10 @@ export default function PreserveMap() {
     location.status,
   );
   const snapshot = visibleSnapshot;
+  const fieldKeys = useMemo(
+    () => (snapshot && !is3d ? fieldLegend(snapshot) : []),
+    [snapshot, is3d],
+  );
   const details =
     selection && selection.snapshot === snapshot
       ? featureDetails(selection.snapshot, selection.id)
@@ -448,6 +454,7 @@ export default function PreserveMap() {
             />
             <Layer
               {...gisLayerProps('gis-field-fill')}
+              testID="gis-field-fill"
               type="fill"
               filter={[
                 'all',
@@ -455,10 +462,7 @@ export default function PreserveMap() {
                 ['==', ['geometry-type'], 'Polygon'],
                 ['!', DASHED_FIELD_LINE],
               ]}
-              paint={{
-                'fill-color': ['get', 'color'],
-                'fill-opacity': ['get', 'opacity'],
-              }}
+              paint={fieldPaint.area}
             />
             <Layer
               {...gisLayerProps('gis-buildings')}
@@ -503,6 +507,7 @@ export default function PreserveMap() {
             />
             <Layer
               {...gisLayerProps('gis-field-lines')}
+              testID="gis-field-lines"
               type="line"
               filter={[
                 'all',
@@ -511,13 +516,14 @@ export default function PreserveMap() {
                 ['!', DASHED_FIELD_LINE],
               ]}
               layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-              paint={{ 'line-color': ['get', 'color'], 'line-width': 2 }}
+              paint={fieldPaint.line}
             />
             <Layer
               {...gisLayerProps('gis-field-dashed-lines')}
+              testID="gis-field-dashed-lines"
               type="line"
               filter={['all', FIELD_CONTEXT, ['!=', ['geometry-type'], 'Point'], DASHED_FIELD_LINE]}
-              paint={{ 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [3, 2] }}
+              paint={fieldPaint.dashedLine}
             />
             <Layer
               {...gisLayerProps('gis-signal-samples')}
@@ -584,14 +590,10 @@ export default function PreserveMap() {
             />
             <Layer
               {...gisLayerProps('gis-field-points')}
+              testID="gis-field-points"
               type="circle"
               filter={['all', FIELD_CONTEXT, ['==', ['geometry-type'], 'Point']]}
-              paint={{
-                'circle-color': ['get', 'color'],
-                'circle-radius': 6,
-                'circle-stroke-color': '#fff',
-                'circle-stroke-width': 2,
-              }}
+              paint={fieldPaint.point}
             />
             <Layer
               {...gisLayerProps('gis-landmarks')}
@@ -1149,17 +1151,20 @@ export default function PreserveMap() {
                   All GIS layers are hidden. Basemap browsing remains available.
                 </MapPanelText>
               )}
-              {snapshot.layers
-                .filter((layer) => layer.layerType === 'field_context')
-                .map((layer) => (
-                  <MapPanelText key={layer.layerId} style={styles.note}>
-                    {layer.layerId === BATTLEFIELD_LAYER_ID
-                      ? 'Battle of Utoy Creek · Shaded core area / dashed study area'
-                      : layer.name}
-                  </MapPanelText>
-                ))}
               {trails && <TrailLegend entries={trails.legend} />}
               {hasSignal(snapshot) && <SignalLegend />}
+              <FieldLegends groups={fieldKeys} />
+              {snapshot.layers
+                .filter(
+                  (layer) =>
+                    layer.layerType === 'field_context' &&
+                    !fieldKeys.some(({ id }) => id === layer.layerId),
+                )
+                .map((layer) => (
+                  <MapPanelText key={layer.layerId} style={styles.note}>
+                    {layer.name}
+                  </MapPanelText>
+                ))}
             </>
           )}
         </View>
