@@ -11,7 +11,10 @@ from the trails. Staff and Researcher can enable any of these public overlays.
 ## Local import
 
 Start the local backend and migrate its PostGIS database as described in the
-[local startup guide](../local-startup.md). From the workspace root, run:
+[macOS runbook](../local-startup.md#2-terminal-a-database-and-api) or
+[Windows runbook](../windows-android.md#terminal-b-postgis-and-worker).
+Both include the full catalog import and verification. To refresh one overlay,
+run this from the workspace root:
 
 ```sh
 pnpm --dir backend db:import:field atlanta-npu
