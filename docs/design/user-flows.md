@@ -138,8 +138,9 @@ remain separate from public feature details.
 
 1. Tap the stacked-layers button beside the header in 2D or 3D with location off
    or denied. It is the sole Map entry point and stays available during GIS
-   loading or failure. At narrow widths and larger text sizes, the header wraps
-   and the button remains reachable. Show current
+   loading or failure. At narrow widths and larger text sizes, the title and
+   subtitle wrap, Layers stays on the top edge of the row, and the compass and
+   off-trail warning clear the header. Show current
    public catalog names, type descriptions, independent native switches and
    supported pillar badges only when metadata supplies them. Do not infer pillar
    assignments or fetch features again just to open the screen.

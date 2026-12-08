@@ -71,6 +71,10 @@ applies committed Drizzle migrations, and checks a PostGIS query through Drizzle
 It is safe to rerun and preserves existing database contents. `backend:dev`
 starts Wrangler with automatic reload, normally at `http://localhost:8787`.
 
+For a simulator with the full GIS catalog, follow the field import and catalog
+check in the [macOS runbook](../docs/development/local-startup.md#2-terminal-a-database-and-api)
+or the [Windows runbook](../docs/development/windows-android.md#terminal-b-postgis-and-worker).
+
 In another terminal:
 
 ```bash

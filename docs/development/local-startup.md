@@ -1,17 +1,13 @@
 # Run the complete local stack
 
-This is the editable command runbook for [PR #6](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/6),
-initially checked at commit `fa350c5`. Run commands from the repository root in
-macOS Terminal with zsh or bash. Update the verification record below when the
-commands or dependencies change.
+This runbook grew out of [PR #6](https://github.com/ssomalinga3/CX_3803_JIDCC_6342_TSA/pull/6).
+Run commands from the repository root in macOS Terminal with zsh or bash.
+Update the verification record below when the commands or dependencies change.
 
-The implemented end-to-end path is **iOS Simulator → Expo/Metro → local Wrangler
-Worker → Docker PostGIS**, rendering three synthetic GIS layers and five features.
-Reporting, authentication, email/S3, GPS, and durable offline storage are future
-work; they have no local service to start in this PR. The online basemap requires
-internet access. See the [integration guide](integration-branch.md) for branch
-ownership and merge instructions, and the [backend guide](../../backend/README.md)
-and [mobile guide](../../mobile/README.md) for component details.
+The local map path is **iOS Simulator → Expo/Metro → local Wrangler Worker →
+Docker PostGIS**. The online basemap requires internet access. See the
+[backend guide](../../backend/README.md) and [mobile guide](../../mobile/README.md)
+for component details.
 
 ## 1. Prerequisites and checkout
 
@@ -20,18 +16,8 @@ iOS Simulator runtime. Open Xcode once to finish setup and accept its license.
 An Expo account with access to `cx3803jidcc6342tsa` is needed only to obtain/build
 the native development client. Expo Go cannot load MapLibre.
 
-Check for local changes before switching. In an existing clean checkout:
-
-```sh
-git status --short
-git fetch origin
-git fetch origin pull/6/head
-git switch -c work/pr-6-local FETCH_HEAD
-```
-
-Use a new branch name if it already exists. This also works when the PR's source
-branch is checked out in another worktree. If already on PR #6 or a branch based
-on it, skip the checkout commands. Do not discard existing changes.
+Use the checkout you want to test. Check `git status --short --branch` before
+switching branches, and use the same checkout for the Worker, Metro, and GIS imports.
 
 Load nvm if your shell has not loaded it, then install the pinned tools and workspace:
 
@@ -72,32 +58,44 @@ use fixed ports 18787/18788.
 
 Use the same exports in every terminal that runs backend setup, tests, or shutdown:
 
+Before setup, review any existing `backend/.env` and shell overrides locally.
+Normally no backend environment file is needed. `DATABASE_URL` overrides the
+port-derived development URL. `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`
+overrides only the Worker's connection. Leave both unset to use the same local
+database for import and API requests. Keep credentials out of shared logs.
+
 ```sh
 nvm use
 export COMPOSE_PROJECT_NAME=cascade-springs-local
 export CASCADE_DB_PORT=55434
-pnpm backend:setup
-pnpm --dir backend db:import:source
-pnpm backend:dev --ip 127.0.0.1 --port 8787
+pnpm backend:setup && pnpm --dir backend db:import:source
 ```
 
-Keep the last command running. Setup generates Worker types, starts PostGIS,
-applies migrations, and checks a query through Drizzle. The import is repeatable.
-On later starts, repeat this block to apply any new migrations and data.
-No Cloudflare account or cloud deployment is needed.
+Setup generates Worker types, starts PostGIS, applies migrations, and checks a
+query through Drizzle. `db:import:source` publishes the core Cascade Springs GIS.
+For the full simulator catalog, also load the tracked
+[field snapshots](field-gis/README.md). The City park boundary is already part
+of the core import and uses the `cascade-map-boundary` layer ID.
 
-`db:import:source` publishes the supplied Cascade Springs GIS. After pulling a
-data change, re-run it against the same database the Worker reads (match
-`CASCADE_DB_PORT`) and reload the app. There is no synthetic demo seed: migration
-`0005_remove-demo-gis` deletes any demo rows left by older seeds, the API never
-serves demo-flagged layers, and the app drops them from saved caches.
+```sh
+(
+  set -e
+  for snapshot in data/field-gis/*.geojson; do
+    slug=${snapshot##*/}
+    slug=${slug%.geojson}
+    [ "$slug" = atlanta-park-boundary ] && continue
+    pnpm --dir backend db:import:field "$slug"
+  done
+)
+```
 
-Before setup, review any existing `backend/.env` and shell overrides locally.
-Normally no backend environment file is needed. `DATABASE_URL` overrides the
-port-derived development URL; `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`
-overrides only the Worker's connection. Leave both unset for these defaults, so
-the API and migration/import/check commands use the same database. Do not migrate
-or import into a remote database. Never paste credentials into this document.
+Both imports are repeatable. After pulling a data change, rerun them against the
+same database the Worker reads (match `CASCADE_DB_PORT`) and reload the app.
+Once both imports succeed, start the Worker and leave it running.
+
+```sh
+pnpm backend:dev --ip 127.0.0.1 --port 8787
+```
 
 ## 3. Terminal B: verify the live API
 
@@ -107,16 +105,17 @@ curl --fail --silent --show-error http://127.0.0.1:8787/ready
 curl --fail --silent --show-error http://127.0.0.1:8787/api/v1/layers
 ```
 
-Expect health `status: ok`, readiness `status: ok` and `database: ok`, and a
-catalog containing `cascade-map-boundary` and no demo layers.
-This executable smoke check asserts collection types and counts without printing
-geometry:
+Expect health `status: ok` and readiness `status: ok` with `database: ok`. Run this
+check from the repository root to verify the Worker serves the City boundary
+and all field layers in the current checkout. Set `PREVIEW_API_ORIGIN` if the
+Worker uses a different loopback port.
 
 ```sh
 nvm use
 node --input-type=module <<'NODE'
 import assert from 'node:assert/strict';
-const base = 'http://127.0.0.1:8787';
+import { readdir } from 'node:fs/promises';
+const base = process.env.PREVIEW_API_ORIGIN ?? 'http://127.0.0.1:8787';
 const get = async (path) => {
   const response = await fetch(base + path, { signal: AbortSignal.timeout(10000) });
   assert.equal(response.status, 200, path);
@@ -125,19 +124,23 @@ const get = async (path) => {
 assert.deepEqual(await get('/ready'), { status: 'ok', database: 'ok' });
 const { layers } = await get('/api/v1/layers');
 assert.ok(layers.every((layer) => layer.isDemo === false));
-for (const [id, type, count] of [['cascade-map-boundary', 'Polygon', 1]]) {
-  assert.ok(layers.some((layer) => layer.layerId === id));
-  const collection = await get(`/api/v1/layers/${id}/features`);
-  assert.equal(collection.type, 'FeatureCollection');
-  assert.equal(collection.features.length, count);
-  assert.ok(collection.features.every((feature) => feature.geometry.type === type));
-}
-console.log('PASS: PostGIS → Worker → preserve boundary layer / 1 feature');
+const snapshots = (await readdir('data/field-gis')).filter((name) => name.endsWith('.geojson'));
+assert.ok(snapshots.length, 'No field snapshots found');
+const expected = snapshots.map((name) =>
+  name === 'atlanta-park-boundary.geojson'
+    ? 'cascade-map-boundary'
+    : `cascade-field-${name.slice(0, -'.geojson'.length)}`,
+);
+const published = new Set(layers.map((layer) => layer.layerId));
+const missing = expected.filter((id) => !published.has(id));
+assert.equal(missing.length, 0, `Missing GIS layers: ${missing.join(', ')}`);
+const boundary = await get('/api/v1/layers/cascade-map-boundary/features');
+assert.equal(boundary.type, 'FeatureCollection');
+assert.equal(boundary.features.length, 1);
+assert.equal(boundary.features[0].geometry.type, 'MultiPolygon');
+console.log(`Verified all ${expected.length} field snapshots in the public catalog (${layers.length} total layers).`);
 NODE
 ```
-
-The exact counts assume only the seeded public catalog. Reconcile expectations
-when adding public data.
 
 ## 4. Native iOS client: first time only
 
@@ -213,15 +216,15 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 xcrun simctl openurl booted 'cascade-springs://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8082'
 ```
 
-Expect the demo GIS to add one purple boundary polygon (the approximate preserve
-boundary), alongside the source-map trails and landmarks, fitted into view. Keep
-the synthetic-data warning visible. No location permission is requested.
-Check pan/pinch, zoom, and Return to preserve manually.
+Expect the map to frame the preserve boundary, source trails, and landmarks.
+Open **Choose GIS Layers → More layers** in 2D to find the field overlays.
+Their visibility follows the active preset and the layer switches. Check
+pan/pinch, zoom, and Return to preserve manually.
 
 For failure/retry verification, stop **only Terminal A's Worker** with Ctrl+C.
-Reload the app; expect API unavailable and **Retry layers**, with basemap browsing
-still available. Restart Terminal A's dev command, then tap **Retry layers**;
-expect all five features again. This checks recovery, not offline persistence.
+Reload the app and look for recovery controls in the map or layer picker. A
+previously loaded GIS snapshot can remain visible. Restart Terminal A's dev
+command, retry the GIS load, and confirm the field overlays are available again.
 
 ## 6. Automated verification (Terminal C)
 
@@ -283,6 +286,8 @@ Keep `.env.local`; rebuild the native client only when needed. Do not use
   `/api/v1/layers` returns the expected catalog before reloading the app.
 - **Missing Worker types:** rerun `pnpm backend:setup` before type checks.
 - **Empty GIS:** confirm you seeded the same database the Worker uses.
+- **Missing field overlays:** run the catalog check in section 3. Import the
+  missing snapshots into the same database the Worker uses, then reload the app.
 - **Stale API URL:** restart this checkout's Metro and reload the app. Check for
   another server on 8082 before clearing caches or stopping processes.
 - **No installed client / simctl unavailable:** follow section 4 and check
@@ -294,6 +299,17 @@ Keep `.env.local`; rebuild the native client only when needed. Do not use
 Update this section after rerunning the commands. Record the date, commit,
 environment, passed checks, blockers, and native/device limitations separately.
 
+### Full field catalog
+
+Verified December 7, 2026 on macOS against `d6d887d` using Node 24.21.0, pnpm
+10.26.2, zsh, and PowerShell 7.5.4. Both catalog checks reported all 12 missing
+overlays after loading only the core GIS into a fresh Docker PostGIS database.
+The zsh import and PowerShell repeat import both passed, and the Worker served
+23 public layers covering all 13 field snapshots, including the City boundary.
+This walkthrough exercised the backend commands. PowerShell ran on macOS.
+
+### Original PR #6 setup
+
 Verified November 1, 2026 (America/New_York), against PR #6 commit `fa350c5`
 plus these documentation changes, on branch `docs/pr-6-local-startup`:
 
@@ -302,7 +318,7 @@ plus these documentation changes, on branch `docs/pr-6-local-startup`:
 | Environment             | macOS 15.7.9, Xcode 16.4, iPhone 16 / iOS 18.6; Node 24.21.0, pnpm 10.26.2, Docker 28.3.2                                                              |
 | Dependency installation | `CI=true pnpm install --frozen-lockfile` passed; lockfile unchanged                                                                                    |
 | Fresh local database    | `backend:setup` and `db:seed` passed with a newly created `cascade-springs-local` volume on 55434                                                      |
-| Live API                | Worker on 8787; health and the exact Node smoke-check block above passed: three layers / five features                                                 |
+| Live API                | Worker on 8787; health and the original PR #6 smoke check passed: three layers / five features                                                         |
 | Native rendering        | Existing EAS development client connected to this checkout's Metro on 8082; screenshot inspected, all five features and synthetic-data warning visible |
 | Workspace verification  | `pnpm verify` passed: formatting, lint, type checks, 24 backend unit tests (9 DB tests skipped here), 32 mobile tests, iOS/Android JavaScript exports  |
 | Database integration    | `pnpm --dir backend test:integration`: all 33 backend tests passed, including the 9 DB cases                                                           |
