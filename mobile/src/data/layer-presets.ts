@@ -10,7 +10,7 @@ export const layerPresets = [
   {
     id: 'researcher',
     label: 'Researcher',
-    description: 'Staff layers plus cell-signal source observations.',
+    description: 'Staff layers plus cell-signal observations and soil survey map units.',
   },
 ] as const;
 export type LayerPreset = (typeof layerPresets)[number]['id'];
@@ -31,7 +31,10 @@ export function hiddenForPreset(layers: Layers, preset: LayerPreset): ReadonlySe
         if (preset === 'visitor') return true;
         if (context.has(layer.layerType)) return false;
         if (layer.layerType === 'terrain' && layer.layerId === terrain) return false;
-        return !(preset === 'researcher' && layer.layerType === 'cell_signal');
+        return !(
+          preset === 'researcher' &&
+          (layer.layerType === 'cell_signal' || layer.layerId === 'cascade-field-ssurgo-soils')
+        );
       })
       .map((layer) => layer.layerId),
   );

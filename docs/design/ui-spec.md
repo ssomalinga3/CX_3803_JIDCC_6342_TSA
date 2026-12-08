@@ -307,6 +307,19 @@ and [expanded](../images/j6-73-panel-expanded-ios26.png) captures show that
 earlier panel with public/demo GIS and location off. The current two-position
 panel has a separate [verification record](../development/map-panel-height.md).
 
+### Field overlay keys
+
+Map details groups keys by visible layer in 2D. Each group has a heading,
+symbols and text labels that wrap at larger text sizes. The panel uses its
+vertical scroll for the field keys. Trail colors and cell-signal classes keep
+their existing keys. In 3D, the panel describes USGS elevation and the trails
+drawn in the terrain view.
+
+The field keys use the same visible GIS snapshot and style inputs as the
+geometry. Saved public GIS provides the same keys offline. Repeated symbols
+share a key entry. Tap a feature for its specific source class, soil unit or
+station identifier. See the [layer coverage and verification record](../development/field-gis/map-keys.md).
+
 ## Foreground GPS progress — November 4, 2026
 
 J6-14 now adds an explicit Follow my location action, foreground permission, a moving
@@ -471,8 +484,9 @@ Crowded taps follow landmark → trail → sample priority. See the
 The owner requested Visitor, Staff and Researcher starting sets. The chooser adds
 three radio options under Presets. Visitor is the fresh-session
 default: trails, boundary and landmarks. Staff adds physical/natural context and
-one elevation source; Researcher also adds cell-signal observations. The initial
-engineering mapping and source fallback are in the [preset contract](../development/layer-presets.md).
+one elevation source. Researcher also enables cell-signal observations and
+Soil survey map units when available. The soil key appears with the soil
+geometry in 2D. See the [preset contract](../development/layer-presets.md).
 Preset selection and manual adjustments apply immediately. Done only closes the
 chooser; the separate Back button is removed. Native iOS edge-swipe and Android
 system back retain changes. The iOS stack gesture is explicitly enabled.
