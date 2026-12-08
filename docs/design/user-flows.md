@@ -38,7 +38,7 @@ offline restart/retry remains separate; API tests do not establish device paths.
 | Submit a field report | Report tab → choose issue/destination → Add Details with photos, optional commentary, and consented GPS/time → Submit Report → Sending → Sent or Failed. | Follow Figma scenario 3's route-first order; D-08 records S3's camera-first discrepancy. Preserve details for retry. Server acceptance does not mean an email was delivered. |
 | Report offline | Capture report → submit while offline → see pending state → close/reopen app → report and photos remain → reconnect → automatic upload → see accepted state. | Interrupted/replayed uploads produce one observation and preserve delivery mode/recipients. Guest sync requires no sign-in. A local draft is never labeled sent. S3 story 9; S8. |
 | Route to self/team | Custom Destination → Geotagged Report Details → Recipient Emails → Review & Send → Sent or Recipient/Send Failure. Allow one or more removable addresses and show who will receive the report. | Guests supported. Send only to listed addresses; park administrators cannot view the report. Failure retains the private draft for correction, never park fallback. D-03 covers schema/delivery mechanics. |
-| Review personal reports | Open own-report list → select a report → see saved status and any supported follow-ups. | Require proof of ownership for account/guest report access; guest recovery and follow-up storage remain open. A null user ID or report ID does not authorize access. Do not promise a messaging thread absent a design. |
+| Review personal reports | Open own-report list → select a report → see saved status and any supported follow-ups. | Use installation-scoped receipts and per-report ownership secrets; cross-device recovery and follow-up storage remain open. A null user ID or report ID does not authorize access. Do not promise a messaging thread absent a design. |
 | Learn site history | Enable history layer → select landmark → read text/images → return to map. Proximity may offer a small prompt without preventing manual selection. | Location and content must match. Proximity behavior is open; AR is stretch and is not required for normal historical content. S3 story 8; S4 scenario 4. |
 | Manage a report | Authorized staff opens park-routed report table/map → filters by pillar/category/status/date → inspects report → updates permitted status/routing or exports selected records. | Custom-recipient reports are excluded from all staff views, direct access, media, exports, and mutations, even for administrators. Remaining Worker permissions, status transitions, and export format require decisions. S3 story 7; S8. |
 | Access safety information | Emergency Hub → Exact Location or Confirm Location Share → review location/recipients → Confirm & share → shared/failure state. Calling follows Confirm 911 Call → Phone Handoff. | Follow Figma scenario 7. Calling, sharing, and reports are separate; no data is sent before confirmation. Reference content works offline; show location-unavailable fallback. The live emergency-report frame remains stretch. |
@@ -331,3 +331,22 @@ Data access and private-report exclusions remain server-enforced in every preset
    this feature adds no offline pack or durable basemap choice. Record device,
    compilation, JavaScript exports and automated evidence separately in the
    [implementation record](../development/basemap-options.md).
+
+
+## My Reports acceptance path
+
+1. Submit a report to a dummy recipient in local development with sending disabled.
+2. Leave acceptance through Back to Map. Open Submitted reports → saved card.
+   Confirm capture/acceptance times, content, recipients and authorized photo.
+3. Force quit/reopen; the encrypted history survives clearing the active draft.
+4. With the API unavailable, retain the list/submitted metadata and show a refresh
+   error; do not claim live delivery state or show a persisted photo URL.
+5. Reject malformed tokens before storage; another guest, unknown ID and claimed
+   administrator receive no report/photo data. Optional account fields grant no
+   guest access.
+6. Expire a photo grant, then explicitly reload for fresh authorization. Leaving
+   the detail screen/backgrounding clears temporary grants.
+7. Fail a local history save after server acceptance: retain the receipt, retry
+   saving and never create a second report. Empty history offers Create a report.
+
+See [evidence and remaining checks](../development/my-reports.md).

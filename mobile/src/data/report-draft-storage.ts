@@ -7,6 +7,12 @@ import {
 } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
+import { rememberReport } from './report-history-storage';
+import {
+  acceptedReportHistory,
+  parseReportHistoryEntry,
+  type ReportHistoryEntry,
+} from './report-history';
 import {
   parseReportOptions,
   parseReportReceipt,
@@ -27,6 +33,7 @@ export type SavedReportDraft = {
   prepared?: PreparedReport;
   attempted: boolean;
   receipt?: ReportReceipt;
+  historyEntry?: ReportHistoryEntry;
   retryAt: number;
   retryable?: boolean;
   retryCount?: number;
@@ -185,6 +192,9 @@ export function saveReportDraft(draft: SavedReportDraft): Promise<void> {
       if (target.exists) target.delete();
       temporary.move(target);
       if (draft.receipt) {
+        await rememberReport(
+          draft.historyEntry ?? acceptedReportHistory(draft.apiUrl, draft.receipt),
+        );
         for (const file of slots()) {
           if (file.uri !== target.uri && file.exists) file.delete();
         }
@@ -245,6 +255,15 @@ export function restoreReportDraft(apiUrl: string): Promise<SavedReportDraft | u
       if (draft.receipt) {
         if (!draft.identity) throw storageFailure();
         draft.receipt = parseReportReceipt(draft.receipt, draft.identity);
+        if (draft.historyEntry) {
+          draft.historyEntry = parseReportHistoryEntry(draft.historyEntry);
+          if (
+            draft.historyEntry.apiUrl !== apiUrl ||
+            draft.historyEntry.receipt.observation_id !== draft.receipt.observation_id ||
+            draft.historyEntry.receipt.client_submission_id !== draft.receipt.client_submission_id
+          )
+            throw storageFailure();
+        }
       }
       return draft;
     } catch (error) {

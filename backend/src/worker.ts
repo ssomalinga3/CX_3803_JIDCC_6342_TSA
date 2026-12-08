@@ -10,12 +10,14 @@ import { resolveQueuedObservation } from './modules/reports/submissions.repo.js'
 
 const bindings = env as unknown as Record<string, unknown>;
 const connectionString = () => env.HYPERDRIVE.connectionString;
+const reporting = developmentReporting(bindings, connectionString, (id) =>
+  enqueueReportEmail(env.REPORT_EMAIL_QUEUE, id),
+);
 const app = createApp({
   layers: createLayersRepository(connectionString),
   checkReadiness: () => checkDatabase(connectionString()),
-  reporting: developmentReporting(bindings, connectionString, (id) =>
-    enqueueReportEmail(env.REPORT_EMAIL_QUEUE, id),
-  ),
+  reporting,
+  reportHistory: reporting?.history,
 });
 app.listen(3000);
 

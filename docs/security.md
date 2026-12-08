@@ -170,3 +170,20 @@ Only after the gate passes may a public map key enter the mobile bundle through
 ignored local/build configuration. Do not commit values or put them in Jira,
 screenshots, fixtures or logs. Expo public configuration is visible to the device,
 not secret storage.
+
+
+## My Reports ownership and local privacy
+
+Past-report reads require the original per-report 256-bit device secret. Validate
+64 hexadecimal characters, hash decoded bytes with SHA-256, and match the digest
+and observation ID in the database before selecting media keys or delivery state.
+Optional account references and staff-role headers do not bypass this boundary.
+Custom-recipient records remain excluded from staff access.
+
+SecureStore retains ownership secrets separately from an AES-GCM encrypted
+receipt/metadata index. Its encryption key uses
+`WHEN_UNLOCKED_THIS_DEVICE_ONLY`; no secret, presigned URL or image bytes belong
+in that index. Temporary image grants last 60 seconds, use no disk image cache,
+and are cleared on screen blur/background or expiry. Do not log bearer tokens,
+presigned URLs or coordinates. Loss of installation data/keys has no recovery
+promise; see [My Reports](development/my-reports.md).

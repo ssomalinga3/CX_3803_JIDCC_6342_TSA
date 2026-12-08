@@ -1,5 +1,41 @@
 # Open decisions and source reconciliation
 
+## December 7, 2026 — Submitted reports bottom tab
+
+The owner subsequently requested **Submitted reports** as a third bottom tab,
+alongside **Map** and **Report**, on native and web. It opens the existing
+installation-scoped history; details retain bearer-authorized access. This
+supersedes the two-tab limitation below. Explore and Disclaimers remain hidden.
+Tab switches retain the active draft. The history root has no back button;
+report details return to Submitted reports. Existing `/my-reports` links redirect
+to `/submitted-reports`.
+
+
+## December 7, 2026 — installation-scoped My Reports
+
+The owner requested past-report access without username/password accounts, using
+256-bit per-report device secrets as 64-character hexadecimal bearer tokens.
+The server retains only SHA-256 digests of decoded secret bytes. The original
+secret authorizes report details and temporary private photo grants; report IDs,
+null account references and claimed staff roles grant no access.
+
+Submitted reports is a read-only history screen following Figma 51:101, now
+available through its own bottom tab as clarified above. The installation retains an encrypted receipt
+index and submitted metadata after completing the active draft. It pages that
+local index in groups of 20 and authorizes each detail/photo separately with its
+existing per-report secret. There is no global guest-list endpoint: independent
+per-report credentials cannot enumerate all reports without introducing a new
+identity contract. This is the installation-scoped implementation of J6-42;
+a server-side paginated list under a shared identity remains outside this change.
+
+Losing device data or ownership secrets can lose history access. Cross-device
+recovery and staff follow-up messaging remain open; prototype follow-up examples
+are not implemented as fictional messages. Previously completed receipts that
+older app versions deleted cannot be reconstructed automatically. The optional
+account reference already exists and adds no guest authorization behavior.
+See [implementation and verification](development/my-reports.md).
+
+
 ## December 7, 2026 — Map and Report navigation for the client demo
 
 The owner requested removing Explore and Disclaimers from the bottom navigation

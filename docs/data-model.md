@@ -164,3 +164,14 @@ Properties retain source half-pixel coordinates and positioning uncertainty; IDs
 encode the extraction version and source pixel, independently of fitted map position.
 No exact reading, measurement unit, carrier, device or survey date is inferred.
 See [registration/extraction evidence](../data/cascade-springs-gis/SIGNAL.md).
+
+
+## Installed My Reports storage
+
+The existing nullable `observation.account_id` reserves future account linkage;
+no schema migration or account DTO is needed for guest history. Owner reads match
+`observation_id` and `guest_secret_digest`, with no account authorization fallback.
+Photo positions map to existing private `observation_image` references and email
+states come from `report_notification`. The device stores an encrypted receipt
+index plus submitted metadata, scoped to its exact API URL and submission ID.
+Ownership secrets remain separate in SecureStore. See [My Reports](development/my-reports.md).
