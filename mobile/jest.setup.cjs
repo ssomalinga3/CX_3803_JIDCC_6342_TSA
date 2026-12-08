@@ -34,6 +34,7 @@ jest.mock('expo-router', () => {
   const mockFocusState = { focused: true };
   return {
     mockFocusState,
+    useLocalSearchParams: jest.fn(() => ({})),
     router: {
       push: jest.fn(),
       back: jest.fn(),

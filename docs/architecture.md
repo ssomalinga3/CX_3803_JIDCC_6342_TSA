@@ -226,3 +226,14 @@ an exhaustive coverage or ongoing quota monitor. Failure removes the remote
 basemap source to stop requests and offers explicit Retry / Use Standard map.
 No automatic fallback loop, backend relay, server tile cache or new dependency is
 added. See [provider and verification details](development/basemap-options.md).
+
+
+## Owner report history
+
+The mobile application owns the installation-scoped encrypted receipt index and
+per-report SecureStore secrets. A separate owner-read service authorizes through
+its repository before exposing details or requesting private S3 grants from the
+photo adapter. HTTP bearer validation and no-store responses stay in its router;
+notification transport remains in the existing delivery adapter. No account
+system, global guest enumeration or server-side staff messaging is introduced.
+See [My Reports](development/my-reports.md).

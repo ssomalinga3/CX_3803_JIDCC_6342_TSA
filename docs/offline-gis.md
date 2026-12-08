@@ -189,3 +189,18 @@ snapshot. Their full coverage stays available in the layer chooser while the
 initial map fit continues to use the preserve's base GIS. See the
 [field GIS import guide](development/field-gis/README.md) for the local import
 command and per-source verification.
+
+
+## Offline personal report history
+
+Accepted receipts and submitted metadata remain in a separate encrypted history
+index after the active draft/photos are cleared. Two authenticated snapshots keep
+the preceding copy available after an interrupted replacement. History-write
+failure preserves the accepted receipt and offers save retry without resubmitting.
+There is no silent eviction when the index reaches its 4 MiB/10,000-entry bound.
+
+The list and cached submitted details work offline. Live notification state and
+private photos require a connection and ownership authorization; photos and
+presigned URLs are never persisted in history. A pending draft is shown separately
+from accepted reports. Previously discarded receipts and lost device keys cannot
+be recovered automatically. See [My Reports](development/my-reports.md).
