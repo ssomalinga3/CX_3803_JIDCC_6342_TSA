@@ -112,7 +112,7 @@ test('collapsing and expanding the HUD preserves live following without a camera
   const calls = mockEaseTo.mock.calls.length;
   const permissionCalls = permission.mock.calls.length;
   await userEvent.setup().press(screen.getByRole('button', { name: 'Collapse map details' }));
-  await userEvent.setup().press(screen.getByRole('button', { name: 'Show all map information' }));
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Show map details' }));
   expect(follow()).toBeSelected();
   expect(watch).toHaveBeenCalledTimes(1);
   expect(permission).toHaveBeenCalledTimes(permissionCalls);

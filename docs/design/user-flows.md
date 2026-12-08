@@ -48,21 +48,21 @@ For release verification, exercise the normal and exception paths on iOS, then t
 ### Collapsible map panel acceptance (J6-73)
 
 1. Open Map with location off or denied. Drag the panel header down to reveal
-   more map, then up through details and full content. Also use the explicit
-   Expand/More, Show less and Collapse buttons. No search input is added.
+   more map, then up to its original opening height. Confirm a further upward
+   drag or fling stays at that height. Use the Expand and Collapse buttons and
+   accessibility actions to reach the same two positions.
 2. Pan/zoom the map, choose layers/basemap and repeat the panel gestures. Camera,
    mounted renderer, selections and GIS requests must remain unchanged by the
    panel. Repeat while following fresh GPS; no new permission/watch or camera
    command should be caused by the panel itself.
-3. Scroll expanded content and the horizontal trail legend. Neither gesture
-   should drag the panel or pan the map. Access retry, settings and layer actions
+3. Scroll the Map details content and the horizontal trail legend. Neither gesture
+   should move the panel or pan the map. Access retry, settings and layer actions
    after expanding. Open reporting from the Report tab. Hidden collapsed controls
    must not receive touches or screen-reader focus. Map controls/attribution remain usable.
 4. Interrupt a drag, background/resume, revisit Map, change text size and enable
    Reduce Motion. Check predictable settling, retained session state, scrollable
    content and non-gesture accessibility actions. Repeat in 3D without restarting
-   its WebView because of panel movement. iOS 26 is the primary native target;
-   Android native acceptance is deferred under the current owner direction.
+   its WebView because of panel movement. Check iOS 26 and Android.
 
 ### Public feature detail acceptance (J6-20)
 
