@@ -306,8 +306,9 @@ development build, scan the QR code with the camera. The first load can take a
 few minutes while Metro bundles the code.
 
 The app opens on the **Map** tab. Use the **Layers** button in the map header to
-choose layers, the location button to show your position, and the **Report**
-tab to submit an observation.
+choose layers, the location button to show your position, the **Report** tab
+to submit an observation, and **Submitted reports** to revisit reports sent
+from this device.
 
 ## 8. Optional: run the backend locally
 
@@ -369,7 +370,8 @@ In the app, confirm that:
 1. The map shows the preserve boundary, colored trails and landmarks.
 2. **Layers** lists the GIS layers and presets, and toggling a layer changes the map.
 3. Tapping a landmark opens its detail sheet.
-4. The **Report** tab opens the report form.
+4. The **Report** tab opens the report form, and **Submitted reports** opens
+   the list of reports sent from this device.
 
 Developers can also run the automated checks (formatting, lint, type checks,
 unit tests and JavaScript bundle builds):
