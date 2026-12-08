@@ -240,6 +240,19 @@ map header opens the chooser. Its accessibility label is “Choose GIS layers.�
 It remains available while the map or catalog loads and when the bottom map
 panel is collapsed. [J6-80](https://gatech-team-f1s41wh9.atlassian.net/browse/J6-80)
 
+The floating row uses 16-point side gutters and an 8-point gap below the top
+safe area. The title card and separate 52-point Layers button share a top edge.
+The card uses the available width on phones. The title and subtitle wrap and
+scale up to twice their default size to preserve room for map controls. The
+compass clears the measured header, and the off-trail warning appears below the
+row. [Apple layout guidance](https://developer.apple.com/design/human-interface-guidelines/layout)
+
+Verified with local development clients on December 3, 2026. On iOS 26.3, the
+header wrapped at the largest Dynamic Type setting and Layers opened from 2D
+and 3D. On Android 16 (API 36), Layers opened at default text size and Done
+returned to the map. [iOS screenshot](../images/ios-map-header-spacing.png) ·
+[Android screenshot](../images/android-map-header-spacing.png).
+
 ## Collapsible map panel (J6-73)
 
 The map panel inherits the white surface, 20-point upper corners and 18-point
