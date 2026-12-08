@@ -1,10 +1,11 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { MapPanelText } from '@/components/map-panel-text';
 import { signalClasses } from '@/data/signal';
 
 export function SignalLegend() {
   return (
     <View>
-      <Text style={styles.title}>Cell-signal classes</Text>
+      <MapPanelText style={styles.title}>Cell-signal classes</MapPanelText>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator
@@ -20,7 +21,7 @@ export function SignalLegend() {
             style={styles.item}
           >
             <View style={[styles.dot, { backgroundColor: c.color }]} />
-            <Text style={styles.label}>{c.label}</Text>
+            <MapPanelText style={styles.label}>{c.label}</MapPanelText>
           </View>
         ))}
       </ScrollView>

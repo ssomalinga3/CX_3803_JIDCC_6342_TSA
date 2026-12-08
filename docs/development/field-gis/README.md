@@ -8,6 +8,9 @@ and relevant attributes. Initial map framing follows the existing preserve
 datasets so regional overlays remain usable without moving the camera away
 from the trails. Staff and Researcher can enable any of these public overlays.
 
+[Map details keys](map-keys.md) explains the covered symbols, their source
+classifications, and acceptance evidence.
+
 ## Local import
 
 Start the local backend and migrate its PostGIS database as described in the

@@ -1,7 +1,8 @@
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { MapPanelText } from '@/components/map-panel-text';
 import type { TrailLegendEntry } from '@/data/trail-presentation';
 
 export function TrailLegend({ entries }: { entries: TrailLegendEntry[] }) {
@@ -12,13 +13,13 @@ export function TrailLegend({ entries }: { entries: TrailLegendEntry[] }) {
   if (entries.length === 0) return null;
   return (
     <View style={styles.container}>
-      <Text
+      <MapPanelText
         pointerEvents="none"
         style={styles.title}
         onLayout={(event) => setTitleHeight(event.nativeEvent.layout.height)}
       >
         Trail colors
-      </Text>
+      </MapPanelText>
       <View style={styles.strip}>
         <ScrollView
           horizontal
@@ -57,7 +58,9 @@ export function TrailLegend({ entries }: { entries: TrailLegendEntry[] }) {
                   ]}
                 />
               </View>
-              <Text style={styles.label}>{entry.name.replace(/ Trails?$/, '')}</Text>
+              <MapPanelText style={styles.label}>
+                {entry.name.replace(/ Trails?$/, '')}
+              </MapPanelText>
             </View>
           ))}
         </ScrollView>

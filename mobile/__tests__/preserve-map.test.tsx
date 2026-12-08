@@ -148,9 +148,7 @@ test('opens the saved battlefield from its story and fits the full study area', 
     expect(south).toBeCloseTo(33.6981, 4);
     expect(east).toBeCloseTo(-84.4376, 4);
     expect(north).toBeCloseTo(33.7384, 4);
-    expect(
-      screen.getByText('Battle of Utoy Creek · Shaded core area / dashed study area'),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Battle of Utoy Creek' })).toBeOnTheScreen();
     expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
     await fireEvent(toggle(), 'valueChange', false);
     expect(visibleFeatures()).toHaveLength(1);
@@ -272,7 +270,7 @@ test('panel movement and content measurement preserve the native map and browsin
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeEnabled();
     const layersButton = screen.getByRole('button', { name: 'Choose GIS layers' });
     expect(layersButton).toBeEnabled();
-    await userEvent.setup().press(screen.getByRole('button', { name: 'Show all map information' }));
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Show map details' }));
     expect(screen.getByRole('button', { name: 'Choose GIS layers' })).toBe(layersButton);
     expect(screen.queryByRole('button', { name: 'Report an issue' })).not.toBeOnTheScreen();
     expect(screen.getByTestId('preserve-map')).toBe(map);
