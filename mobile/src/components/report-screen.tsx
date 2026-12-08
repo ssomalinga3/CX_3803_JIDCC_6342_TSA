@@ -514,10 +514,15 @@ export function ReportScreen() {
           {privacy}
         </View>
         <View style={styles.footer}>
-          {button('Back to Map', () => {
-            draft.finish();
-            map();
-          })}
+          {button('View submitted reports', () => router.push('/submitted-reports'))}
+          {button(
+            draft.storageState === 'error' ? 'Retry saving report history' : 'Back to Map',
+            () => {
+              void draft.finish().then((finished) => {
+                if (finished) map();
+              });
+            },
+          )}
         </View>
       </>
     );
@@ -589,9 +594,24 @@ export function ReportScreen() {
             <Text style={styles.backText}>‹ {backLabel}</Text>
           </Pressable>
         )}
-        <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
-          {title}
-        </Text>
+        <View style={styles.between}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, styles.flex, { color: theme.text }]}
+          >
+            {title}
+          </Text>
+          {step !== 'sending' && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Submitted reports"
+              onPress={() => router.push('/submitted-reports')}
+              style={styles.historyLink}
+            >
+              <Text style={styles.backText}>Submitted reports</Text>
+            </Pressable>
+          )}
+        </View>
       </View>
       <ScrollView
         testID="report-scroll"
@@ -648,6 +668,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 16, paddingBottom: 16 },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingRight: 20 },
   backText: { color: blue, fontSize: 17 },
+  historyLink: { minHeight: 44, justifyContent: 'center' },
   title: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.4 },
   content: { padding: 16, gap: 16, flexGrow: 1 },
   body: { fontSize: 17, lineHeight: 22, letterSpacing: -0.4 },

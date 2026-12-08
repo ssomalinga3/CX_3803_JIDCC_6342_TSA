@@ -21,6 +21,7 @@ export default function TabLayout() {
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="layers" options={{ gestureEnabled: true }} />
+              <Stack.Screen name="my-reports" options={{ gestureEnabled: true }} />
             </Stack>
           </ReportDraftProvider>
         </MapGisProvider>

@@ -34,7 +34,7 @@ The [J6-31 mobile form](../development/mobile-reporting.md) implements the
 route-first reporting frames for the approved custom-only development scope.
 
 J6-72 exposes this same form through the Report bottom tab on Android and iOS.
-The owner-approved December 7 demo navigation has only **Map** and **Report**;
+The updated December 7 navigation has **Map**, **Report** and **Submitted reports**;
 Explore and Disclaimers are removed from native and web tab controls. Their
 source screens remain for development. Open the form from the Report tab. Tab changes keep
 entered content and submission state, and permission prompts remain action-based.
@@ -56,7 +56,7 @@ navigation-only change; no native dependencies or configuration were changed.
 | [Location permission](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=17-4), [active navigation](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=17-26), [trail safety](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=17-61) | Native permission request; map/trails, position, pan/zoom/recenter, and trail-boundary warning. Denial preserves map browsing. |
 | [Choose GIS Layers](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=32-40), [layers applied](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=32-116) | Dedicated selection screen with descriptive rows, pillar badges, individual toggles, and Done. The owner’s immediate-filter clarification removes Map back; Done only closes. Follow Figma's screen layout; Jira's “drawer” terminology needs reconciliation in D-08. J6-19 requires trails above other layers. |
 | [Route the Report](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=51-91), [Add Details](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=51-93) | Choose issue/destination first, then photos, commentary, automatic GPS/time, and Submit Report. Show the destination. Preserve [sending](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=51-95), [sent](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=51-97), and [failed](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=51-99) states. |
-| [My Reports](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=51-101) | Use the existing personal-report surface; ownership access and follow-up storage remain backend decisions. |
+| [My Reports](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=51-101) | Use the existing personal-report surface; use installation-scoped bearer ownership for read-only details/photos; cross-device recovery and follow-up storage remain open. |
 | [Recipient Emails](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=66-260), [Review & Send](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=66-262) | Custom flow allows one or more removable email recipients and review before sending, only to listed addresses. [Recipient/send failure](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=66-266) retains the draft. D-03 covers backend enforcement and schema. |
 | [Nearby History Prompt](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=52-186), [History Detail](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=52-188) | Preserve prompt and manual marker/detail entry. [AR Reconstruction](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=52-190) remains stretch. |
 | [Offline GIS Availability](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=66-245), [Report Queued](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=66-249), [Connection Restored](https://www.figma.com/design/zotPKNdYIDv72Bc1mc57CQ/mid-fidelity-prototype?node-id=66-251) | Show offline availability, locally retained photos/location/text, waiting-to-send status, automatic sending, Check connection, and Edit draft. Pending is distinct from sent. |
@@ -491,3 +491,14 @@ accessible above the map dock, with complete source credits in the native map
 attribution control. Basemap age/accuracy/privacy caveats live in Disclaimers.
 The original Figma layer chooser and current Elevation control are the interaction
 references; no new Figma basemap frame is claimed.
+
+
+## My Reports implementation
+
+Submitted reports has its own bottom tab, with shortcuts from Report’s header
+and acceptance screen. The history root has no back button. Follow Figma 51:101 for the title, descriptive text, rounded cards
+and status badges. Cards show accepted receipts or the active saved draft; select
+an accepted card for read-only submitted content, recipient email state and
+individually authorized photos. Empty, unavailable, offline and expired-photo
+states offer clear recovery actions. No staff messaging thread is promised.
+See [My Reports](../development/my-reports.md).

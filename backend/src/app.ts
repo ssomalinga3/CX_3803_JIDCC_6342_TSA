@@ -1,6 +1,8 @@
 import { layersRouter } from './modules/gis/layers.router.js';
 import { reportsRouter } from './modules/reports/reports.router.js';
 import type { ReportSubmissionService } from './modules/reports/submissions.js';
+import { ownerReportsRouter } from './modules/reports/owner-reports.router.js';
+import type { OwnerReportsService } from './modules/reports/owner-reports.js';
 import type { LayersRepository } from './modules/gis/types.js';
 import express, {
   type ErrorRequestHandler,
@@ -13,6 +15,7 @@ export interface AppDependencies {
   layers?: LayersRepository;
   checkReadiness?: () => Promise<void>;
   reporting?: ReportSubmissionService;
+  reportHistory?: OwnerReportsService;
 }
 
 export function createApp(dependencies: AppDependencies = {}): Express {
@@ -49,6 +52,8 @@ export function createApp(dependencies: AppDependencies = {}): Express {
 
   app.use('/api/v1/layers', layersRouter(dependencies.layers));
   if (dependencies.reporting) app.use('/api/v1', reportsRouter(dependencies.reporting));
+  if (dependencies.reportHistory)
+    app.use('/api/v1', ownerReportsRouter(dependencies.reportHistory));
 
   // Fallback 404 using the structured error envelope from docs/api.md.
   app.use((_req: Request, res: Response) => {

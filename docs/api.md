@@ -216,3 +216,22 @@ is supplied. Full selected source data totals ten layers / 808 features. Existin
 GeoJSON endpoints, bbox filtering, public/private restrictions and caching remain
 unchanged; no new endpoint or live connectivity API is introduced. Failed or
 incomplete signal snapshots use mobile's visible GIS error/retry path.
+
+
+## Owner-authorized report reads
+
+The active reporting configuration exposes `GET /api/v1/observations/:id` and
+`GET /api/v1/observations/:id/photos/:position` (zero-based positions 0–2).
+Both require `Authorization: Bearer <64 hexadecimal characters>`. Malformed or
+missing tokens return 401 before storage access; unknown records, wrong owners
+and missing photos return the same generic 404. Responses use `Cache-Control:
+no-store` and `Referrer-Policy: no-referrer`.
+
+Details return receipt IDs, accepted status/time, category ID/name, capture time,
+note, location or absence reason, explicit recipients, per-recipient notification
+states and photo positions. They never return digests, object keys or image URLs.
+The photo endpoint rechecks ownership and private-object metadata before issuing
+an HTTPS S3 URL with a 60-second lifetime and `expires_at`. A valid URL is itself
+a temporary bearer capability. Acceptance and provider acceptance are distinct
+from inbox delivery. There is no unauthenticated or cross-report guest list.
+See [My Reports](development/my-reports.md).

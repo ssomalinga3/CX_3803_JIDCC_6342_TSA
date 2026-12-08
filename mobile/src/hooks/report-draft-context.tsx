@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
+import { acceptedReportHistory, type ReportHistoryEntry } from '@/data/report-history';
 import { reportRetryDelay, useReportReconnect } from '@/hooks/use-report-reconnect';
 import {
   clearReportDraft,
@@ -79,6 +80,7 @@ function useDraft() {
   const inFlight = useRef(false);
   const frozen = useRef<PreparedReport | undefined>(undefined);
   const outcome = useRef<ReportReceipt | undefined>(undefined);
+  const historyEntry = useRef<ReportHistoryEntry | undefined>(undefined);
   const submitted = useRef(false);
   const nextRetry = useRef(0);
   const locationController = useRef<AbortController | undefined>(undefined);
@@ -102,6 +104,7 @@ function useDraft() {
         frozen.current = saved.prepared;
         submitted.current = saved.attempted;
         outcome.current = saved.receipt;
+        historyEntry.current = saved.historyEntry;
         setPrepared(saved.prepared);
         setLocked(saved.attempted);
         setReceipt(saved.receipt);
@@ -156,6 +159,7 @@ function useDraft() {
       prepared: frozen.current,
       attempted: submitted.current,
       receipt: outcome.current,
+      historyEntry: historyEntry.current,
       retryAt: nextRetry.current,
       retryable: retryEligible.current,
       retryCount: retryCount.current,
@@ -374,6 +378,12 @@ function useDraft() {
       setStorageState('saved');
       const secret = await readGuestReportSecret(identity.current.id);
       const result = await submitReport(apiUrl, report, secret, controller.signal);
+      // The server has accepted this report, even if local receipt/history storage fails.
+      outcome.current = result;
+      setReceipt(result);
+      historyEntry.current = acceptedReportHistory(apiUrl, result, report, options);
+      retryEligible.current = false;
+      setAutoRetry(false);
       // Persist the confirmed receipt before deleting any temporary photo copies.
       await saveReportDraft(
         savedDraft({
@@ -384,13 +394,22 @@ function useDraft() {
           retryable: false,
         }),
       );
-      outcome.current = result;
-      retryEligible.current = false;
-      setAutoRetry(false);
-      setReceipt(result);
       setStep('accepted');
       await Promise.all(report.photos.map((photo) => removeReportPhoto(photo)));
     } catch (error) {
+      if (outcome.current) {
+        retryEligible.current = false;
+        setAutoRetry(false);
+        setStorageState('error');
+        setError(
+          new ReportFailure(
+            'HISTORY',
+            'Your report was accepted, but its history could not be saved. Retry saving before starting another report.',
+          ),
+        );
+        setStep('accepted');
+        return;
+      }
       const failure = safeError(error);
       // Only a definitive 400/413/415 permits editing under a new submission identity.
       if (failure.code === 'REJECTED') {
@@ -426,11 +445,31 @@ function useDraft() {
     }
   }
   async function finish() {
-    if (!outcome.current || inFlight.current) return;
-    await discard();
+    if (!outcome.current || inFlight.current) return false;
+    try {
+      await saveReportDraft(
+        savedDraft({
+          fields: emptyFields(),
+          prepared: undefined,
+          receipt: outcome.current,
+          historyEntry: historyEntry.current ?? acceptedReportHistory(apiUrl, outcome.current),
+          retryable: false,
+        }),
+      );
+      return await discard();
+    } catch {
+      setStorageState('error');
+      setError(
+        new ReportFailure(
+          'HISTORY',
+          'Your report was accepted, but its history could not be saved. Retry saving before starting another report.',
+        ),
+      );
+      return false;
+    }
   }
   async function discard() {
-    if (inFlight.current || operation.current) return;
+    if (inFlight.current || operation.current) return false;
     clearTimeout(saveTimer.current);
     saveRevision.current += 1;
     operation.current = true;
@@ -440,7 +479,7 @@ function useDraft() {
     } catch (failure) {
       setStorageState('error');
       setError(safeError(failure));
-      return;
+      return false;
     } finally {
       operation.current = false;
     }
@@ -448,6 +487,7 @@ function useDraft() {
     identity.current = undefined;
     frozen.current = undefined;
     outcome.current = undefined;
+    historyEntry.current = undefined;
     submitted.current = false;
     setFields(emptyFields());
     setPrepared(undefined);
@@ -463,6 +503,7 @@ function useDraft() {
     setError(undefined);
     setStep('route');
     setStorageState('empty');
+    return true;
   }
   useReportReconnect(
     !restoring && step === 'error' && autoRetry && locked && storageState !== 'error',
@@ -480,6 +521,7 @@ function useDraft() {
     busy,
     locating,
     receipt,
+    historyEntry: historyEntry.current,
     prepared,
     locked,
     error,
