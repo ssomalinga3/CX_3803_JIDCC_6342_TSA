@@ -1,3 +1,8 @@
+Warning: prettier was declared with const; use let for reassignable variables.
+Warning: ts was declared with const; use let for reassignable variables.
+Warning: estree was declared with const; use let for reassignable variables.
+Warning: input was declared with const; use let for reassignable variables.
+Warning: formatted was declared with const; use let for reassignable variables.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -140,11 +145,7 @@ export function EmergencyScreen() {
         >
           <Text style={styles.link}>{step === 'hub' ? '‹ Map' : '‹ Emergency'}</Text>
         </Pressable>
-        <Text
-          accessibilityRole="header"
-          accessibilityLiveRegion="polite"
-          style={styles.title}
-        >
+        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>
           {title}
         </Text>
         {step === 'hub' && (
@@ -210,11 +211,7 @@ export function EmergencyScreen() {
               />
             )}
             {settingsError && (
-              <Text
-                accessibilityRole="alert"
-                accessibilityLiveRegion="polite"
-                style={styles.body}
-              >
+              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.body}>
                 Settings could not be opened. Open your device settings manually.
               </Text>
             )}
@@ -228,10 +225,10 @@ export function EmergencyScreen() {
           <>
             <View style={styles.warning}>
               <Text
-          accessibilityRole="header"
-          accessibilityLiveRegion="polite"
-          style={styles.title}
-        >
+                accessibilityRole="header"
+                accessibilityLiveRegion="polite"
+                style={styles.title}
+              >
                 Continue to your phone?
               </Text>
               <Text style={styles.body}>
@@ -276,10 +273,10 @@ export function EmergencyScreen() {
                   {phone === 'opened' ? 'Phone handoff requested' : 'Phone unavailable'}
                 </Text>
                 <Text
-                accessibilityRole="alert"
-                accessibilityLiveRegion="polite"
-                style={styles.body}
-              >
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                  style={styles.body}
+                >
                   {phone === 'opened'
                     ? 'The phone was opened. This app cannot confirm whether a call connected.'
                     : 'This device could not open an emergency call. Simulators and browsers cannot place calls from this app. Use a phone to dial 911.'}
