@@ -168,7 +168,7 @@ export function EmergencyScreen() {
           <>
             {!coordinates && !locating && location.status !== 'off' && (
               <View style={styles.failure}>
-                <Text accessibilityRole="alert" style={styles.heading}>
+                <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.heading}>
                   Unable to determine current location
                 </Text>
                 <Text style={styles.body}>
@@ -202,7 +202,7 @@ export function EmergencyScreen() {
               />
             )}
             {settingsError && (
-              <Text accessibilityRole="alert" style={styles.body}>
+              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.body}>
                 Settings could not be opened. Open your device settings manually.
               </Text>
             )}
@@ -215,7 +215,7 @@ export function EmergencyScreen() {
         {step === 'confirm' && (
           <>
             <View style={styles.warning}>
-              <Text accessibilityRole="header" style={styles.title}>
+              <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>
                 Continue to your phone?
               </Text>
               <Text style={styles.body}>
@@ -255,7 +255,7 @@ export function EmergencyScreen() {
                 <Text accessibilityRole="header" style={styles.value}>
                   {phone === 'opened' ? 'Phone handoff requested' : 'Phone unavailable'}
                 </Text>
-                <Text accessibilityRole="alert" style={styles.body}>
+                <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.body}>
                   {phone === 'opened'
                     ? 'The phone was opened. This app cannot confirm whether a call connected.'
                     : 'This device could not open an emergency call. Simulators and browsers cannot place calls from this app. Use a phone to dial 911.'}
