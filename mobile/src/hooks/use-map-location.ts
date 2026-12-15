@@ -139,16 +139,14 @@ export function useMapLocation() {
     }, [enabled, attempt]),
   );
 
-  return {
-    ...state,
-    enable: () => {
-      requestPermission.current = true;
-      setEnabled(true);
-      setAttempt((value) => value + 1);
-    },
-    disable: () => {
-      setEnabled(false);
-      setState({ status: 'off' });
-    },
-  };
+  const enable = useCallback(() => {
+    requestPermission.current = true;
+    setEnabled(true);
+    setAttempt((value) => value + 1);
+  }, []);
+  const disable = useCallback(() => {
+    setEnabled(false);
+    setState({ status: 'off' });
+  }, []);
+  return { ...state, enable, disable };
 }

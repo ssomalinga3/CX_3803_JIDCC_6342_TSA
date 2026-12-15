@@ -31,6 +31,9 @@ export default function AppTabs() {
           <TabTrigger name="submitted-reports" href="/submitted-reports" asChild>
             <TabButton>Submitted reports</TabButton>
           </TabTrigger>
+          <TabTrigger name="emergency" href="/emergency" asChild>
+            <TabButton>Emergency</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>

@@ -40,6 +40,13 @@ their delivered copies. Location and message content stay out of delivery logs.
 
 ## Location and images
 
+The [December 15 emergency slice](development/emergency.md) displays coordinates
+only after explicit foreground-location enable. It sends no incident or location
+payload and stores no emergency position. Expired fixes are hidden; leaving the
+tab disables its location session. Only a separately confirmed action can request
+the fixed 911 phone handoff; no coordinates are added to that URI. Testing never
+calls 911: simulator/browser handoff is blocked and native branches are mocked.
+
 - Request explicit device location permission before capturing GPS. The map remains interactive if permission is denied. Camera permission is needed for photo capture.
 - The map GPS implementation requests foreground permission only after an explicit
   tap on **Follow my location**. Its first fresh fix starts following without a

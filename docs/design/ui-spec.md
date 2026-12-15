@@ -30,6 +30,13 @@ S2 examined Trailforks, ArcGIS Field Maps/Survey123, Avenza Maps, and SeeClickFi
 
 ## Screens and interactions
 
+The December 15 emergency slice adds an **Emergency** tab and shortcuts in Layers
+and submitted-report detail. It follows the Figma Hub, Exact Location,
+Unavailable, Confirm 911 Call and Phone Handoff surfaces with real permission
+states. Opening the Hub is inert; location is an explicit action and calling
+requires confirmation independently of GPS. See the [confirmed first-release
+scope and prototype-content exclusions](../development/emergency.md).
+
 The [J6-31 mobile form](../development/mobile-reporting.md) implements the
 route-first reporting frames for the approved custom-only development scope.
 

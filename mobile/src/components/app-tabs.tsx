@@ -28,6 +28,10 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Submitted reports</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="tray.full" md="inventory_2" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="emergency">
+        <NativeTabs.Trigger.Label>Emergency</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="cross.case" md="emergency" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

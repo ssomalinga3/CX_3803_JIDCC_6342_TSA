@@ -33,6 +33,12 @@ and real-backend reconnection acceptance remain separate from automated checks.
 | Previously cached base map and trails | Remain usable without cellular service |
 | Additional GeoJSON/tile layers | Use locally available data; full cache coverage is not yet defined |
 | Emergency reference information | Available locally for the safety screen |
+
+The [first emergency slice](development/emergency.md) bundles the Hub,
+confirmation and unavailable-location UI; its GPS display requires a device fix,
+not a GIS/API connection. Site-specific safety/contact/access-point reference
+data is deferred under the December 15 owner decision. Phone availability depends
+on the device/network. No offline incident queue or emergency dispatch exists.
 | GPS position | Use device permission and an available location fix; distinguish missing/stale location from missing network |
 | Photo report capture | Store metadata and photos durably on the device, visibly pending |
 | Report upload | Resume automatically on reconnect without lost or duplicate observations |

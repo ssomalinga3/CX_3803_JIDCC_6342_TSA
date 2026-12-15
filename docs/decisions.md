@@ -1,5 +1,20 @@
 # Open decisions and source reconciliation
 
+## December 15, 2026 — Emergency help first release
+
+The owner confirmed Emergency help with optional on-device coordinates and a
+separately confirmed 911 phone handoff. Opening the feature does not submit an
+incident, transmit location or notify an organization. Use the existing 30-second
+map freshness rule with device accuracy/update time; hide expired fixes. Testing
+must never actually call 911: simulator/browser handoff is blocked and automated
+native-phone branches mock Linking.
+
+This narrows the first release under D-11/J6-48/J6-49 and brings in J6-51.
+Unapproved park contacts, extraction-point/nearest-route data, one-time location
+transmission and live sharing are deferred, not implicitly satisfied. The
+[emergency contract](development/emergency.md) records design adaptation,
+interfaces and acceptance. There is no emergency backend or dispatch service.
+
 ## December 7, 2026 — Submitted reports bottom tab
 
 The owner subsequently requested **Submitted reports** as a third bottom tab,
