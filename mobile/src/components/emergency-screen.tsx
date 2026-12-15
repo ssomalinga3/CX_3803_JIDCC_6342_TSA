@@ -1,8 +1,3 @@
-Warning: prettier was declared with const; use let for reassignable variables.
-Warning: ts was declared with const; use let for reassignable variables.
-Warning: estree was declared with const; use let for reassignable variables.
-Warning: input was declared with const; use let for reassignable variables.
-Warning: formatted was declared with const; use let for reassignable variables.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
