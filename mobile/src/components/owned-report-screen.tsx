@@ -21,6 +21,7 @@ import {
 } from '@/data/report-history';
 import { useReportDraft } from '@/hooks/report-draft-context';
 import { useTheme } from '@/hooks/use-theme';
+import { EmergencyEntry } from '@/components/emergency-entry';
 import { ReportFailure, SUBMISSION_UUID } from '@/data/reporting';
 import { historyStyles as styles } from './report-history-screen';
 
@@ -239,6 +240,7 @@ export function OwnedReportScreen() {
         </Text>
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
+        <EmergencyEntry />
         {loading && <ActivityIndicator accessibilityLabel="Refreshing report details" />}
         {!!error && (
           <View style={card}>

@@ -1,5 +1,18 @@
 # User flows and acceptance
 
+## Emergency help — December 15 first-release scope
+
+Open Emergency from the tab bar (or Layers/report-detail shortcut) → Hub →
+Call 911 → Confirm → Cancel or explicit Continue to phone → truthful handoff/
+unavailable feedback. No call or location request occurs on entry; permission
+denial never blocks calling. Exact location → Use my location explicitly asks
+for foreground permission, displays only a valid fix younger than 30 seconds
+with reported accuracy/time, and hides it on expiry/blur/background. Back to Map
+retains GIS selection and report drafts. No emergency backend alert is sent.
+Use only mocked or simulator-blocked phone handoff in testing; never call 911.
+Broader contact/access-point and sharing scope remains deferred in the
+[contract and verification plan](../development/emergency.md).
+
 ## 3D terrain and trails (J6-54)
 
 GIS Layers → **Map appearance → Map view → 3D terrain** replaces Map in place with the existing

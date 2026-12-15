@@ -26,6 +26,7 @@ Cascade Springs Nature Conservancy Smart GIS: Mapping Atlanta's Ecological Core.
 | [Private S3 report-photo adapter](development/s3-report-photos.md) | AWS SDK adapter, server configuration, narrow IAM policy and private access checks |
 | [Custom-recipient submission](development/custom-reports.md) | Local Worker multipart API, replay protection, upload journal and pending SMTP outbox |
 | [My Reports](development/my-reports.md) | Installation-scoped history, bearer-authorized details/photos, storage and verification |
+| [Emergency help](development/emergency.md) | First-release Hub, local coordinates, phone confirmation and safe testing |
 | [Mobile guest reporting](development/mobile-reporting.md) | Figma capture/review flow, secure guest ownership, native rebuild and iOS evidence |
 | [Field GIS overlays](development/field-gis/README.md) | Public source snapshots, local import, and field-layer verification |
 | [Layer selection verification](development/layer-selection.md) | J6-19 behavior, iOS smoke evidence, screenshots and remaining acceptance checks |

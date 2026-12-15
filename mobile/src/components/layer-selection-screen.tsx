@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openExternalPage } from '@/components/feature-story';
 import { OfflineBasemapControls } from '@/components/offline-basemap-controls';
+import { EmergencyEntry } from '@/components/emergency-entry';
 import { basemapProviderDescriptions, basemaps } from '@/data/basemaps';
 import { featureText } from '@/data/feature-details';
 import type { GisSnapshot } from '@/data/gis';
@@ -129,6 +130,7 @@ export function LayerSelectionScreen() {
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
+        <EmergencyEntry />
         <Text style={[styles.description, { color: theme.textSecondary }]}>
           Changes appear on your map immediately.
         </Text>
