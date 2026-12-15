@@ -140,7 +140,7 @@ export function EmergencyScreen() {
         >
           <Text style={styles.link}>{step === 'hub' ? '‹ Map' : '‹ Emergency'}</Text>
         </Pressable>
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>
           {title}
         </Text>
         {step === 'hub' && (
