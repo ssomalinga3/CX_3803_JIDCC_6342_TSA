@@ -200,5 +200,6 @@ test('state headings are exposed as live regions for Android accessibility servi
   await press('Call 911');
   expect(screen.getByText('Confirm 911 call').props.accessibilityLiveRegion).toBe('polite');
   await press('Continue to phone');
+  await waitFor(() => expect(screen.getByText('Phone unavailable')).toBeOnTheScreen());
   expect(screen.getByText('Phone unavailable').props.accessibilityLiveRegion).toBe('polite');
 });
