@@ -252,7 +252,7 @@ export function EmergencyScreen() {
             {card(
               '911',
               <>
-                <Text accessibilityRole="header" style={styles.value}>
+                <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.value}>
                   {phone === 'opened' ? 'Phone handoff requested' : 'Phone unavailable'}
                 </Text>
                 <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.body}>
