@@ -193,3 +193,12 @@ test('stack-screen emergency shortcut opens the shared Emergency tab', async () 
   await press('Open Emergency help');
   expect(router.push).toHaveBeenCalledWith('/emergency');
 });
+
+test('state headings are exposed as live regions for Android accessibility services', async () => {
+  await render(<EmergencyScreen />);
+  expect(screen.getByText('Emergency help').props.accessibilityLiveRegion).toBe('polite');
+  await press('Call 911');
+  expect(screen.getByText('Confirm 911 call').props.accessibilityLiveRegion).toBe('polite');
+  await press('Continue to phone');
+  expect(screen.getByText('Phone unavailable').props.accessibilityLiveRegion).toBe('polite');
+});
